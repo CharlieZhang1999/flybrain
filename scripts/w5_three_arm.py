@@ -273,7 +273,10 @@ def run_eps(arm, cfg, eps, deadline=None):
                   frac200_bin_max=np.float64(fbin), wall_s=np.float64(wall))
         log(f'[{arm}/{cfg}] ep{k:03d}: {len(ts):,} spikes ({km.sum():,} masked), frac>200Hz seg '
             f'{" / ".join(f"{100 * f:.3f}%" for f in fseg)}, max 50ms-bin {100 * fbin:.3f}%, {wall:.1f} s wall')
-        if fbin > RUNAWAY_FRAC:
+        if fbin > RUNAWAY_FRAC and arm == 'B200':
+            log(f'[B200 pilot] ep{k:03d}: > {100 * RUNAWAY_FRAC:g} % of brain neurons > {RUNAWAY_HZ:g} Hz in a 50 ms bin '
+                f'(pilot: logged, not stopped)')
+        elif fbin > RUNAWAY_FRAC:
             log(f'[STOP] {arm}/{cfg} ep{k:03d}: runaway (> {100 * RUNAWAY_FRAC:g} % of brain neurons > '
                 f'{RUNAWAY_HZ:g} Hz in a 50 ms bin)')
             sys.exit(3)
@@ -300,7 +303,9 @@ def a1():
     return ok
 
 
-QUEUE = [('B200', 'calib', PILOT_EPS), ('B150', 'calib', range(h.N_EP)), ('C', 'calib', range(h.N_EP)),
+QUEUE = [('B200', 'calib', PILOT_EPS), ('B150', 'calib', range(h.N_EP)),
+         ('C', 'calib', PILOT_EPS),                  # C pilot: the pilot episodes first (checked before the rest)
+         ('C', 'calib', range(h.N_EP)),
          ('B150', 'shuffle', range(h.N_EP)), ('C', 'shuffle', range(h.N_EP))]
 
 
@@ -359,6 +364,9 @@ def manifest():
 
 def main(*args):
     args = list(args)
+    if os.environ.get('T11_THREADS'):                 # e.g. 3, to leave a core for a decoder run
+        import torch
+        torch.set_num_threads(int(os.environ['T11_THREADS']))
     if not args:
         sys.exit(__doc__)
     if args[0] == 'a1':
