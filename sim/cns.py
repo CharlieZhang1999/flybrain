@@ -186,9 +186,27 @@ def presyn_mirror_shuffle(W, sens, K, mirror_fn=None, shuffle_fn=None, order=SHU
     return W, ps, pinfo, minfo, extra
 
 
+def scale_weights(W, apl, presyn, g):
+    """Week 5 T12: global synaptic gain. Returns (W, apl, presyn) with every chemical
+    synaptic weight multiplied by g: the main W (post x pre), the rate-APL KC weights
+    (apl['w_kc'], built from the KC -> APL synapses) and the presynaptic-inhibition
+    weights onto sensory terminals (presyn['Wp']). Gap junctions (electrical) and the
+    APL / presyn gains (k, K) are not synaptic weights and stay as they are.
+    g == 1.0 returns the very same objects (bit-identical, nothing is recomputed)."""
+    g = float(g)
+    if g == 1.0:
+        return W, apl, presyn
+    if not np.isfinite(g) or g <= 0:
+        raise ValueError(f'weight_scale must be > 0, got {g}')
+    W = (W * g).tocsc()
+    apl = dict(apl, w_kc=np.asarray(apl['w_kc']) * g)
+    presyn = dict(presyn, Wp=(presyn['Wp'] * g).tocsc())
+    return W, apl, presyn
+
+
 def cns_model(scope='cns', config='calib', K=K_PRESYN, mirror=True, verbose=True, gf_gap=None,
               mn_glu=False, sign_fix=None, clique_gain=None, loop_gain=None,
-              shuffle_order=SHUFFLE_ORDER):
+              shuffle_order=SHUFFLE_ORDER, weight_scale=1.0):
     """Return dict(meta, W, gap, presyn, apl, vnc, info).
 
     scope : 'cns' (brain + VNC, Week 4) or 'brain' (Week 3 model, VNC masked).
@@ -212,6 +230,9 @@ def cns_model(scope='cns', config='calib', K=K_PRESYN, mirror=True, verbose=True
             applied to the real W before the shuffle) or 'legacy' (shuffle
             first, mirror after: reproduces every pre-fix shuffle W exactly).
             Only used with config='shuffle' and mirror=True; see SHUFFLE_ORDER.
+    weight_scale: global synaptic gain (Week 5 T12), applied last (after the
+            shuffle, so the shuffle control at gain g is g x the gain-1 shuffle W).
+            See scale_weights. 1.0 (default) leaves everything bit-identical.
     """
     from scripts.w2d3_gap_malecns import cut_ln_pn
     from scripts.w2d4_word_trials import shuffle_W, GAP_KW
@@ -275,12 +296,16 @@ def cns_model(scope='cns', config='calib', K=K_PRESYN, mirror=True, verbose=True
         shuffle_fn=shuffle_W if config == 'shuffle' else None, order=shuffle_order)
     # 'nnz' = W right after build_presyn (as before: before the mirror in calib and
     # legacy shuffle; with the 'fixed' shuffle the mirror is already in)
+    W, apl, ps = scale_weights(W, apl, ps, weight_scale)
     info = dict(scope=scope, config=config, nnz=extra.pop('nnz_presyn'), presyn=pinfo,
                 gap=ginfo, **extra)
+    if float(weight_scale) != 1.0:
+        info['weight_scale'] = float(weight_scale)
     if minfo is not None:
         info['mirror'] = {k: v for k, v in minfo.items() if k != 'templates'}
     if verbose:
-        print(f'[cns_model] scope={scope} config={config} n={W.shape[0]:,} nnz={W.nnz:,}', flush=True)
+        print(f'[cns_model] scope={scope} config={config} n={W.shape[0]:,} nnz={W.nnz:,}'
+              + (f' weight_scale={float(weight_scale):g}' if float(weight_scale) != 1.0 else ''), flush=True)
     return dict(meta=meta, W=W.tocsc(), gap=gap, presyn=ps, apl=apl, vnc=vnc, info=info)
 
 
