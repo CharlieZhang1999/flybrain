@@ -1,0 +1,4320 @@
+{
+ "brief": "progress/week5/team/T11_three_arm_reach_brief.md",
+ "specs": "/home/user/flybrain/results/w5/hidden_state/dataset/specs.json",
+ "git_sha": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+ "arms": {
+  "A": {
+   "calib": {
+    "dir": "/home/user/flybrain/results/w5/hidden_state/dataset/activity",
+    "n": 120,
+    "files": [
+     "ep000_calib.npz",
+     "ep001_calib.npz",
+     "ep002_calib.npz",
+     "ep003_calib.npz",
+     "ep004_calib.npz",
+     "ep005_calib.npz",
+     "ep006_calib.npz",
+     "ep007_calib.npz",
+     "ep008_calib.npz",
+     "ep009_calib.npz",
+     "ep010_calib.npz",
+     "ep011_calib.npz",
+     "ep012_calib.npz",
+     "ep013_calib.npz",
+     "ep014_calib.npz",
+     "ep015_calib.npz",
+     "ep016_calib.npz",
+     "ep017_calib.npz",
+     "ep018_calib.npz",
+     "ep019_calib.npz",
+     "ep020_calib.npz",
+     "ep021_calib.npz",
+     "ep022_calib.npz",
+     "ep023_calib.npz",
+     "ep024_calib.npz",
+     "ep025_calib.npz",
+     "ep026_calib.npz",
+     "ep027_calib.npz",
+     "ep028_calib.npz",
+     "ep029_calib.npz",
+     "ep030_calib.npz",
+     "ep031_calib.npz",
+     "ep032_calib.npz",
+     "ep033_calib.npz",
+     "ep034_calib.npz",
+     "ep035_calib.npz",
+     "ep036_calib.npz",
+     "ep037_calib.npz",
+     "ep038_calib.npz",
+     "ep039_calib.npz",
+     "ep040_calib.npz",
+     "ep041_calib.npz",
+     "ep042_calib.npz",
+     "ep043_calib.npz",
+     "ep044_calib.npz",
+     "ep045_calib.npz",
+     "ep046_calib.npz",
+     "ep047_calib.npz",
+     "ep048_calib.npz",
+     "ep049_calib.npz",
+     "ep050_calib.npz",
+     "ep051_calib.npz",
+     "ep052_calib.npz",
+     "ep053_calib.npz",
+     "ep054_calib.npz",
+     "ep055_calib.npz",
+     "ep056_calib.npz",
+     "ep057_calib.npz",
+     "ep058_calib.npz",
+     "ep059_calib.npz",
+     "ep060_calib.npz",
+     "ep061_calib.npz",
+     "ep062_calib.npz",
+     "ep063_calib.npz",
+     "ep064_calib.npz",
+     "ep065_calib.npz",
+     "ep066_calib.npz",
+     "ep067_calib.npz",
+     "ep068_calib.npz",
+     "ep069_calib.npz",
+     "ep070_calib.npz",
+     "ep071_calib.npz",
+     "ep072_calib.npz",
+     "ep073_calib.npz",
+     "ep074_calib.npz",
+     "ep075_calib.npz",
+     "ep076_calib.npz",
+     "ep077_calib.npz",
+     "ep078_calib.npz",
+     "ep079_calib.npz",
+     "ep080_calib.npz",
+     "ep081_calib.npz",
+     "ep082_calib.npz",
+     "ep083_calib.npz",
+     "ep084_calib.npz",
+     "ep085_calib.npz",
+     "ep086_calib.npz",
+     "ep087_calib.npz",
+     "ep088_calib.npz",
+     "ep089_calib.npz",
+     "ep090_calib.npz",
+     "ep091_calib.npz",
+     "ep092_calib.npz",
+     "ep093_calib.npz",
+     "ep094_calib.npz",
+     "ep095_calib.npz",
+     "ep096_calib.npz",
+     "ep097_calib.npz",
+     "ep098_calib.npz",
+     "ep099_calib.npz",
+     "ep100_calib.npz",
+     "ep101_calib.npz",
+     "ep102_calib.npz",
+     "ep103_calib.npz",
+     "ep104_calib.npz",
+     "ep105_calib.npz",
+     "ep106_calib.npz",
+     "ep107_calib.npz",
+     "ep108_calib.npz",
+     "ep109_calib.npz",
+     "ep110_calib.npz",
+     "ep111_calib.npz",
+     "ep112_calib.npz",
+     "ep113_calib.npz",
+     "ep114_calib.npz",
+     "ep115_calib.npz",
+     "ep116_calib.npz",
+     "ep117_calib.npz",
+     "ep118_calib.npz",
+     "ep119_calib.npz"
+    ],
+    "sim_rev": [
+     "777a4e7cb6961e223bd72d7ab64e52bfbb1e718c (this branch)",
+     "be24bb250a465728fe3fa3ead3ad27b9ea06d4cb (this branch)"
+    ],
+    "settings": "v1 (scripts/w5_hidden_state.py): words 30-150 Hz from the spec, hunger ISN 20 Hz, thirst BiT 100 Hz, arousal pC1/P1 20 Hz, x U(0.7, 1.3)",
+    "regen": [
+     "ep000_calib.npz",
+     "ep001_calib.npz"
+    ]
+   },
+   "shuffle": {
+    "dir": "/home/user/flybrain/results/w5/hidden_state/dataset/activity",
+    "n": 120,
+    "files": [
+     "ep000_shuffle.npz",
+     "ep001_shuffle.npz",
+     "ep002_shuffle.npz",
+     "ep003_shuffle.npz",
+     "ep004_shuffle.npz",
+     "ep005_shuffle.npz",
+     "ep006_shuffle.npz",
+     "ep007_shuffle.npz",
+     "ep008_shuffle.npz",
+     "ep009_shuffle.npz",
+     "ep010_shuffle.npz",
+     "ep011_shuffle.npz",
+     "ep012_shuffle.npz",
+     "ep013_shuffle.npz",
+     "ep014_shuffle.npz",
+     "ep015_shuffle.npz",
+     "ep016_shuffle.npz",
+     "ep017_shuffle.npz",
+     "ep018_shuffle.npz",
+     "ep019_shuffle.npz",
+     "ep020_shuffle.npz",
+     "ep021_shuffle.npz",
+     "ep022_shuffle.npz",
+     "ep023_shuffle.npz",
+     "ep024_shuffle.npz",
+     "ep025_shuffle.npz",
+     "ep026_shuffle.npz",
+     "ep027_shuffle.npz",
+     "ep028_shuffle.npz",
+     "ep029_shuffle.npz",
+     "ep030_shuffle.npz",
+     "ep031_shuffle.npz",
+     "ep032_shuffle.npz",
+     "ep033_shuffle.npz",
+     "ep034_shuffle.npz",
+     "ep035_shuffle.npz",
+     "ep036_shuffle.npz",
+     "ep037_shuffle.npz",
+     "ep038_shuffle.npz",
+     "ep039_shuffle.npz",
+     "ep040_shuffle.npz",
+     "ep041_shuffle.npz",
+     "ep042_shuffle.npz",
+     "ep043_shuffle.npz",
+     "ep044_shuffle.npz",
+     "ep045_shuffle.npz",
+     "ep046_shuffle.npz",
+     "ep047_shuffle.npz",
+     "ep048_shuffle.npz",
+     "ep049_shuffle.npz",
+     "ep050_shuffle.npz",
+     "ep051_shuffle.npz",
+     "ep052_shuffle.npz",
+     "ep053_shuffle.npz",
+     "ep054_shuffle.npz",
+     "ep055_shuffle.npz",
+     "ep056_shuffle.npz",
+     "ep057_shuffle.npz",
+     "ep058_shuffle.npz",
+     "ep059_shuffle.npz",
+     "ep060_shuffle.npz",
+     "ep061_shuffle.npz",
+     "ep062_shuffle.npz",
+     "ep063_shuffle.npz",
+     "ep064_shuffle.npz",
+     "ep065_shuffle.npz",
+     "ep066_shuffle.npz",
+     "ep067_shuffle.npz",
+     "ep068_shuffle.npz",
+     "ep069_shuffle.npz",
+     "ep070_shuffle.npz",
+     "ep071_shuffle.npz",
+     "ep072_shuffle.npz",
+     "ep073_shuffle.npz",
+     "ep074_shuffle.npz",
+     "ep075_shuffle.npz",
+     "ep076_shuffle.npz",
+     "ep077_shuffle.npz",
+     "ep078_shuffle.npz",
+     "ep079_shuffle.npz",
+     "ep080_shuffle.npz",
+     "ep081_shuffle.npz",
+     "ep082_shuffle.npz",
+     "ep083_shuffle.npz",
+     "ep084_shuffle.npz",
+     "ep085_shuffle.npz",
+     "ep086_shuffle.npz",
+     "ep087_shuffle.npz",
+     "ep088_shuffle.npz",
+     "ep089_shuffle.npz",
+     "ep090_shuffle.npz",
+     "ep091_shuffle.npz",
+     "ep092_shuffle.npz",
+     "ep093_shuffle.npz",
+     "ep094_shuffle.npz",
+     "ep095_shuffle.npz",
+     "ep096_shuffle.npz",
+     "ep097_shuffle.npz",
+     "ep098_shuffle.npz",
+     "ep099_shuffle.npz",
+     "ep100_shuffle.npz",
+     "ep101_shuffle.npz",
+     "ep102_shuffle.npz",
+     "ep103_shuffle.npz",
+     "ep104_shuffle.npz",
+     "ep105_shuffle.npz",
+     "ep106_shuffle.npz",
+     "ep107_shuffle.npz",
+     "ep108_shuffle.npz",
+     "ep109_shuffle.npz",
+     "ep110_shuffle.npz",
+     "ep111_shuffle.npz",
+     "ep112_shuffle.npz",
+     "ep113_shuffle.npz",
+     "ep114_shuffle.npz",
+     "ep115_shuffle.npz",
+     "ep116_shuffle.npz",
+     "ep117_shuffle.npz",
+     "ep118_shuffle.npz",
+     "ep119_shuffle.npz"
+    ],
+    "sim_rev": [
+     "7be0fd3e0ef7d889b2db23f5eadede167f9e7ccf (flybrain_pr14)"
+    ],
+    "settings": "v1 (scripts/w5_hidden_state.py): words 30-150 Hz from the spec, hunger ISN 20 Hz, thirst BiT 100 Hz, arousal pC1/P1 20 Hz, x U(0.7, 1.3)",
+    "regen": [
+     "ep000_shuffle.npz",
+     "ep001_shuffle.npz"
+    ]
+   }
+  },
+  "B150": {
+   "calib": {
+    "dir": "/home/user/flybrain/results/w5/three_arm/B150/activity",
+    "n": 120,
+    "sim_rev": [
+     "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+     "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277"
+    ],
+    "settings": {
+     "b_hz": 150.0,
+     "modulator": null,
+     "n_targets": null
+    },
+    "episodes": [
+     {
+      "episode": 0,
+      "file": "ep000_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 442789,
+      "frac200_bin_max": 6.761579204387513e-05,
+      "wall_s": 90.1
+     },
+     {
+      "episode": 1,
+      "file": "ep001_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 357597,
+      "frac200_bin_max": 0.0,
+      "wall_s": 87.7
+     },
+     {
+      "episode": 2,
+      "file": "ep002_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 323870,
+      "frac200_bin_max": 0.0007287479809173209,
+      "wall_s": 106.1
+     },
+     {
+      "episode": 3,
+      "file": "ep003_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 232841,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.7
+     },
+     {
+      "episode": 4,
+      "file": "ep004_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 108080,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.9
+     },
+     {
+      "episode": 5,
+      "file": "ep005_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 187702,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.6
+     },
+     {
+      "episode": 6,
+      "file": "ep006_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 148456,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.5
+     },
+     {
+      "episode": 7,
+      "file": "ep007_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 195816,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 93.4
+     },
+     {
+      "episode": 8,
+      "file": "ep008_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 503920,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.1
+     },
+     {
+      "episode": 9,
+      "file": "ep009_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 229846,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 92.2
+     },
+     {
+      "episode": 10,
+      "file": "ep010_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 367458,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.8
+     },
+     {
+      "episode": 11,
+      "file": "ep011_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 290810,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.4
+     },
+     {
+      "episode": 12,
+      "file": "ep012_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 426638,
+      "frac200_bin_max": 6.761579204387513e-05,
+      "wall_s": 92.8
+     },
+     {
+      "episode": 13,
+      "file": "ep013_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 450857,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.0
+     },
+     {
+      "episode": 14,
+      "file": "ep014_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 184005,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.6
+     },
+     {
+      "episode": 15,
+      "file": "ep015_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 449526,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.8
+     },
+     {
+      "episode": 16,
+      "file": "ep016_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 310643,
+      "frac200_bin_max": 9.76672551744863e-05,
+      "wall_s": 105.6
+     },
+     {
+      "episode": 17,
+      "file": "ep017_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 173000,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.6
+     },
+     {
+      "episode": 18,
+      "file": "ep018_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 110593,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.6
+     },
+     {
+      "episode": 19,
+      "file": "ep019_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 327153,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 20,
+      "file": "ep020_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 238865,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.4
+     },
+     {
+      "episode": 21,
+      "file": "ep021_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 353554,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 97.8
+     },
+     {
+      "episode": 22,
+      "file": "ep022_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 350371,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 94.7
+     },
+     {
+      "episode": 23,
+      "file": "ep023_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 335545,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 89.2
+     },
+     {
+      "episode": 24,
+      "file": "ep024_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 165567,
+      "frac200_bin_max": 6.761579204387513e-05,
+      "wall_s": 104.3
+     },
+     {
+      "episode": 25,
+      "file": "ep025_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 191670,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.2
+     },
+     {
+      "episode": 26,
+      "file": "ep026_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 218607,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 89.5
+     },
+     {
+      "episode": 27,
+      "file": "ep027_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 128226,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 93.7
+     },
+     {
+      "episode": 28,
+      "file": "ep028_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 185181,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.3
+     },
+     {
+      "episode": 29,
+      "file": "ep029_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 172106,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.6
+     },
+     {
+      "episode": 30,
+      "file": "ep030_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 191023,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 106.1
+     },
+     {
+      "episode": 31,
+      "file": "ep031_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 209078,
+      "frac200_bin_max": 0.0003155403628714173,
+      "wall_s": 106.6
+     },
+     {
+      "episode": 32,
+      "file": "ep032_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 123831,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.3
+     },
+     {
+      "episode": 33,
+      "file": "ep033_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 318488,
+      "frac200_bin_max": 0.0007512865782652793,
+      "wall_s": 107.8
+     },
+     {
+      "episode": 34,
+      "file": "ep034_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 282581,
+      "frac200_bin_max": 0.0007888509071785432,
+      "wall_s": 108.4
+     },
+     {
+      "episode": 35,
+      "file": "ep035_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 311453,
+      "frac200_bin_max": 0.0,
+      "wall_s": 113.1
+     },
+     {
+      "episode": 36,
+      "file": "ep036_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 406497,
+      "frac200_bin_max": 0.0008264152360918072,
+      "wall_s": 111.3
+     },
+     {
+      "episode": 37,
+      "file": "ep037_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 372649,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 97.4
+     },
+     {
+      "episode": 38,
+      "file": "ep038_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 205610,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.0
+     },
+     {
+      "episode": 39,
+      "file": "ep039_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 259594,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.7
+     },
+     {
+      "episode": 40,
+      "file": "ep040_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 129249,
+      "frac200_bin_max": 2.253859734795838e-05,
+      "wall_s": 117.6
+     },
+     {
+      "episode": 41,
+      "file": "ep041_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 132019,
+      "frac200_bin_max": 0.0,
+      "wall_s": 115.7
+     },
+     {
+      "episode": 42,
+      "file": "ep042_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 179569,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.2
+     },
+     {
+      "episode": 43,
+      "file": "ep043_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 450782,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.4
+     },
+     {
+      "episode": 44,
+      "file": "ep044_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 243104,
+      "frac200_bin_max": 0.0,
+      "wall_s": 115.2
+     },
+     {
+      "episode": 45,
+      "file": "ep045_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 405721,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.5
+     },
+     {
+      "episode": 46,
+      "file": "ep046_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 165445,
+      "frac200_bin_max": 0.0006836707862214041,
+      "wall_s": 112.2
+     },
+     {
+      "episode": 47,
+      "file": "ep047_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 181517,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 115.6
+     },
+     {
+      "episode": 48,
+      "file": "ep048_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 362495,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 92.1
+     },
+     {
+      "episode": 49,
+      "file": "ep049_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 326027,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.2
+     },
+     {
+      "episode": 50,
+      "file": "ep050_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 168242,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.3
+     },
+     {
+      "episode": 51,
+      "file": "ep051_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 285796,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.2
+     },
+     {
+      "episode": 52,
+      "file": "ep052_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 334655,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 107.2
+     },
+     {
+      "episode": 53,
+      "file": "ep053_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 105905,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.6
+     },
+     {
+      "episode": 54,
+      "file": "ep054_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 167338,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.5
+     },
+     {
+      "episode": 55,
+      "file": "ep055_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 140377,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.3
+     },
+     {
+      "episode": 56,
+      "file": "ep056_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 120154,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 96.4
+     },
+     {
+      "episode": 57,
+      "file": "ep057_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 502265,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 95.8
+     },
+     {
+      "episode": 58,
+      "file": "ep058_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 490045,
+      "frac200_bin_max": 0.0007663123098305849,
+      "wall_s": 109.7
+     },
+     {
+      "episode": 59,
+      "file": "ep059_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 91850,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.5
+     },
+     {
+      "episode": 60,
+      "file": "ep060_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 470506,
+      "frac200_bin_max": 0.0007738251756132377,
+      "wall_s": 105.1
+     },
+     {
+      "episode": 61,
+      "file": "ep061_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 441147,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.4
+     },
+     {
+      "episode": 62,
+      "file": "ep062_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 153593,
+      "frac200_bin_max": 7.512865782652793e-05,
+      "wall_s": 99.8
+     },
+     {
+      "episode": 63,
+      "file": "ep063_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 305100,
+      "frac200_bin_max": 0.0007888509071785432,
+      "wall_s": 111.7
+     },
+     {
+      "episode": 64,
+      "file": "ep064_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 199916,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 88.7
+     },
+     {
+      "episode": 65,
+      "file": "ep065_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 178552,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.3
+     },
+     {
+      "episode": 66,
+      "file": "ep066_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 146452,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.0
+     },
+     {
+      "episode": 67,
+      "file": "ep067_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 351465,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 109.6
+     },
+     {
+      "episode": 68,
+      "file": "ep068_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 190291,
+      "frac200_bin_max": 6.0102926261222347e-05,
+      "wall_s": 101.7
+     },
+     {
+      "episode": 69,
+      "file": "ep069_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 486299,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.4
+     },
+     {
+      "episode": 70,
+      "file": "ep070_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 304644,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.5
+     },
+     {
+      "episode": 71,
+      "file": "ep071_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 526666,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.6
+     },
+     {
+      "episode": 72,
+      "file": "ep072_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 421763,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.9
+     },
+     {
+      "episode": 73,
+      "file": "ep073_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 267064,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 107.9
+     },
+     {
+      "episode": 74,
+      "file": "ep074_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 181527,
+      "frac200_bin_max": 0.0007512865782652793,
+      "wall_s": 102.1
+     },
+     {
+      "episode": 75,
+      "file": "ep075_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 328668,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.5
+     },
+     {
+      "episode": 76,
+      "file": "ep076_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 302147,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 115.4
+     },
+     {
+      "episode": 77,
+      "file": "ep077_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 231833,
+      "frac200_bin_max": 0.000796363772961196,
+      "wall_s": 109.3
+     },
+     {
+      "episode": 78,
+      "file": "ep078_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 558233,
+      "frac200_bin_max": 0.0007738251756132377,
+      "wall_s": 106.7
+     },
+     {
+      "episode": 79,
+      "file": "ep079_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 349451,
+      "frac200_bin_max": 0.0007813380413958904,
+      "wall_s": 100.1
+     },
+     {
+      "episode": 80,
+      "file": "ep080_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 382374,
+      "frac200_bin_max": 0.0007212351151346682,
+      "wall_s": 103.3
+     },
+     {
+      "episode": 81,
+      "file": "ep081_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 126897,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.6
+     },
+     {
+      "episode": 82,
+      "file": "ep082_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 289277,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.6
+     },
+     {
+      "episode": 83,
+      "file": "ep083_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 273147,
+      "frac200_bin_max": 6.761579204387513e-05,
+      "wall_s": 94.3
+     },
+     {
+      "episode": 84,
+      "file": "ep084_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 102596,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 96.4
+     },
+     {
+      "episode": 85,
+      "file": "ep085_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 482917,
+      "frac200_bin_max": 0.0007663123098305849,
+      "wall_s": 100.0
+     },
+     {
+      "episode": 86,
+      "file": "ep086_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 272867,
+      "frac200_bin_max": 0.0007587994440479321,
+      "wall_s": 107.4
+     },
+     {
+      "episode": 87,
+      "file": "ep087_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 290671,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 92.1
+     },
+     {
+      "episode": 88,
+      "file": "ep088_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 256362,
+      "frac200_bin_max": 0.0007813380413958904,
+      "wall_s": 94.5
+     },
+     {
+      "episode": 89,
+      "file": "ep089_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 228586,
+      "frac200_bin_max": 0.0,
+      "wall_s": 87.7
+     },
+     {
+      "episode": 90,
+      "file": "ep090_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 425937,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.0
+     },
+     {
+      "episode": 91,
+      "file": "ep091_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 285271,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 100.9
+     },
+     {
+      "episode": 92,
+      "file": "ep092_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 186840,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 87.9
+     },
+     {
+      "episode": 93,
+      "file": "ep093_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 194919,
+      "frac200_bin_max": 0.00083392810187446,
+      "wall_s": 94.1
+     },
+     {
+      "episode": 94,
+      "file": "ep094_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 146024,
+      "frac200_bin_max": 7.512865782652793e-05,
+      "wall_s": 88.6
+     },
+     {
+      "episode": 95,
+      "file": "ep095_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 316861,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.1
+     },
+     {
+      "episode": 96,
+      "file": "ep096_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 164619,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.3
+     },
+     {
+      "episode": 97,
+      "file": "ep097_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 177820,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.7
+     },
+     {
+      "episode": 98,
+      "file": "ep098_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 417335,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 99.8
+     },
+     {
+      "episode": 99,
+      "file": "ep099_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 153249,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 103.0
+     },
+     {
+      "episode": 100,
+      "file": "ep100_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 293283,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.2
+     },
+     {
+      "episode": 101,
+      "file": "ep101_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 224211,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.4
+     },
+     {
+      "episode": 102,
+      "file": "ep102_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 216411,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.7
+     },
+     {
+      "episode": 103,
+      "file": "ep103_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 350114,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.4
+     },
+     {
+      "episode": 104,
+      "file": "ep104_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 69474,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.3
+     },
+     {
+      "episode": 105,
+      "file": "ep105_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 347553,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.6
+     },
+     {
+      "episode": 106,
+      "file": "ep106_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 281147,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 108.7
+     },
+     {
+      "episode": 107,
+      "file": "ep107_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 120734,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.8
+     },
+     {
+      "episode": 108,
+      "file": "ep108_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 172018,
+      "frac200_bin_max": 7.512865782652793e-05,
+      "wall_s": 115.2
+     },
+     {
+      "episode": 109,
+      "file": "ep109_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 340917,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 95.0
+     },
+     {
+      "episode": 110,
+      "file": "ep110_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 156935,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 95.6
+     },
+     {
+      "episode": 111,
+      "file": "ep111_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 421658,
+      "frac200_bin_max": 0.0007738251756132377,
+      "wall_s": 95.1
+     },
+     {
+      "episode": 112,
+      "file": "ep112_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 172480,
+      "frac200_bin_max": 8.264152360918072e-05,
+      "wall_s": 109.4
+     },
+     {
+      "episode": 113,
+      "file": "ep113_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 182474,
+      "frac200_bin_max": 6.0102926261222347e-05,
+      "wall_s": 111.4
+     },
+     {
+      "episode": 114,
+      "file": "ep114_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 234855,
+      "frac200_bin_max": 0.0007512865782652793,
+      "wall_s": 100.9
+     },
+     {
+      "episode": 115,
+      "file": "ep115_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 217804,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.3
+     },
+     {
+      "episode": 116,
+      "file": "ep116_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 193169,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 118.6
+     },
+     {
+      "episode": 117,
+      "file": "ep117_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 337324,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.5
+     },
+     {
+      "episode": 118,
+      "file": "ep118_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 288619,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.0
+     },
+     {
+      "episode": 119,
+      "file": "ep119_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 195904,
+      "frac200_bin_max": 0.0,
+      "wall_s": 120.8
+     }
+    ]
+   },
+   "shuffle": {
+    "dir": "/home/user/flybrain/results/w5/three_arm/B150/activity",
+    "n": 120,
+    "sim_rev": [
+     "4a2512c58ddfef6c5e47bffada91969176d1e0d1"
+    ],
+    "settings": {
+     "b_hz": 150.0,
+     "modulator": null,
+     "n_targets": null
+    },
+    "episodes": [
+     {
+      "episode": 0,
+      "file": "ep000_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 146116,
+      "frac200_bin_max": 0.0,
+      "wall_s": 85.4
+     },
+     {
+      "episode": 1,
+      "file": "ep001_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 170445,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.3
+     },
+     {
+      "episode": 2,
+      "file": "ep002_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132940,
+      "frac200_bin_max": 0.0003380789602193757,
+      "wall_s": 90.3
+     },
+     {
+      "episode": 3,
+      "file": "ep003_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 190274,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.9
+     },
+     {
+      "episode": 4,
+      "file": "ep004_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 87508,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.7
+     },
+     {
+      "episode": 5,
+      "file": "ep005_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132892,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.1
+     },
+     {
+      "episode": 6,
+      "file": "ep006_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 123393,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 7,
+      "file": "ep007_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 148875,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.8
+     },
+     {
+      "episode": 8,
+      "file": "ep008_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 212396,
+      "frac200_bin_max": 0.0,
+      "wall_s": 79.0
+     },
+     {
+      "episode": 9,
+      "file": "ep009_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 189166,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.2
+     },
+     {
+      "episode": 10,
+      "file": "ep010_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 206546,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.3
+     },
+     {
+      "episode": 11,
+      "file": "ep011_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 137905,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.5
+     },
+     {
+      "episode": 12,
+      "file": "ep012_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 239986,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.3
+     },
+     {
+      "episode": 13,
+      "file": "ep013_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 247363,
+      "frac200_bin_max": 0.0,
+      "wall_s": 83.8
+     },
+     {
+      "episode": 14,
+      "file": "ep014_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 168779,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.6
+     },
+     {
+      "episode": 15,
+      "file": "ep015_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 152722,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.6
+     },
+     {
+      "episode": 16,
+      "file": "ep016_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 137801,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.0
+     },
+     {
+      "episode": 17,
+      "file": "ep017_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 141468,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.0
+     },
+     {
+      "episode": 18,
+      "file": "ep018_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 93510,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.2
+     },
+     {
+      "episode": 19,
+      "file": "ep019_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 164828,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.9
+     },
+     {
+      "episode": 20,
+      "file": "ep020_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 171640,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.4
+     },
+     {
+      "episode": 21,
+      "file": "ep021_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 185049,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.2
+     },
+     {
+      "episode": 22,
+      "file": "ep022_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 176883,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.6
+     },
+     {
+      "episode": 23,
+      "file": "ep023_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 187211,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.3
+     },
+     {
+      "episode": 24,
+      "file": "ep024_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 139298,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.7
+     },
+     {
+      "episode": 25,
+      "file": "ep025_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132976,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.7
+     },
+     {
+      "episode": 26,
+      "file": "ep026_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 168156,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 27,
+      "file": "ep027_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 118854,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.8
+     },
+     {
+      "episode": 28,
+      "file": "ep028_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 169437,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.8
+     },
+     {
+      "episode": 29,
+      "file": "ep029_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 131734,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.1
+     },
+     {
+      "episode": 30,
+      "file": "ep030_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 146725,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.5
+     },
+     {
+      "episode": 31,
+      "file": "ep031_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 162271,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.0
+     },
+     {
+      "episode": 32,
+      "file": "ep032_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 107683,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.0
+     },
+     {
+      "episode": 33,
+      "file": "ep033_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 189244,
+      "frac200_bin_max": 0.0003380789602193757,
+      "wall_s": 104.5
+     },
+     {
+      "episode": 34,
+      "file": "ep034_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 212643,
+      "frac200_bin_max": 0.00034559182600202846,
+      "wall_s": 99.4
+     },
+     {
+      "episode": 35,
+      "file": "ep035_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 160625,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.2
+     },
+     {
+      "episode": 36,
+      "file": "ep036_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 189919,
+      "frac200_bin_max": 0.0003906690206979452,
+      "wall_s": 95.0
+     },
+     {
+      "episode": 37,
+      "file": "ep037_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 201776,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.4
+     },
+     {
+      "episode": 38,
+      "file": "ep038_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 136889,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.0
+     },
+     {
+      "episode": 39,
+      "file": "ep039_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 111979,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.9
+     },
+     {
+      "episode": 40,
+      "file": "ep040_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 117536,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.0
+     },
+     {
+      "episode": 41,
+      "file": "ep041_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 115081,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.7
+     },
+     {
+      "episode": 42,
+      "file": "ep042_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147362,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.7
+     },
+     {
+      "episode": 43,
+      "file": "ep043_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 158107,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.6
+     },
+     {
+      "episode": 44,
+      "file": "ep044_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 195305,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.0
+     },
+     {
+      "episode": 45,
+      "file": "ep045_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 224132,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.3
+     },
+     {
+      "episode": 46,
+      "file": "ep046_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 101884,
+      "frac200_bin_max": 0.00029300176552345895,
+      "wall_s": 113.2
+     },
+     {
+      "episode": 47,
+      "file": "ep047_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 154305,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.6
+     },
+     {
+      "episode": 48,
+      "file": "ep048_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 209606,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.0
+     },
+     {
+      "episode": 49,
+      "file": "ep049_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 177084,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.2
+     },
+     {
+      "episode": 50,
+      "file": "ep050_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 155774,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.2
+     },
+     {
+      "episode": 51,
+      "file": "ep051_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 215101,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.9
+     },
+     {
+      "episode": 52,
+      "file": "ep052_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 172854,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.8
+     },
+     {
+      "episode": 53,
+      "file": "ep053_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 86513,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.4
+     },
+     {
+      "episode": 54,
+      "file": "ep054_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147344,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.9
+     },
+     {
+      "episode": 55,
+      "file": "ep055_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 120313,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.8
+     },
+     {
+      "episode": 56,
+      "file": "ep056_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 110812,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.6
+     },
+     {
+      "episode": 57,
+      "file": "ep057_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 210532,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.8
+     },
+     {
+      "episode": 58,
+      "file": "ep058_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 249016,
+      "frac200_bin_max": 0.00038315615491529246,
+      "wall_s": 88.0
+     },
+     {
+      "episode": 59,
+      "file": "ep059_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 86220,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.0
+     },
+     {
+      "episode": 60,
+      "file": "ep060_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 244000,
+      "frac200_bin_max": 0.00034559182600202846,
+      "wall_s": 87.8
+     },
+     {
+      "episode": 61,
+      "file": "ep061_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 257607,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.3
+     },
+     {
+      "episode": 62,
+      "file": "ep062_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 121282,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.8
+     },
+     {
+      "episode": 63,
+      "file": "ep063_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 209113,
+      "frac200_bin_max": 0.0003606175575673341,
+      "wall_s": 92.6
+     },
+     {
+      "episode": 64,
+      "file": "ep064_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 167759,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.0
+     },
+     {
+      "episode": 65,
+      "file": "ep065_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 163173,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.3
+     },
+     {
+      "episode": 66,
+      "file": "ep066_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 131134,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.5
+     },
+     {
+      "episode": 67,
+      "file": "ep067_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 190836,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.1
+     },
+     {
+      "episode": 68,
+      "file": "ep068_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 154340,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.6
+     },
+     {
+      "episode": 69,
+      "file": "ep069_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 183247,
+      "frac200_bin_max": 0.0,
+      "wall_s": 85.4
+     },
+     {
+      "episode": 70,
+      "file": "ep070_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 140079,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.7
+     },
+     {
+      "episode": 71,
+      "file": "ep071_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 220427,
+      "frac200_bin_max": 0.0,
+      "wall_s": 81.0
+     },
+     {
+      "episode": 72,
+      "file": "ep072_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 244623,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.9
+     },
+     {
+      "episode": 73,
+      "file": "ep073_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 114193,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.1
+     },
+     {
+      "episode": 74,
+      "file": "ep074_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 135347,
+      "frac200_bin_max": 0.0003305660944367229,
+      "wall_s": 96.1
+     },
+     {
+      "episode": 75,
+      "file": "ep075_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 157890,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.3
+     },
+     {
+      "episode": 76,
+      "file": "ep076_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 145927,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.2
+     },
+     {
+      "episode": 77,
+      "file": "ep077_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 183903,
+      "frac200_bin_max": 0.00035310469178468127,
+      "wall_s": 98.6
+     },
+     {
+      "episode": 78,
+      "file": "ep078_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 207658,
+      "frac200_bin_max": 0.0003606175575673341,
+      "wall_s": 86.7
+     },
+     {
+      "episode": 79,
+      "file": "ep079_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 234212,
+      "frac200_bin_max": 0.00035310469178468127,
+      "wall_s": 87.6
+     },
+     {
+      "episode": 80,
+      "file": "ep080_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 200680,
+      "frac200_bin_max": 0.0003380789602193757,
+      "wall_s": 84.0
+     },
+     {
+      "episode": 81,
+      "file": "ep081_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 118440,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.0
+     },
+     {
+      "episode": 82,
+      "file": "ep082_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 221290,
+      "frac200_bin_max": 0.0,
+      "wall_s": 87.2
+     },
+     {
+      "episode": 83,
+      "file": "ep083_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 202429,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.4
+     },
+     {
+      "episode": 84,
+      "file": "ep084_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 97582,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.7
+     },
+     {
+      "episode": 85,
+      "file": "ep085_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 246173,
+      "frac200_bin_max": 0.00037564328913263965,
+      "wall_s": 86.5
+     },
+     {
+      "episode": 86,
+      "file": "ep086_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 196958,
+      "frac200_bin_max": 0.0003906690206979452,
+      "wall_s": 96.1
+     },
+     {
+      "episode": 87,
+      "file": "ep087_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 145939,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.4
+     },
+     {
+      "episode": 88,
+      "file": "ep088_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 194962,
+      "frac200_bin_max": 0.00036813042334998684,
+      "wall_s": 90.4
+     },
+     {
+      "episode": 89,
+      "file": "ep089_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 194125,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.2
+     },
+     {
+      "episode": 90,
+      "file": "ep090_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 233000,
+      "frac200_bin_max": 0.0,
+      "wall_s": 83.8
+     },
+     {
+      "episode": 91,
+      "file": "ep091_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 138105,
+      "frac200_bin_max": 0.0,
+      "wall_s": 87.3
+     },
+     {
+      "episode": 92,
+      "file": "ep092_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 174079,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.4
+     },
+     {
+      "episode": 93,
+      "file": "ep093_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 133381,
+      "frac200_bin_max": 0.0003606175575673341,
+      "wall_s": 99.8
+     },
+     {
+      "episode": 94,
+      "file": "ep094_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 127707,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.2
+     },
+     {
+      "episode": 95,
+      "file": "ep095_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 150530,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.4
+     },
+     {
+      "episode": 96,
+      "file": "ep096_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 146804,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.9
+     },
+     {
+      "episode": 97,
+      "file": "ep097_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147339,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.6
+     },
+     {
+      "episode": 98,
+      "file": "ep098_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 237912,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.9
+     },
+     {
+      "episode": 99,
+      "file": "ep099_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 142350,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.3
+     },
+     {
+      "episode": 100,
+      "file": "ep100_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147285,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.3
+     },
+     {
+      "episode": 101,
+      "file": "ep101_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 161807,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.4
+     },
+     {
+      "episode": 102,
+      "file": "ep102_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 150160,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.2
+     },
+     {
+      "episode": 103,
+      "file": "ep103_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 160326,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.6
+     },
+     {
+      "episode": 104,
+      "file": "ep104_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 65691,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.7
+     },
+     {
+      "episode": 105,
+      "file": "ep105_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 191162,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.6
+     },
+     {
+      "episode": 106,
+      "file": "ep106_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 136179,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.0
+     },
+     {
+      "episode": 107,
+      "file": "ep107_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 112450,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.9
+     },
+     {
+      "episode": 108,
+      "file": "ep108_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 149180,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.1
+     },
+     {
+      "episode": 109,
+      "file": "ep109_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 188264,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.2
+     },
+     {
+      "episode": 110,
+      "file": "ep110_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 142098,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.6
+     },
+     {
+      "episode": 111,
+      "file": "ep111_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 222593,
+      "frac200_bin_max": 0.0003305660944367229,
+      "wall_s": 80.9
+     },
+     {
+      "episode": 112,
+      "file": "ep112_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 123503,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.5
+     },
+     {
+      "episode": 113,
+      "file": "ep113_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 145751,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.8
+     },
+     {
+      "episode": 114,
+      "file": "ep114_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 130528,
+      "frac200_bin_max": 0.0003080274970887645,
+      "wall_s": 100.9
+     },
+     {
+      "episode": 115,
+      "file": "ep115_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 174383,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.6
+     },
+     {
+      "episode": 116,
+      "file": "ep116_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147354,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.0
+     },
+     {
+      "episode": 117,
+      "file": "ep117_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147220,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.1
+     },
+     {
+      "episode": 118,
+      "file": "ep118_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132973,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.7
+     },
+     {
+      "episode": 119,
+      "file": "ep119_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 151716,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.2
+     }
+    ]
+   }
+  },
+  "B200": {
+   "calib": {
+    "dir": "/home/user/flybrain/results/w5/three_arm/B200/activity",
+    "n": 6,
+    "sim_rev": [
+     "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277"
+    ],
+    "settings": {
+     "b_hz": 200.0,
+     "modulator": null,
+     "n_targets": null
+    },
+    "episodes": [
+     {
+      "episode": 1,
+      "file": "ep001_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 431407,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 95.8
+     },
+     {
+      "episode": 4,
+      "file": "ep004_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 126299,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 91.8
+     },
+     {
+      "episode": 5,
+      "file": "ep005_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 219319,
+      "frac200_bin_max": 0.0,
+      "wall_s": 668.2
+     },
+     {
+      "episode": 7,
+      "file": "ep007_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 212896,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 78.6
+     },
+     {
+      "episode": 13,
+      "file": "ep013_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 530009,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 78.5
+     },
+     {
+      "episode": 20,
+      "file": "ep020_calib.npz",
+      "sim_rev": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277",
+      "n_spikes": 276583,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.2
+     }
+    ]
+   }
+  },
+  "C": {
+   "calib": {
+    "dir": "/home/user/flybrain/results/w5/three_arm/C/activity",
+    "n": 120,
+    "sim_rev": [
+     "4a2512c58ddfef6c5e47bffada91969176d1e0d1"
+    ],
+    "settings": {
+     "b_hz": null,
+     "modulator": {
+      "hunger": {
+       "tau_s": 1.0,
+       "ref_hz": 20.0,
+       "gain": 0.2,
+       "magnitude_hz": 0.0,
+       "gain_targets": "sensory word input x (1 +/- gain c)"
+      },
+      "thirst": {
+       "tau_s": 1.0,
+       "ref_hz": 100.0,
+       "gain": 0.2,
+       "magnitude_hz": 20.0,
+       "gain_targets": null
+      },
+      "arousal": {
+       "tau_s": 1.0,
+       "ref_hz": 20.0,
+       "gain": 0.2,
+       "magnitude_hz": 4.0,
+       "gain_targets": null
+      }
+     },
+     "n_targets": {
+      "hunger": {
+       "gain_exc": 160,
+       "gain_inh": 38,
+       "bias": 0
+      },
+      "thirst": {
+       "gain_exc": 0,
+       "gain_inh": 0,
+       "bias": 2
+      },
+      "arousal": {
+       "gain_exc": 0,
+       "gain_inh": 0,
+       "bias": 275
+      }
+     }
+    },
+    "episodes": [
+     {
+      "episode": 0,
+      "file": "ep000_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 154193,
+      "frac200_bin_max": 5.259006047856955e-05,
+      "wall_s": 121.0
+     },
+     {
+      "episode": 1,
+      "file": "ep001_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 209693,
+      "frac200_bin_max": 0.0,
+      "wall_s": 120.6
+     },
+     {
+      "episode": 2,
+      "file": "ep002_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 173563,
+      "frac200_bin_max": 0.0005484392021336538,
+      "wall_s": 118.3
+     },
+     {
+      "episode": 3,
+      "file": "ep003_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 205331,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.4
+     },
+     {
+      "episode": 4,
+      "file": "ep004_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 93117,
+      "frac200_bin_max": 0.0,
+      "wall_s": 113.7
+     },
+     {
+      "episode": 5,
+      "file": "ep005_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 138598,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.8
+     },
+     {
+      "episode": 6,
+      "file": "ep006_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 115904,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.2
+     },
+     {
+      "episode": 7,
+      "file": "ep007_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 166800,
+      "frac200_bin_max": 0.00038315615491529246,
+      "wall_s": 112.4
+     },
+     {
+      "episode": 8,
+      "file": "ep008_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 218311,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.8
+     },
+     {
+      "episode": 9,
+      "file": "ep009_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 198847,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.2
+     },
+     {
+      "episode": 10,
+      "file": "ep010_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 238616,
+      "frac200_bin_max": 0.0,
+      "wall_s": 115.3
+     },
+     {
+      "episode": 11,
+      "file": "ep011_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 152580,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.6
+     },
+     {
+      "episode": 12,
+      "file": "ep012_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 187516,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 100.6
+     },
+     {
+      "episode": 13,
+      "file": "ep013_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 230280,
+      "frac200_bin_max": 0.0,
+      "wall_s": 116.5
+     },
+     {
+      "episode": 14,
+      "file": "ep014_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 175829,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.4
+     },
+     {
+      "episode": 15,
+      "file": "ep015_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 158601,
+      "frac200_bin_max": 0.0,
+      "wall_s": 119.6
+     },
+     {
+      "episode": 16,
+      "file": "ep016_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 142734,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 117.0
+     },
+     {
+      "episode": 17,
+      "file": "ep017_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 160659,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.3
+     },
+     {
+      "episode": 18,
+      "file": "ep018_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 88891,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.3
+     },
+     {
+      "episode": 19,
+      "file": "ep019_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 175945,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.0
+     },
+     {
+      "episode": 20,
+      "file": "ep020_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 196123,
+      "frac200_bin_max": 0.0,
+      "wall_s": 126.1
+     },
+     {
+      "episode": 21,
+      "file": "ep021_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 215366,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 101.2
+     },
+     {
+      "episode": 22,
+      "file": "ep022_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 173396,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 91.5
+     },
+     {
+      "episode": 23,
+      "file": "ep023_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 189174,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.3
+     },
+     {
+      "episode": 24,
+      "file": "ep024_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 137902,
+      "frac200_bin_max": 2.253859734795838e-05,
+      "wall_s": 104.6
+     },
+     {
+      "episode": 25,
+      "file": "ep025_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 148405,
+      "frac200_bin_max": 0.0,
+      "wall_s": 88.4
+     },
+     {
+      "episode": 26,
+      "file": "ep026_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 204368,
+      "frac200_bin_max": 0.0,
+      "wall_s": 85.3
+     },
+     {
+      "episode": 27,
+      "file": "ep027_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 110022,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.1
+     },
+     {
+      "episode": 28,
+      "file": "ep028_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 180433,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.8
+     },
+     {
+      "episode": 29,
+      "file": "ep029_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 125279,
+      "frac200_bin_max": 0.0,
+      "wall_s": 86.4
+     },
+     {
+      "episode": 30,
+      "file": "ep030_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 161363,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.5
+     },
+     {
+      "episode": 31,
+      "file": "ep031_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 162063,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 110.7
+     },
+     {
+      "episode": 32,
+      "file": "ep032_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 112489,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.7
+     },
+     {
+      "episode": 33,
+      "file": "ep033_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 230483,
+      "frac200_bin_max": 0.0001051801209571391,
+      "wall_s": 113.2
+     },
+     {
+      "episode": 34,
+      "file": "ep034_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 224371,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 112.0
+     },
+     {
+      "episode": 35,
+      "file": "ep035_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 174896,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.3
+     },
+     {
+      "episode": 36,
+      "file": "ep036_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 259357,
+      "frac200_bin_max": 0.0006235678599601818,
+      "wall_s": 105.6
+     },
+     {
+      "episode": 37,
+      "file": "ep037_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 217614,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 100.9
+     },
+     {
+      "episode": 38,
+      "file": "ep038_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 140751,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.8
+     },
+     {
+      "episode": 39,
+      "file": "ep039_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 112131,
+      "frac200_bin_max": 0.0,
+      "wall_s": 122.0
+     },
+     {
+      "episode": 40,
+      "file": "ep040_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 112832,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 117.3
+     },
+     {
+      "episode": 41,
+      "file": "ep041_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 111379,
+      "frac200_bin_max": 0.0,
+      "wall_s": 119.9
+     },
+     {
+      "episode": 42,
+      "file": "ep042_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 166103,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.3
+     },
+     {
+      "episode": 43,
+      "file": "ep043_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 162737,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.0
+     },
+     {
+      "episode": 44,
+      "file": "ep044_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 230743,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.1
+     },
+     {
+      "episode": 45,
+      "file": "ep045_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 260801,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.0
+     },
+     {
+      "episode": 46,
+      "file": "ep046_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 115278,
+      "frac200_bin_max": 7.512865782652793e-05,
+      "wall_s": 117.2
+     },
+     {
+      "episode": 47,
+      "file": "ep047_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 158903,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 116.0
+     },
+     {
+      "episode": 48,
+      "file": "ep048_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 206026,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.0
+     },
+     {
+      "episode": 49,
+      "file": "ep049_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 185099,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.3
+     },
+     {
+      "episode": 50,
+      "file": "ep050_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 165158,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.4
+     },
+     {
+      "episode": 51,
+      "file": "ep051_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 267130,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.6
+     },
+     {
+      "episode": 52,
+      "file": "ep052_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 187398,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.7
+     },
+     {
+      "episode": 53,
+      "file": "ep053_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 93758,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.0
+     },
+     {
+      "episode": 54,
+      "file": "ep054_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 150033,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.4
+     },
+     {
+      "episode": 55,
+      "file": "ep055_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 108853,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.0
+     },
+     {
+      "episode": 56,
+      "file": "ep056_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 102575,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 98.6
+     },
+     {
+      "episode": 57,
+      "file": "ep057_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 229888,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.8
+     },
+     {
+      "episode": 58,
+      "file": "ep058_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 285265,
+      "frac200_bin_max": 7.512865782652793e-05,
+      "wall_s": 102.2
+     },
+     {
+      "episode": 59,
+      "file": "ep059_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 84302,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.0
+     },
+     {
+      "episode": 60,
+      "file": "ep060_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 267487,
+      "frac200_bin_max": 0.0001126929867397919,
+      "wall_s": 108.9
+     },
+     {
+      "episode": 61,
+      "file": "ep061_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 293945,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.2
+     },
+     {
+      "episode": 62,
+      "file": "ep062_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 144835,
+      "frac200_bin_max": 6.761579204387513e-05,
+      "wall_s": 101.9
+     },
+     {
+      "episode": 63,
+      "file": "ep063_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 281869,
+      "frac200_bin_max": 0.0006986965177867097,
+      "wall_s": 113.6
+     },
+     {
+      "episode": 64,
+      "file": "ep064_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 184727,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.7
+     },
+     {
+      "episode": 65,
+      "file": "ep065_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 167181,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.8
+     },
+     {
+      "episode": 66,
+      "file": "ep066_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132633,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.1
+     },
+     {
+      "episode": 67,
+      "file": "ep067_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 202019,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.7
+     },
+     {
+      "episode": 68,
+      "file": "ep068_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 138363,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.8
+     },
+     {
+      "episode": 69,
+      "file": "ep069_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 219825,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.1
+     },
+     {
+      "episode": 70,
+      "file": "ep070_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 126956,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.1
+     },
+     {
+      "episode": 71,
+      "file": "ep071_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 217592,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.3
+     },
+     {
+      "episode": 72,
+      "file": "ep072_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 250239,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.9
+     },
+     {
+      "episode": 73,
+      "file": "ep073_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 118533,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 112.1
+     },
+     {
+      "episode": 74,
+      "file": "ep074_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 167709,
+      "frac200_bin_max": 0.00027797603395815333,
+      "wall_s": 110.3
+     },
+     {
+      "episode": 75,
+      "file": "ep075_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 156959,
+      "frac200_bin_max": 0.0,
+      "wall_s": 115.1
+     },
+     {
+      "episode": 76,
+      "file": "ep076_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 143393,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.3
+     },
+     {
+      "episode": 77,
+      "file": "ep077_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 200805,
+      "frac200_bin_max": 7.512865782652793e-06,
+      "wall_s": 113.0
+     },
+     {
+      "episode": 78,
+      "file": "ep078_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 220397,
+      "frac200_bin_max": 0.0001126929867397919,
+      "wall_s": 101.7
+     },
+     {
+      "episode": 79,
+      "file": "ep079_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 274548,
+      "frac200_bin_max": 0.00014274444987040307,
+      "wall_s": 101.3
+     },
+     {
+      "episode": 80,
+      "file": "ep080_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 216738,
+      "frac200_bin_max": 9.76672551744863e-05,
+      "wall_s": 105.0
+     },
+     {
+      "episode": 81,
+      "file": "ep081_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 118756,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.1
+     },
+     {
+      "episode": 82,
+      "file": "ep082_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 233240,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.1
+     },
+     {
+      "episode": 83,
+      "file": "ep083_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 268917,
+      "frac200_bin_max": 0.0005559520679163067,
+      "wall_s": 110.8
+     },
+     {
+      "episode": 84,
+      "file": "ep084_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 90063,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.6
+     },
+     {
+      "episode": 85,
+      "file": "ep085_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 291003,
+      "frac200_bin_max": 3.756432891326396e-05,
+      "wall_s": 117.4
+     },
+     {
+      "episode": 86,
+      "file": "ep086_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 259413,
+      "frac200_bin_max": 0.0003906690206979452,
+      "wall_s": 125.5
+     },
+     {
+      "episode": 87,
+      "file": "ep087_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 159864,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.5
+     },
+     {
+      "episode": 88,
+      "file": "ep088_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 246823,
+      "frac200_bin_max": 0.0007062093835693625,
+      "wall_s": 109.7
+     },
+     {
+      "episode": 89,
+      "file": "ep089_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 217204,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.2
+     },
+     {
+      "episode": 90,
+      "file": "ep090_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 246841,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.3
+     },
+     {
+      "episode": 91,
+      "file": "ep091_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 141085,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.4
+     },
+     {
+      "episode": 92,
+      "file": "ep092_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 182374,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.4
+     },
+     {
+      "episode": 93,
+      "file": "ep093_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 165861,
+      "frac200_bin_max": 0.0005484392021336538,
+      "wall_s": 97.5
+     },
+     {
+      "episode": 94,
+      "file": "ep094_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 134118,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 96.7
+     },
+     {
+      "episode": 95,
+      "file": "ep095_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 150671,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.7
+     },
+     {
+      "episode": 96,
+      "file": "ep096_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 152964,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.2
+     },
+     {
+      "episode": 97,
+      "file": "ep097_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 155519,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.2
+     },
+     {
+      "episode": 98,
+      "file": "ep098_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 211713,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.2
+     },
+     {
+      "episode": 99,
+      "file": "ep099_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 141175,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.3
+     },
+     {
+      "episode": 100,
+      "file": "ep100_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 154268,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.3
+     },
+     {
+      "episode": 101,
+      "file": "ep101_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 195702,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.9
+     },
+     {
+      "episode": 102,
+      "file": "ep102_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 184616,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.7
+     },
+     {
+      "episode": 103,
+      "file": "ep103_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 204971,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.6
+     },
+     {
+      "episode": 104,
+      "file": "ep104_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 64352,
+      "frac200_bin_max": 0.0,
+      "wall_s": 89.5
+     },
+     {
+      "episode": 105,
+      "file": "ep105_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 197458,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 106,
+      "file": "ep106_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 146779,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.1
+     },
+     {
+      "episode": 107,
+      "file": "ep107_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 114888,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.5
+     },
+     {
+      "episode": 108,
+      "file": "ep108_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 147557,
+      "frac200_bin_max": 0.0,
+      "wall_s": 113.5
+     },
+     {
+      "episode": 109,
+      "file": "ep109_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 202093,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.6
+     },
+     {
+      "episode": 110,
+      "file": "ep110_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 145583,
+      "frac200_bin_max": 0.0,
+      "wall_s": 95.3
+     },
+     {
+      "episode": 111,
+      "file": "ep111_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 249324,
+      "frac200_bin_max": 9.015438939183352e-05,
+      "wall_s": 104.9
+     },
+     {
+      "episode": 112,
+      "file": "ep112_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 118147,
+      "frac200_bin_max": 4.507719469591676e-05,
+      "wall_s": 108.1
+     },
+     {
+      "episode": 113,
+      "file": "ep113_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 168904,
+      "frac200_bin_max": 4.507719469591676e-05,
+      "wall_s": 107.4
+     },
+     {
+      "episode": 114,
+      "file": "ep114_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 217241,
+      "frac200_bin_max": 0.0005108748732203899,
+      "wall_s": 91.4
+     },
+     {
+      "episode": 115,
+      "file": "ep115_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 191145,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.5
+     },
+     {
+      "episode": 116,
+      "file": "ep116_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 149228,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 111.9
+     },
+     {
+      "episode": 117,
+      "file": "ep117_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 182973,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.3
+     },
+     {
+      "episode": 118,
+      "file": "ep118_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 146868,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.7
+     },
+     {
+      "episode": 119,
+      "file": "ep119_calib.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 172674,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.2
+     }
+    ]
+   },
+   "shuffle": {
+    "dir": "/home/user/flybrain/results/w5/three_arm/C/activity",
+    "n": 120,
+    "sim_rev": [
+     "4a2512c58ddfef6c5e47bffada91969176d1e0d1"
+    ],
+    "settings": {
+     "b_hz": null,
+     "modulator": {
+      "hunger": {
+       "tau_s": 1.0,
+       "ref_hz": 20.0,
+       "gain": 0.2,
+       "magnitude_hz": 0.0,
+       "gain_targets": "sensory word input x (1 +/- gain c)"
+      },
+      "thirst": {
+       "tau_s": 1.0,
+       "ref_hz": 100.0,
+       "gain": 0.2,
+       "magnitude_hz": 20.0,
+       "gain_targets": null
+      },
+      "arousal": {
+       "tau_s": 1.0,
+       "ref_hz": 20.0,
+       "gain": 0.2,
+       "magnitude_hz": 4.0,
+       "gain_targets": null
+      }
+     },
+     "n_targets": {
+      "hunger": {
+       "gain_exc": 160,
+       "gain_inh": 38,
+       "bias": 0
+      },
+      "thirst": {
+       "gain_exc": 0,
+       "gain_inh": 0,
+       "bias": 2
+      },
+      "arousal": {
+       "gain_exc": 0,
+       "gain_inh": 0,
+       "bias": 275
+      }
+     }
+    },
+    "episodes": [
+     {
+      "episode": 0,
+      "file": "ep000_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 88608,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.7
+     },
+     {
+      "episode": 1,
+      "file": "ep001_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132910,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.2
+     },
+     {
+      "episode": 2,
+      "file": "ep002_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 103171,
+      "frac200_bin_max": 0.00024792457082754214,
+      "wall_s": 109.4
+     },
+     {
+      "episode": 3,
+      "file": "ep003_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 172258,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.6
+     },
+     {
+      "episode": 4,
+      "file": "ep004_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 77423,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.4
+     },
+     {
+      "episode": 5,
+      "file": "ep005_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 102684,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.2
+     },
+     {
+      "episode": 6,
+      "file": "ep006_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 105034,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.6
+     },
+     {
+      "episode": 7,
+      "file": "ep007_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 129799,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.0
+     },
+     {
+      "episode": 8,
+      "file": "ep008_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 149768,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.0
+     },
+     {
+      "episode": 9,
+      "file": "ep009_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 165950,
+      "frac200_bin_max": 0.0,
+      "wall_s": 90.3
+     },
+     {
+      "episode": 10,
+      "file": "ep010_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 178055,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.3
+     },
+     {
+      "episode": 11,
+      "file": "ep011_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 111902,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.4
+     },
+     {
+      "episode": 12,
+      "file": "ep012_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 133626,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.0
+     },
+     {
+      "episode": 13,
+      "file": "ep013_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 175704,
+      "frac200_bin_max": 0.0,
+      "wall_s": 91.8
+     },
+     {
+      "episode": 14,
+      "file": "ep014_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 162028,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.7
+     },
+     {
+      "episode": 15,
+      "file": "ep015_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 97442,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.0
+     },
+     {
+      "episode": 16,
+      "file": "ep016_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 93440,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.4
+     },
+     {
+      "episode": 17,
+      "file": "ep017_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 130245,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.3
+     },
+     {
+      "episode": 18,
+      "file": "ep018_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 79345,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.3
+     },
+     {
+      "episode": 19,
+      "file": "ep019_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 122202,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.5
+     },
+     {
+      "episode": 20,
+      "file": "ep020_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 143008,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.6
+     },
+     {
+      "episode": 21,
+      "file": "ep021_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 140126,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.6
+     },
+     {
+      "episode": 22,
+      "file": "ep022_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 116112,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.4
+     },
+     {
+      "episode": 23,
+      "file": "ep023_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 155867,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 24,
+      "file": "ep024_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 117221,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.7
+     },
+     {
+      "episode": 25,
+      "file": "ep025_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 103279,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.4
+     },
+     {
+      "episode": 26,
+      "file": "ep026_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 156355,
+      "frac200_bin_max": 0.0,
+      "wall_s": 93.3
+     },
+     {
+      "episode": 27,
+      "file": "ep027_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 101721,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.8
+     },
+     {
+      "episode": 28,
+      "file": "ep028_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 166456,
+      "frac200_bin_max": 0.0,
+      "wall_s": 94.1
+     },
+     {
+      "episode": 29,
+      "file": "ep029_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 103785,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.0
+     },
+     {
+      "episode": 30,
+      "file": "ep030_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 121830,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.7
+     },
+     {
+      "episode": 31,
+      "file": "ep031_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 131909,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.7
+     },
+     {
+      "episode": 32,
+      "file": "ep032_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 101636,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.4
+     },
+     {
+      "episode": 33,
+      "file": "ep033_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 138721,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 106.5
+     },
+     {
+      "episode": 34,
+      "file": "ep034_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 183628,
+      "frac200_bin_max": 0.0,
+      "wall_s": 101.4
+     },
+     {
+      "episode": 35,
+      "file": "ep035_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 135294,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.0
+     },
+     {
+      "episode": 36,
+      "file": "ep036_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 137104,
+      "frac200_bin_max": 0.0002704631681755005,
+      "wall_s": 108.1
+     },
+     {
+      "episode": 37,
+      "file": "ep037_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 161205,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.6
+     },
+     {
+      "episode": 38,
+      "file": "ep038_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 95650,
+      "frac200_bin_max": 0.0,
+      "wall_s": 115.4
+     },
+     {
+      "episode": 39,
+      "file": "ep039_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 84898,
+      "frac200_bin_max": 0.0,
+      "wall_s": 116.3
+     },
+     {
+      "episode": 40,
+      "file": "ep040_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 101188,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.9
+     },
+     {
+      "episode": 41,
+      "file": "ep041_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 102969,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.0
+     },
+     {
+      "episode": 42,
+      "file": "ep042_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 137670,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.1
+     },
+     {
+      "episode": 43,
+      "file": "ep043_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 100684,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.8
+     },
+     {
+      "episode": 44,
+      "file": "ep044_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 188709,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.8
+     },
+     {
+      "episode": 45,
+      "file": "ep045_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 182149,
+      "frac200_bin_max": 0.0,
+      "wall_s": 100.5
+     },
+     {
+      "episode": 46,
+      "file": "ep046_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 74435,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 118.8
+     },
+     {
+      "episode": 47,
+      "file": "ep047_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 141333,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.3
+     },
+     {
+      "episode": 48,
+      "file": "ep048_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 165793,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.7
+     },
+     {
+      "episode": 49,
+      "file": "ep049_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 144978,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.9
+     },
+     {
+      "episode": 50,
+      "file": "ep050_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 153916,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.8
+     },
+     {
+      "episode": 51,
+      "file": "ep051_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 201293,
+      "frac200_bin_max": 0.0,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 52,
+      "file": "ep052_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 140189,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.4
+     },
+     {
+      "episode": 53,
+      "file": "ep053_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 77526,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.4
+     },
+     {
+      "episode": 54,
+      "file": "ep054_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 136233,
+      "frac200_bin_max": 0.0,
+      "wall_s": 99.8
+     },
+     {
+      "episode": 55,
+      "file": "ep055_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 99863,
+      "frac200_bin_max": 0.0,
+      "wall_s": 111.1
+     },
+     {
+      "episode": 56,
+      "file": "ep056_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 95376,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.7
+     },
+     {
+      "episode": 57,
+      "file": "ep057_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 157623,
+      "frac200_bin_max": 0.0,
+      "wall_s": 92.3
+     },
+     {
+      "episode": 58,
+      "file": "ep058_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 184626,
+      "frac200_bin_max": 1.5025731565305587e-05,
+      "wall_s": 97.0
+     },
+     {
+      "episode": 59,
+      "file": "ep059_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 79809,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.0
+     },
+     {
+      "episode": 60,
+      "file": "ep060_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 174995,
+      "frac200_bin_max": 3.756432891326396e-05,
+      "wall_s": 96.3
+     },
+     {
+      "episode": 61,
+      "file": "ep061_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 212259,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.1
+     },
+     {
+      "episode": 62,
+      "file": "ep062_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 114007,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.7
+     },
+     {
+      "episode": 63,
+      "file": "ep063_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 192514,
+      "frac200_bin_max": 0.0003380789602193757,
+      "wall_s": 104.4
+     },
+     {
+      "episode": 64,
+      "file": "ep064_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 154151,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.4
+     },
+     {
+      "episode": 65,
+      "file": "ep065_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 153110,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.8
+     },
+     {
+      "episode": 66,
+      "file": "ep066_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 120748,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.3
+     },
+     {
+      "episode": 67,
+      "file": "ep067_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 154268,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.5
+     },
+     {
+      "episode": 68,
+      "file": "ep068_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 117388,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.6
+     },
+     {
+      "episode": 69,
+      "file": "ep069_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 126190,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.4
+     },
+     {
+      "episode": 70,
+      "file": "ep070_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 88445,
+      "frac200_bin_max": 0.0,
+      "wall_s": 113.6
+     },
+     {
+      "episode": 71,
+      "file": "ep071_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 144576,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.1
+     },
+     {
+      "episode": 72,
+      "file": "ep072_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 185656,
+      "frac200_bin_max": 0.0,
+      "wall_s": 106.2
+     },
+     {
+      "episode": 73,
+      "file": "ep073_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 77527,
+      "frac200_bin_max": 0.0,
+      "wall_s": 119.2
+     },
+     {
+      "episode": 74,
+      "file": "ep074_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 127590,
+      "frac200_bin_max": 0.00012771871830509748,
+      "wall_s": 109.8
+     },
+     {
+      "episode": 75,
+      "file": "ep075_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 104393,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.9
+     },
+     {
+      "episode": 76,
+      "file": "ep076_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 107694,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.7
+     },
+     {
+      "episode": 77,
+      "file": "ep077_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 167686,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.6
+     },
+     {
+      "episode": 78,
+      "file": "ep078_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 102870,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 113.1
+     },
+     {
+      "episode": 79,
+      "file": "ep079_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 180788,
+      "frac200_bin_max": 3.756432891326396e-05,
+      "wall_s": 102.4
+     },
+     {
+      "episode": 80,
+      "file": "ep080_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 156276,
+      "frac200_bin_max": 2.253859734795838e-05,
+      "wall_s": 105.7
+     },
+     {
+      "episode": 81,
+      "file": "ep081_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 110344,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.1
+     },
+     {
+      "episode": 82,
+      "file": "ep082_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 186623,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.5
+     },
+     {
+      "episode": 83,
+      "file": "ep083_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 183088,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.3
+     },
+     {
+      "episode": 84,
+      "file": "ep084_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 82141,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.1
+     },
+     {
+      "episode": 85,
+      "file": "ep085_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 181134,
+      "frac200_bin_max": 0.0,
+      "wall_s": 103.0
+     },
+     {
+      "episode": 86,
+      "file": "ep086_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 185798,
+      "frac200_bin_max": 0.00016528304721836145,
+      "wall_s": 101.9
+     },
+     {
+      "episode": 87,
+      "file": "ep087_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 121757,
+      "frac200_bin_max": 0.0,
+      "wall_s": 104.7
+     },
+     {
+      "episode": 88,
+      "file": "ep088_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 189232,
+      "frac200_bin_max": 0.0003606175575673341,
+      "wall_s": 97.2
+     },
+     {
+      "episode": 89,
+      "file": "ep089_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 185180,
+      "frac200_bin_max": 0.0,
+      "wall_s": 96.4
+     },
+     {
+      "episode": 90,
+      "file": "ep090_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 178329,
+      "frac200_bin_max": 0.0,
+      "wall_s": 98.7
+     },
+     {
+      "episode": 91,
+      "file": "ep091_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 103728,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.5
+     },
+     {
+      "episode": 92,
+      "file": "ep092_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 170974,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.5
+     },
+     {
+      "episode": 93,
+      "file": "ep093_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 112870,
+      "frac200_bin_max": 0.00021787310769693098,
+      "wall_s": 112.0
+     },
+     {
+      "episode": 94,
+      "file": "ep094_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 117537,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.7
+     },
+     {
+      "episode": 95,
+      "file": "ep095_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 104268,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.9
+     },
+     {
+      "episode": 96,
+      "file": "ep096_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 137980,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.8
+     },
+     {
+      "episode": 97,
+      "file": "ep097_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 131143,
+      "frac200_bin_max": 0.0,
+      "wall_s": 108.7
+     },
+     {
+      "episode": 98,
+      "file": "ep098_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 161994,
+      "frac200_bin_max": 0.0,
+      "wall_s": 107.8
+     },
+     {
+      "episode": 99,
+      "file": "ep099_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 130330,
+      "frac200_bin_max": 0.0,
+      "wall_s": 113.0
+     },
+     {
+      "episode": 100,
+      "file": "ep100_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 122030,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.1
+     },
+     {
+      "episode": 101,
+      "file": "ep101_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 144763,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.6
+     },
+     {
+      "episode": 102,
+      "file": "ep102_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 129053,
+      "frac200_bin_max": 0.0,
+      "wall_s": 125.5
+     },
+     {
+      "episode": 103,
+      "file": "ep103_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 125706,
+      "frac200_bin_max": 0.0,
+      "wall_s": 118.0
+     },
+     {
+      "episode": 104,
+      "file": "ep104_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 61416,
+      "frac200_bin_max": 0.0,
+      "wall_s": 119.2
+     },
+     {
+      "episode": 105,
+      "file": "ep105_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 157635,
+      "frac200_bin_max": 0.0,
+      "wall_s": 102.6
+     },
+     {
+      "episode": 106,
+      "file": "ep106_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 105415,
+      "frac200_bin_max": 0.0,
+      "wall_s": 121.9
+     },
+     {
+      "episode": 107,
+      "file": "ep107_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 106751,
+      "frac200_bin_max": 0.0,
+      "wall_s": 119.1
+     },
+     {
+      "episode": 108,
+      "file": "ep108_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 132380,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.5
+     },
+     {
+      "episode": 109,
+      "file": "ep109_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 159782,
+      "frac200_bin_max": 0.0,
+      "wall_s": 110.2
+     },
+     {
+      "episode": 110,
+      "file": "ep110_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 130512,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.9
+     },
+     {
+      "episode": 111,
+      "file": "ep111_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 161705,
+      "frac200_bin_max": 3.0051463130611173e-05,
+      "wall_s": 103.2
+     },
+     {
+      "episode": 112,
+      "file": "ep112_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 92330,
+      "frac200_bin_max": 0.0,
+      "wall_s": 118.3
+     },
+     {
+      "episode": 113,
+      "file": "ep113_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 135094,
+      "frac200_bin_max": 0.0,
+      "wall_s": 109.5
+     },
+     {
+      "episode": 114,
+      "file": "ep114_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 118919,
+      "frac200_bin_max": 0.00024792457082754214,
+      "wall_s": 111.4
+     },
+     {
+      "episode": 115,
+      "file": "ep115_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 156599,
+      "frac200_bin_max": 0.0,
+      "wall_s": 105.4
+     },
+     {
+      "episode": 116,
+      "file": "ep116_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 119589,
+      "frac200_bin_max": 0.0,
+      "wall_s": 114.0
+     },
+     {
+      "episode": 117,
+      "file": "ep117_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 110764,
+      "frac200_bin_max": 0.0,
+      "wall_s": 118.8
+     },
+     {
+      "episode": 118,
+      "file": "ep118_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 105680,
+      "frac200_bin_max": 0.0,
+      "wall_s": 112.3
+     },
+     {
+      "episode": 119,
+      "file": "ep119_shuffle.npz",
+      "sim_rev": "4a2512c58ddfef6c5e47bffada91969176d1e0d1",
+      "n_spikes": 135517,
+      "frac200_bin_max": 0.0,
+      "wall_s": 113.2
+     }
+    ]
+   }
+  }
+ },
+ "git_log": "4a2512c58ddfef6c5e47bffada91969176d1e0d1 T11: reach (A4/A5) and decoder (A6) scripts; pilot episodes with baseline pairs; thread option"
+}

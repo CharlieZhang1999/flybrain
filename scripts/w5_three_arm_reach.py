@@ -11,6 +11,9 @@ A4 stability (per arm x wiring)
   rest rate mean rate (Hz) of the same neurons over the 50 ms bins that are in a baseline-state
             segment and have no word on (any part of the bin inside a word window = word on).
             Pass: within +-10 % of arm A on the same wiring.
+            Two diagnostics (reported, not the pass rule): rest_nontarget_hz (the same, without the
+            277 modulator targets in the brain mask) and rest_c0_hz (only rest bins before the
+            episode's first state segment, where every c_s = 0, all brain neurons).
 A5 reach (per arm x wiring x state; method of results/w5/hidden_state/hop_heatmap/propagation_check.py)
   pairs     episodes whose two segments are {state, baseline}; per neuron, rate in the state segment
             minus rate in the baseline segment (Hz, 2 s each) -> one difference per episode.
@@ -70,12 +73,15 @@ def word_on_bins(spec):
     return on
 
 
-def load(arm, cfg, bm, n):
+def load(arm, cfg, bm, n, tall=()):
     """Per episode: seg counts (2, n) float32, frac200 max over bins, rest spikes and rest bins."""
     eps = episodes(arm, cfg)
     S = np.zeros((len(eps), 2, n), np.float32)
     f200, rest_sp, rest_bins = [], 0, 0
     nbm = int(bm.sum())
+    bmn = bm.copy()
+    bmn[np.asarray(tall, np.int64)] = False
+    nt_sp, c0_sp, c0_bins = 0, 0, 0
     for j, k in enumerate(eps):
         with np.load(act_file(arm, k, cfg)) as d:
             t, i = d['t'].astype(np.int64), d['i'].astype(np.int64)
@@ -94,9 +100,15 @@ def load(arm, cfg, bm, n):
         rb = base & ~word_on_bins(h.spec_for(k))
         per_bin = cnt.sum(1)
         rest_sp += int(per_bin[rb].sum()); rest_bins += int(rb.sum())
+        nt_sp += int(cnt[:, bmn].sum(1)[rb].sum())
+        first = min([s['t_on'] for s in segs if s['state'] != 'baseline'], default=1e9)
+        r0 = rb & (cb < first)
+        c0_sp += int(per_bin[r0].sum()); c0_bins += int(r0.sum())
     rest = rest_sp / (rest_bins * BIN_S * nbm) if rest_bins else float('nan')
     return eps, S, dict(n_ep=len(eps), frac200_max=max(f200) if f200 else float('nan'), rest_hz=rest,
-                        rest_bins=rest_bins)
+                        rest_bins=rest_bins,
+                        rest_nontarget_hz=nt_sp / (rest_bins * BIN_S * int(bmn.sum())) if rest_bins else float('nan'),
+                        rest_c0_hz=c0_sp / (c0_bins * BIN_S * nbm) if c0_bins else float('nan'), rest_c0_bins=c0_bins)
 
 
 def bh(p):
@@ -163,7 +175,7 @@ def main():
     stab, rows = [], []
     for arm, cfg in ARMS:
         t0 = time.time()
-        eps, S, info = load(arm, cfg, bm, n)
+        eps, S, info = load(arm, cfg, bm, n, tall)
         if not eps:
             print(f'{arm}/{cfg}: no episodes'); continue
         stab.append(dict(arm=arm, cfg=cfg, **info))
@@ -178,7 +190,10 @@ def main():
     for cfg in ('calib', 'shuffle'):
         ref = st[(st.arm == 'A') & (st.cfg == cfg)].rest_hz
         if len(ref):
-            st.loc[st.cfg == cfg, 'rest_vs_A_pct'] = 100 * (st.loc[st.cfg == cfg, 'rest_hz'] / float(ref.iloc[0]) - 1)
+            for c in ('rest_hz', 'rest_nontarget_hz', 'rest_c0_hz'):
+                ref = st[(st.arm == 'A') & (st.cfg == cfg)][c]
+                st.loc[st.cfg == cfg, c.replace('_hz', '') + '_vs_A_pct'] = \
+                    100 * (st.loc[st.cfg == cfg, c] / float(ref.iloc[0]) - 1)
     st['A4_frac200_pass'] = st.frac200_max < 0.01
     st['A4_rest_pass'] = st.rest_vs_A_pct.abs() <= 10
     st.to_csv(OUT / 'stability.csv', index=False)

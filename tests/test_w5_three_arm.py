@@ -132,3 +132,24 @@ def test_run_trial_W_unchanged_and_isolated_target_silent():
         assert (n_t > 0) == expect_spikes
         assert (W != W1).nnz == 0                   # W untouched by the run
     assert (net['W'] != W0).nnz == 0
+
+
+def test_reach_helpers():
+    from scripts import w5_three_arm_reach as r
+    p = np.array([0.001, 0.04, 0.03, 0.9])
+    q = r.bh(p)
+    assert np.allclose(q, [0.004, 0.16 / 3, 0.16 / 3, 0.9])
+    assert (q >= p).all() and q[0] < 0.05
+    hp = np.array([1, 2, 3, 4, 5, 7, 1000000])
+    assert r.hop_row(hp).tolist() == [0, 1, 2, 3, 3, 3, 4]
+    spec = dict(words=[dict(onset=0.12, offset=0.31)])
+    on = r.word_on_bins(spec)
+    assert on[2:7].all() and not on[1] and not on[7]
+
+
+def test_report_hop3plus():
+    from scripts import w5_three_arm_report as rep
+    r = {'n_hop3': 100, 'n_hop>=4': 0, 'pct_hop3': 2.0, 'pct_hop>=4': float('nan')}
+    assert rep.hop3plus(r) == 2.0
+    r = {'n_hop3': 100, 'n_hop>=4': 100, 'pct_hop3': 2.0, 'pct_hop>=4': 0.0}
+    assert rep.hop3plus(r) == 1.0
