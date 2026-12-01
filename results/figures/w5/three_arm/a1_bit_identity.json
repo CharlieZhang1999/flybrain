@@ -1,0 +1,55 @@
+{
+ "ok": true,
+ "episodes": {
+  "ep000_calib": {
+   "activity": true,
+   "activity_n": [
+    146575,
+    146575
+   ],
+   "driven": true,
+   "driven_n": [
+    9753,
+    9753
+   ]
+  },
+  "ep001_calib": {
+   "activity": true,
+   "activity_n": [
+    205957,
+    205957
+   ],
+   "driven": true,
+   "driven_n": [
+    5667,
+    5667
+   ]
+  },
+  "ep000_shuffle": {
+   "activity": true,
+   "activity_n": [
+    85287,
+    85287
+   ],
+   "driven": true,
+   "driven_n": [
+    8907,
+    8907
+   ]
+  },
+  "ep001_shuffle": {
+   "activity": true,
+   "activity_n": [
+    131128,
+    131128
+   ],
+   "driven": true,
+   "driven_n": [
+    5163,
+    5163
+   ]
+  }
+ },
+ "v1": "/home/user/flybrain/results/w5/hidden_state/dataset",
+ "git": "a1fbe9f54ce58a7d89ebc011ba5d0bc96decf277"
+}
