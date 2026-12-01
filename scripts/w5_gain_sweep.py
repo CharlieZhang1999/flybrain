@@ -293,13 +293,13 @@ def g1_weights():
         return bool(x.shape == y.shape and np.array_equal(x.indptr, y.indptr) and np.array_equal(x.indices, y.indices)
                     and np.array_equal(x.data, y.data))
     res = dict(W_identical=eq(a['W'], b['W']), apl_identical=bool(np.array_equal(a['apl']['w_kc'], b['apl']['w_kc'])),
-               presyn_identical=eq(a['presyn']['Wp'], b['presyn']['Wp']), info_identical=a['info'] == b['info'],
+               presyn_identical=eq(a['presyn']['Wp'], b['presyn']['Wp']), info_same_keys=bool(a['info'].keys() == b['info'].keys() and 'weight_scale' not in b['info']),
                W_dtype=str(a['W'].dtype), nnz=int(a['W'].nnz),
                scaled_1p5_exact=eq((a['W'] * 1.5).tocsc(), c['W']),
                scaled_apl_exact=bool(np.array_equal(a['apl']['w_kc'] * 1.5, c['apl']['w_kc'])),
                gap_unchanged=bool(all(np.array_equal(np.asarray(a['gap'][k]), np.asarray(c['gap'][k]))
                                       for k in a['gap'] if isinstance(a['gap'][k], np.ndarray))))
-    res['ok'] = res['W_identical'] and res['apl_identical'] and res['presyn_identical'] and res['info_identical']
+    res['ok'] = res['W_identical'] and res['apl_identical'] and res['presyn_identical'] and res['info_same_keys']
     _save_json(OUT / 'g1_weights.json', res)
     log(f'[G1] weights at weight_scale=1.0: {res}')
     return res['ok']

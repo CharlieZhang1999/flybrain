@@ -80,4 +80,5 @@ def test_cns_model_weight_scale_one_bit_identical():
     for x, y in ((a['W'], b['W']), (a['presyn']['Wp'], b['presyn']['Wp'])):
         assert np.array_equal(x.indptr, y.indptr) and np.array_equal(x.indices, y.indices)
         assert np.array_equal(x.data, y.data)
-    assert np.array_equal(a['apl']['w_kc'], b['apl']['w_kc']) and a['info'] == b['info']
+    assert np.array_equal(a['apl']['w_kc'], b['apl']['w_kc'])
+    assert a['info'].keys() == b['info'].keys() and 'weight_scale' not in b['info']

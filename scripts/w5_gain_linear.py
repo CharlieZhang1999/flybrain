@@ -24,6 +24,7 @@ Output  results/w5/gain_sweep/linear/ (dr_<cfg>_<state>_a<alpha>.npy float32, rh
         results/figures/w5/gain_sweep/.
 Usage   python scripts/w5_gain_linear.py [solve] [--gstar 1.5]
         python scripts/w5_gain_linear.py validate --gstar 1.5     # reuses the saved dr
+        python scripts/w5_gain_linear.py supp      # supplementary: eigenvector localisation, shuffle / rho_calib
 """
 import json
 import shutil
@@ -233,9 +234,77 @@ def figure(rt):
     fig.tight_layout(); fig.savefig(FIG / 'linear_reach.png', dpi=150); plt.close(fig)
 
 
+def run_supp():
+    """Supplementary (not a brief criterion): (1) where the calib top eigenvector lives (types with the
+    largest |v|), (2) the shuffle W divided by the calib rho (same absolute gain as calib) instead of its
+    own rho, reach table as above -> linear_reach_supp_shuffle_rho_calib.csv."""
+    from scipy.sparse.linalg import eigs
+    from sim.cns import cns_model, W4_CALIB
+    meta = pd.read_parquet(ROOT / 'data' / 'malecns' / 'malecns_traced_meta.parquet')
+    pos = {int(b): i for i, b in enumerate(meta.bodyId)}
+    sets, _ = h.load_sets()
+    rho = json.loads((OUT / 'rho.json').read_text())
+    m = cns_model('cns', 'calib', **W4_CALIB)
+    vals, vecs = eigs(m['W'].astype(np.float64), k=1, which='LM', tol=1e-8, maxiter=20000)
+    v = np.abs(vecs[:, 0]) ** 2
+    v /= v.sum()
+    o = np.argsort(-v)[:20]
+    tt = meta.type.astype(str).to_numpy()
+    loc = dict(eigenvalue=[float(vals[0].real), float(vals[0].imag)],
+               participation_ratio=float(1 / (v ** 2).sum()),
+               top=[dict(idx=int(i), type=tt[i], weight=float(v[i])) for i in o],
+               weight_top20=float(v[o].sum()))
+    log(f'[supp] calib top eigenvector: participation ratio {loc["participation_ratio"]:.1f} neurons, '
+        f'top-20 weight {loc["weight_top20"]:.3f}, types {sorted(set(tt[o]))}')
+    del m
+    m = cns_model('cns', 'shuffle', **W4_CALIB)
+    for s_ in STATES:
+        u = np.zeros(m['W'].shape[0])
+        u[sorted(pos[b] for b in sets[s_])] = 1.0
+        for a in ALPHAS:
+            x, res, it = solve(m['W'], rho['calib']['rho'], a, u)
+            np.save(OUT / f'dr_shuffle-rhocalib_{s_}_a{a:g}.npy', x.astype(np.float32))
+            log(f'[supp shuffle/rho_calib/{s_}/alpha {a:g}] GMRES {it} it, residual {res:.2e}')
+    (OUT / 'eig_localization_calib.json').write_text(json.dumps(loc, indent=1))
+
+
+def supp_table():
+    meta = pd.read_parquet(ROOT / 'data' / 'malecns' / 'malecns_traced_meta.parquet')
+    n = len(meta)
+    bm = brain_set(meta)
+    hops = np.load(HOPS / 'hops_shuffle.npz')
+    rows = []
+    for s in STATES:
+        row = hop_row(hops[f'hop_any_{s}'])
+        _, totA, _ = pair_diffs(v1_pairs('shuffle', s), n)
+        act = bm & (totA >= N_MIN)
+        for a in ALPHAS:
+            ax = np.abs(np.load(OUT / f'dr_shuffle-rhocalib_{s}_a{a:g}.npy').astype(np.float64))
+            ref = ax[act & (row == 0)].mean()
+            sig = ax > REL_THR * ref
+            r = dict(cfg='shuffle (W / rho_calib)', state=s, alpha=a, ref_mean_abs_dr_hop1=float(ref))
+            for j, name in enumerate(HOP_ROWS):
+                mk = act & (row == j)
+                r[f'n_hop{name}'] = int(mk.sum())
+                r[f'pct_hop{name}'] = float(100 * sig[mk].mean()) if mk.any() else float('nan')
+            mk3 = act & ((row == 2) | (row == 3))
+            r['pct_hop>=3'] = float(100 * sig[mk3].mean()) if mk3.any() else float('nan')
+            rows.append(r)
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / 'linear_reach_supp_shuffle_rho_calib.csv', index=False)
+    shutil.copy(OUT / 'linear_reach_supp_shuffle_rho_calib.csv', FIG / 'linear_reach_supp_shuffle_rho_calib.csv')
+    shutil.copy(OUT / 'eig_localization_calib.json', FIG / 'linear_eig_localization_calib.json')
+    print(df.round(3).to_string(index=False))
+
+
 def main(*args):
     args = list(args)
     gstar = float(args[args.index('--gstar') + 1]) if '--gstar' in args else None
+    if args[:1] == ['supp']:
+        if not (OUT / 'eig_localization_calib.json').exists():
+            run_supp()
+        supp_table()
+        return
     if not args or args[0] in ('solve', '--gstar'):
         run_solve()
     elif args[0] != 'validate':
