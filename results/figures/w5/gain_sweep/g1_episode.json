@@ -1,0 +1,17 @@
+{
+ "ok": true,
+ "episode": "ep000_calib",
+ "weight_scale": 1.0,
+ "activity": true,
+ "activity_n": [
+  146575,
+  146575
+ ],
+ "driven": true,
+ "driven_n": [
+  9753,
+  9753
+ ],
+ "v1": "/home/user/flybrain/results/w5/hidden_state/dataset/activity/ep000_calib.npz",
+ "git": "6a4665d1f8f5e908203c69fddac974b239856b03"
+}
