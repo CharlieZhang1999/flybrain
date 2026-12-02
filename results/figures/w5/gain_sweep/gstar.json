@@ -1,0 +1,138 @@
+{
+ "gstar": null,
+ "rule": "smallest stable gain at which hunger and thirst both change >= 1 % of active neurons at hop >= 3 on real wiring (episode-level paired t-test, BH-FDR q < 0.05)",
+ "stable_gains": [
+  1.0,
+  1.25,
+  1.5,
+  1.75,
+  2.0
+ ],
+ "pilot": [
+  {
+   "gain": 1.0,
+   "complete": true,
+   "frac200_bin_max": 0.0005484392021336538,
+   "stable": true,
+   "n_spikes": [
+    172203,
+    148820
+   ],
+   "wall_s": [
+    283.8911201953888,
+    103.14130806922913
+   ]
+  },
+  {
+   "gain": 1.25,
+   "complete": true,
+   "frac200_bin_max": 0.0009466210886142519,
+   "stable": true,
+   "n_spikes": [
+    218949,
+    187114
+   ],
+   "wall_s": [
+    106.25048112869263,
+    104.91334557533264
+   ]
+  },
+  {
+   "gain": 1.5,
+   "complete": true,
+   "frac200_bin_max": 0.0013898801697907668,
+   "stable": true,
+   "n_spikes": [
+    331709,
+    291906
+   ],
+   "wall_s": [
+    107.90143132209778,
+    101.28274273872375
+   ]
+  },
+  {
+   "gain": 1.75,
+   "complete": true,
+   "frac200_bin_max": 0.001773036324706059,
+   "stable": true,
+   "n_spikes": [
+    441603,
+    465929
+   ],
+   "wall_s": [
+    96.16514205932617,
+    97.26621055603027
+   ]
+  },
+  {
+   "gain": 2.0,
+   "complete": true,
+   "frac200_bin_max": 0.0023815784531009353,
+   "stable": true,
+   "n_spikes": [
+    633697,
+    525569
+   ],
+   "wall_s": [
+    94.30086135864258,
+    90.58742332458496
+   ]
+  }
+ ],
+ "candidates": [
+  {
+   "gain": 1.0,
+   "hunger_pct_hop>=3": 0.0,
+   "thirst_pct_hop>=3": 0.0,
+   "hunger_nsig_hop>=3": 0,
+   "thirst_nsig_hop>=3": 0,
+   "hunger_n_hop>=3": 208,
+   "thirst_n_hop>=3": 510,
+   "qualifies": false
+  },
+  {
+   "gain": 1.25,
+   "hunger_pct_hop>=3": 0.0,
+   "thirst_pct_hop>=3": 0.0,
+   "hunger_nsig_hop>=3": 0,
+   "thirst_nsig_hop>=3": 0,
+   "hunger_n_hop>=3": 1112,
+   "thirst_n_hop>=3": 1956,
+   "qualifies": false
+  },
+  {
+   "gain": 1.5,
+   "hunger_pct_hop>=3": 0.0,
+   "thirst_pct_hop>=3": 0.028538812785388126,
+   "hunger_nsig_hop>=3": 0,
+   "thirst_nsig_hop>=3": 1,
+   "hunger_n_hop>=3": 2172,
+   "thirst_n_hop>=3": 3504,
+   "qualifies": false
+  },
+  {
+   "gain": 1.75,
+   "hunger_pct_hop>=3": 0.0,
+   "thirst_pct_hop>=3": 0.022983222247759134,
+   "hunger_nsig_hop>=3": 0,
+   "thirst_nsig_hop>=3": 1,
+   "hunger_n_hop>=3": 2909,
+   "thirst_n_hop>=3": 4351,
+   "qualifies": false
+  },
+  {
+   "gain": 2.0,
+   "hunger_pct_hop>=3": 0.026860059092130004,
+   "thirst_pct_hop>=3": 0.0,
+   "hunger_nsig_hop>=3": 1,
+   "thirst_nsig_hop>=3": 0,
+   "hunger_n_hop>=3": 3723,
+   "thirst_n_hop>=3": 5176,
+   "qualifies": false
+  }
+ ],
+ "n_pairs_per_state": 8,
+ "decided_at": "2026-12-01 22:20:34",
+ "git": "c0e11077681af523ba23a82d390ad19c1aab062d"
+}

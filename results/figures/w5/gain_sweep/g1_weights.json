@@ -1,0 +1,12 @@
+{
+ "W_identical": true,
+ "apl_identical": true,
+ "presyn_identical": true,
+ "info_same_keys": true,
+ "W_dtype": "float64",
+ "nnz": 24519583,
+ "scaled_1p5_exact": true,
+ "scaled_apl_exact": true,
+ "gap_unchanged": true,
+ "ok": true
+}

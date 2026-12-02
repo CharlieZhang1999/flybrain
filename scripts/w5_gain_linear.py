@@ -24,6 +24,7 @@ Output  results/w5/gain_sweep/linear/ (dr_<cfg>_<state>_a<alpha>.npy float32, rh
         results/figures/w5/gain_sweep/.
 Usage   python scripts/w5_gain_linear.py [solve] [--gstar 1.5]
         python scripts/w5_gain_linear.py validate --gstar 1.5     # reuses the saved dr
+        python scripts/w5_gain_linear.py supp-validate 2.0   # supplementary: LIF-vs-linear at a gain (no g*)
         python scripts/w5_gain_linear.py supp      # supplementary: eigenvector localisation, shuffle / rho_calib
 """
 import json
@@ -158,6 +159,37 @@ def run_solve():
                 rhos[cfg].setdefault('solves', []).append(dict(state=s, alpha=a, residual=res, iterations=it))
         del m, W
     (OUT / 'rho.json').write_text(json.dumps(rhos, indent=1))
+
+
+def supp_validate(g):
+    """Supplementary (no g*): the LIF-vs-linear correlation of the brief, with the reach episodes at gain g
+    -> linear_vs_lif_supp_g<g>.csv. Not a brief criterion."""
+    meta = pd.read_parquet(ROOT / 'data' / 'malecns' / 'malecns_traced_meta.parquet')
+    n = len(meta)
+    bm = brain_set(meta)
+    from scipy.stats import spearmanr
+    rows = []
+    for cfg in CFGS:
+        hops = np.load(HOPS / f'hops_{cfg}.npz')
+        for s in STATES:
+            row = hop_row(hops[f'hop_any_{s}'])
+            pg = gstar_pairs(cfg, s, g)
+            if not pg:
+                continue
+            dG, totG, npG = pair_diffs(pg, n)
+            act = bm & (totG >= N_MIN)
+            for a in ALPHAS:
+                x = np.load(OUT / f'dr_{cfg}_{s}_a{a:g}.npy').astype(np.float64)
+                for j, name in ((0, '1'), (1, '2')):
+                    mk = act & (row == j)
+                    rho_s, p = spearmanr(x[mk], dG[mk]) if mk.sum() >= 3 else (float('nan'), float('nan'))
+                    rows.append(dict(cfg=cfg, state=s, alpha=a, lif=f'reach g={g:g}', n_pairs=npG, hop=name,
+                                     n_neurons=int(mk.sum()), spearman=float(rho_s), p=float(p)))
+    df = pd.DataFrame(rows)
+    f = f'linear_vs_lif_supp_g{g:g}.csv'
+    df.to_csv(OUT / f, index=False)
+    shutil.copy(OUT / f, FIG / f)
+    print(df.round(3).to_string(index=False))
 
 
 def reach_tables(gstar=None):
@@ -300,6 +332,9 @@ def supp_table():
 def main(*args):
     args = list(args)
     gstar = float(args[args.index('--gstar') + 1]) if '--gstar' in args else None
+    if args[:1] == ['supp-validate']:
+        supp_validate(float(args[1]))
+        return
     if args[:1] == ['supp']:
         if not (OUT / 'eig_localization_calib.json').exists():
             run_supp()

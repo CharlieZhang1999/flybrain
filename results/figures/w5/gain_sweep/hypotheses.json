@@ -1,0 +1,150 @@
+{
+ "H1": {
+  "claim": "some stable g <= 2.0 gives hop >= 3 reach >= 1 % for hunger and thirst",
+  "stable_gains": [
+   1.0,
+   1.25,
+   1.5,
+   1.75,
+   2.0
+  ],
+  "candidates": [
+   {
+    "gain": 1.0,
+    "hunger_pct_hop>=3": 0.0,
+    "thirst_pct_hop>=3": 0.0,
+    "hunger_nsig_hop>=3": 0,
+    "thirst_nsig_hop>=3": 0,
+    "hunger_n_hop>=3": 208,
+    "thirst_n_hop>=3": 510,
+    "qualifies": false
+   },
+   {
+    "gain": 1.25,
+    "hunger_pct_hop>=3": 0.0,
+    "thirst_pct_hop>=3": 0.0,
+    "hunger_nsig_hop>=3": 0,
+    "thirst_nsig_hop>=3": 0,
+    "hunger_n_hop>=3": 1112,
+    "thirst_n_hop>=3": 1956,
+    "qualifies": false
+   },
+   {
+    "gain": 1.5,
+    "hunger_pct_hop>=3": 0.0,
+    "thirst_pct_hop>=3": 0.028538812785388126,
+    "hunger_nsig_hop>=3": 0,
+    "thirst_nsig_hop>=3": 1,
+    "hunger_n_hop>=3": 2172,
+    "thirst_n_hop>=3": 3504,
+    "qualifies": false
+   },
+   {
+    "gain": 1.75,
+    "hunger_pct_hop>=3": 0.0,
+    "thirst_pct_hop>=3": 0.022983222247759134,
+    "hunger_nsig_hop>=3": 0,
+    "thirst_nsig_hop>=3": 1,
+    "hunger_n_hop>=3": 2909,
+    "thirst_n_hop>=3": 4351,
+    "qualifies": false
+   },
+   {
+    "gain": 2.0,
+    "hunger_pct_hop>=3": 0.026860059092130004,
+    "thirst_pct_hop>=3": 0.0,
+    "hunger_nsig_hop>=3": 1,
+    "thirst_nsig_hop>=3": 0,
+    "hunger_n_hop>=3": 3723,
+    "thirst_n_hop>=3": 5176,
+    "qualifies": false
+   }
+  ],
+  "gstar": null,
+  "verdict": "does not hold"
+ },
+ "H2": {
+  "claim": "at g*, reach at hop >= 2 larger on real than shuffled",
+  "verdict": "not tested (no g*)"
+ },
+ "H3": {
+  "claim": "linear model reaches hop >= 3 in both wirings at alpha = 0.9 (>= 1 % of active hop >= 3 neurons, hunger and thirst), and the real and shuffled per-hop profiles differ",
+  "profiles": {
+   "calib/hunger": {
+    "1": 100.0,
+    "2": 64.35233160621762,
+    "3": 13.761467889908257,
+    ">=4": 0.0,
+    ">=3": 13.698630136986301
+   },
+   "calib/thirst": {
+    "1": 100.0,
+    "2": 12.134831460674157,
+    "3": 0.0,
+    ">=4": 0.0,
+    ">=3": 0.0
+   },
+   "calib/arousal": {
+    "1": 99.22279792746113,
+    "2": 69.23076923076923,
+    "3": 6.882591093117409,
+    ">=4": null,
+    ">=3": 6.882591093117409
+   },
+   "shuffle/hunger": {
+    "1": 100.0,
+    "2": 98.26388888888889,
+    "3": 94.1340782122905,
+    ">=4": null,
+    ">=3": 94.1340782122905
+   },
+   "shuffle/thirst": {
+    "1": 100.0,
+    "2": 98.10606060606061,
+    "3": 95.21410579345087,
+    ">=4": null,
+    ">=3": 95.21410579345087
+   },
+   "shuffle/arousal": {
+    "1": 99.65841161400513,
+    "2": 99.72241498959056,
+    "3": null,
+    ">=4": null,
+    ">=3": null
+   }
+  },
+  "reach_hop_ge3": {
+   "calib/hunger": true,
+   "calib/thirst": false,
+   "calib/arousal": true,
+   "shuffle/hunger": true,
+   "shuffle/thirst": true,
+   "shuffle/arousal": null
+  },
+  "real_minus_shuffle_pp": {
+   "hunger": {
+    "1": 0.0,
+    "2": -33.91155728267127,
+    "3": -80.37261032238224,
+    ">=4": null
+   },
+   "thirst": {
+    "1": 0.0,
+    "2": -85.97122914538645,
+    "3": -95.21410579345087,
+    ">=4": null
+   },
+   "arousal": {
+    "1": -0.4356136865440021,
+    "2": -30.491645758821335,
+    "3": null,
+    ">=4": null
+   }
+  },
+  "verdict": "partly"
+ },
+ "H4": {
+  "claim": "no-hop-1 decoding at g*",
+  "verdict": "not tested (no g* or decoders not run)"
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "calib": {
+  "rho": 0.5159835306770377,
+  "top_eigs": [
+   [
+    0.07684647360026946,
+    -0.3532132316218737
+   ],
+   [
+    0.07684647360026946,
+    0.3532132316218737
+   ],
+   [
+    0.5088478185104396,
+    0.0
+   ],
+   [
+    0.5159835306770377,
+    0.0
+   ]
+  ],
+  "nnz": 24519583,
+  "solves": [
+   {
+    "state": "hunger",
+    "alpha": 0.5,
+    "residual": 4.7570649512572915e-12,
+    "iterations": 15
+   },
+   {
+    "state": "hunger",
+    "alpha": 0.9,
+    "residual": 3.6687453572532946e-12,
+    "iterations": 29
+   },
+   {
+    "state": "hunger",
+    "alpha": 0.99,
+    "residual": 5.737627392229605e-12,
+    "iterations": 36
+   },
+   {
+    "state": "thirst",
+    "alpha": 0.5,
+    "residual": 2.354945450772426e-12,
+    "iterations": 13
+   },
+   {
+    "state": "thirst",
+    "alpha": 0.9,
+    "residual": 8.293449954594626e-12,
+    "iterations": 25
+   },
+   {
+    "state": "thirst",
+    "alpha": 0.99,
+    "residual": 8.802718920153841e-12,
+    "iterations": 32
+   },
+   {
+    "state": "arousal",
+    "alpha": 0.5,
+    "residual": 7.896133206430548e-12,
+    "iterations": 16
+   },
+   {
+    "state": "arousal",
+    "alpha": 0.9,
+    "residual": 5.268270067836581e-12,
+    "iterations": 30
+   },
+   {
+    "state": "arousal",
+    "alpha": 0.99,
+    "residual": 8.07049027811176e-12,
+    "iterations": 37
+   }
+  ]
+ },
+ "shuffle": {
+  "rho": 0.05338717478044314,
+  "top_eigs": [
+   [
+    -0.05338717478044314,
+    0.0
+   ],
+   [
+    -0.04777741372248784,
+    0.017634358490056658
+   ],
+   [
+    -0.04777741372248784,
+    -0.017634358490056658
+   ],
+   [
+    -0.047905235957150974,
+    0.0005914062194315383
+   ]
+  ],
+  "nnz": 24444089,
+  "solves": [
+   {
+    "state": "hunger",
+    "alpha": 0.5,
+    "residual": 6.934217982207398e-12,
+    "iterations": 30
+   },
+   {
+    "state": "hunger",
+    "alpha": 0.9,
+    "residual": 8.5212990572749e-12,
+    "iterations": 92
+   },
+   {
+    "state": "hunger",
+    "alpha": 0.99,
+    "residual": 9.690359886725184e-12,
+    "iterations": 137
+   },
+   {
+    "state": "thirst",
+    "alpha": 0.5,
+    "residual": 5.0050979282160085e-12,
+    "iterations": 29
+   },
+   {
+    "state": "thirst",
+    "alpha": 0.9,
+    "residual": 8.537742271909388e-12,
+    "iterations": 86
+   },
+   {
+    "state": "thirst",
+    "alpha": 0.99,
+    "residual": 9.495878426263936e-12,
+    "iterations": 128
+   },
+   {
+    "state": "arousal",
+    "alpha": 0.5,
+    "residual": 8.978311997957121e-12,
+    "iterations": 29
+   },
+   {
+    "state": "arousal",
+    "alpha": 0.9,
+    "residual": 8.663972774832196e-12,
+    "iterations": 89
+   },
+   {
+    "state": "arousal",
+    "alpha": 0.99,
+    "residual": 9.351399596533852e-12,
+    "iterations": 134
+   }
+  ]
+ }
+}
