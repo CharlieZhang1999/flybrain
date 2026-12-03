@@ -10,7 +10,7 @@ N3      per sigma x wiring: max over episodes and 50 ms bins of the % of brain n
         spike, their mean rate, % with >= 1 Hz; pilot rest = v1 ep 92 [1.04, 3.31) s. Excluded sigmas from
         the pilot rule (>= 1 % above 200 Hz or rest > 5 Hz).
 N4      nz.reach() for every sigma x wiring x state; figure reach vs sigma.
-H4      Spearman between the LIF rate change at sigma* (mean over the 12 hunger reach pairs, calib, active
+H4      (supplementary at every stable sigma when there is no sigma*) Spearman between the LIF rate change at sigma* (mean over the 12 hunger reach pairs, calib, active
         neurons) and T12's linear dr (calib, hunger, alpha = 0.9) at hop 2.
 Output  results/w5/noise/report/ and results/figures/w5/noise/.
 """
@@ -246,6 +246,13 @@ def main():
     dec = decoders(sstar)
     bt = best_table(dec) if len(dec) else pd.DataFrame()
     lvl = lif_vs_linear(sstar) if sstar is not None else pd.DataFrame()
+    # supplementary, not a criterion: with no sigma*, the H4 correlation at every stable sigma
+    supp = pd.concat([lif_vs_linear(x) for x in (rec['stable_sigmas'] if rec else [])], ignore_index=True) \
+        if sstar is None and rec else pd.DataFrame()
+    if len(supp):
+        supp.to_csv(OUT / 'lif_vs_linear_supp.csv', index=False)
+        shutil.copy(OUT / 'lif_vs_linear_supp.csv', FIG / 'lif_vs_linear_supp.csv')
+        print(supp.round(3).to_string(index=False))
     H = hypotheses(rt, sstar, rec, dec, lvl)
     for name, df in (('stability.csv', stab), ('reach_table.csv', rt), ('decoders.csv', dec),
                      ('decoders_best.csv', bt), ('lif_vs_linear.csv', lvl)):
