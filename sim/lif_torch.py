@@ -19,6 +19,16 @@ NumPy simulator; see that docstring for the model. Differences:
   - compile=True runs the elementwise LIF update (steps 1-2) through
     torch.compile; the event-driven parts have data-dependent shapes and stay
     eager.
+  - noise_sigma (W5 T13, opt-in, default 0 = off and bit-identical: no draw,
+    no extra state key): Ornstein-Uhlenbeck membrane noise with stationary SD
+    noise_sigma (volts) and time constant t_mbr. After steps 1-2 of every step,
+    v += noise_sigma * sqrt(2 dt / t_mbr) * xi, xi ~ N(0, 1), for every neuron
+    outside refractory (free). xi is drawn for all n neurons every step from
+    its own torch generator seeded with noise_seed(seed), so the noise does not
+    depend on the wiring or the Poisson draws. With the exact exponential decay
+    used here the stationary SD is noise_sigma * sqrt(2 dt / t_mbr) /
+    sqrt(1 - exp(-2 dt / t_mbr)) = noise_sigma * 1.0025 at dt = 0.1 ms,
+    t_mbr = 20 ms. return_state adds 'n_gen' (the noise generator state).
 """
 import numpy as np
 import torch
@@ -60,6 +70,11 @@ class _CSC:
         return out
 
 
+def noise_seed(seed):
+    """Seed of the membrane-noise generator, derived from the trial seed."""
+    return int(np.random.SeedSequence([int(seed), 0x4E4F495345]).generate_state(1, np.uint64)[0])
+
+
 def _decay(v, g, last, rfc_n, t, v0, a_coef, em, es):
     """Steps 1-2: refractory mask and exact linear (v, g) update."""
     free = (t - last) >= rfc_n
@@ -83,7 +98,7 @@ def default_device():
 def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
               record=False, gap=None, blocks=None, presyn=None, device=None,
               dtype=None, rng='numpy', bin_steps=None, bin_groups=None, compile=False,
-              state=None, return_state=False):
+              state=None, return_state=False, noise_sigma=0.0):
     """Simulate one trial. Returns counts (n,) or, with record=True, a dict with
     counts, t (step of each spike), i (neuron of each spike).
 
@@ -95,6 +110,8 @@ def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
     state / return_state: see module docstring. counts are cumulative over the
     whole chained trial (as in lif_numpy); 't'/'i' and 'binned' hold only the
     new segment.
+
+    noise_sigma: membrane noise SD in volts (module docstring); 0 = off.
     """
     device = device or default_device()
     if dtype is None:
@@ -129,6 +146,9 @@ def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
         rfc_n[ix] = 0
     np_rng = np.random.default_rng(seed)
     t_gen = torch.Generator(device=device); t_gen.manual_seed(int(seed))
+    if noise_sigma:
+        n_gen = torch.Generator(device=device); n_gen.manual_seed(noise_seed(seed))
+        n_amp = float(noise_sigma) * float(np.sqrt(2 * dt / tm))
 
     if presyn is not None:
         ps_idx = torch.as_tensor(np.asarray(presyn['idx'], np.int64), device=device)
@@ -174,6 +194,8 @@ def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
             np_rng.bit_generator.state = state['np_rng']
         if state.get('t_gen') is not None:
             t_gen.set_state(state['t_gen'])
+        if noise_sigma and state.get('n_gen') is not None:
+            n_gen.set_state(state['n_gen'])
         if apl is not None:
             a_apl, kc_rate = state['a_apl'], state['kc_rate']
         if presyn is not None:
@@ -200,6 +222,9 @@ def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
 
     for t in range(t_begin, nsteps):
         v, g, free = decay(v, g, last, rfc_n, t_dev.fill_(t), v0, a_coef, em, es)  # 1-2
+        if noise_sigma:                                              # 2a noise
+            xi = torch.randn(n, generator=n_gen, device=device, dtype=dtype)
+            v = torch.where(free, v + n_amp * xi, v)
         if gap is not None:                                          # 2b
             vg = v[g_idx]
             dv = g_k * (torch.mv(g_C, vg) - g_deg * vg)
@@ -260,6 +285,8 @@ def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
         st = dict(t=nsteps, v=v.clone(), g=g.clone(), last=last.clone(),
                   ring=[x.clone() for x in ring], counts=counts.clone(),
                   np_rng=np_rng.bit_generator.state, t_gen=t_gen.get_state())
+        if noise_sigma:
+            st.update(n_gen=n_gen.get_state())
         if apl is not None:
             st.update(a_apl=a_apl, kc_rate=kc_rate)
         if presyn is not None:
