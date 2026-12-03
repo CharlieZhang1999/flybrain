@@ -88,6 +88,9 @@ def log(msg):
         f.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")} {msg}\n')
 
 
+gs.log = log          # gs.model() logs the model build: keep it in this run's log, not T12's
+
+
 # ------------------------------------------------------------------ episodes
 def reach_eps(state):
     j = REACH_STATES.index(state)
