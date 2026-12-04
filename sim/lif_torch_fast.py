@@ -58,6 +58,9 @@ reference: t (int), v, g, last, counts (tensors), ring (list of dly int64
 tensors, unpadded), np_rng, t_gen, plus a_apl, kc_rate (Python floats) with
 apl and IA, IB, gain with presyn. States are interchangeable between the two
 simulators. A saved ring slot longer than spike_cap counts as an overflow.
+
+noise_sigma (W5 T13): the same opt-in membrane noise as the reference (same
+draws from the same generator, applied after steps 1-2); default 0 = off.
 """
 import warnings
 
@@ -66,7 +69,7 @@ import torch
 
 from sim import lif_torch
 from sim.lif_numpy import P
-from sim.lif_torch import _decay, default_device
+from sim.lif_torch import _decay, default_device, noise_seed
 
 FALLBACKS = 0          # number of trials that fell back to lif_torch.run_trial
 
@@ -125,6 +128,9 @@ class _Sim:
         s = self
         n, t_dev = s.n, s.t_dev
         v, g, free = s.decay(s.v, s.g, s.last, s.rfc_n, t_dev, s.v0, s.a_coef, s.em, s.es)
+        if s.n_amp:                                                  # 2a noise
+            xi = torch.randn(n, generator=s.n_gen, device=s.device, dtype=v.dtype)
+            v = torch.where(free, v + s.n_amp * xi, v)
         if s.gap is not None:                                        # 2b
             vg = v[s.g_idx]
             dv = s.g_k * (torch.mv(s.g_C, vg) - s.g_deg * vg)
@@ -199,7 +205,7 @@ class _Sim:
 def _prepare(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
              record=False, gap=None, blocks=None, presyn=None, device=None,
              dtype=None, rng='numpy', bin_steps=None, bin_groups=None, compile=False,
-             state=None, spike_cap=None, syn_cap=None):
+             state=None, spike_cap=None, syn_cap=None, noise_sigma=0.0):
     s = _Sim()
     device = device or default_device()
     if dtype is None:
@@ -241,6 +247,9 @@ def _prepare(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
         s.rfc_n[ix] = 0
     s.np_rng = np.random.default_rng(seed)
     s.t_gen = torch.Generator(device=device); s.t_gen.manual_seed(int(seed))
+    s.n_amp = float(noise_sigma) * float(np.sqrt(2 * dt / tm)) if noise_sigma else 0.0
+    if noise_sigma:
+        s.n_gen = torch.Generator(device=device); s.n_gen.manual_seed(noise_seed(seed))
 
     s.presyn, s.gap, s.apl = presyn, gap, apl
     if presyn is not None:
@@ -294,6 +303,8 @@ def _prepare(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
             s.np_rng.bit_generator.state = state['np_rng']
         if state.get('t_gen') is not None:
             s.t_gen.set_state(state['t_gen'])
+        if noise_sigma and state.get('n_gen') is not None:
+            s.n_gen.set_state(state['n_gen'])
         if apl is not None:
             s.a_apl.fill_(float(state['a_apl'])); s.kc_rate.fill_(float(state['kc_rate']))
         if presyn is not None:
@@ -327,19 +338,19 @@ def _prepare(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
 def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
               record=False, gap=None, blocks=None, presyn=None, device=None,
               dtype=None, rng='numpy', bin_steps=None, bin_groups=None, compile=False,
-              state=None, return_state=False, spike_cap=None, syn_cap=None):
+              state=None, return_state=False, spike_cap=None, syn_cap=None, noise_sigma=0.0):
     """Same arguments and result as lif_torch.run_trial, plus spike_cap /
     syn_cap (see module docstring). Dict results also carry 'fallback'."""
     global FALLBACKS
     ref_kw = dict(r_poi=r_poi, params=params, seed=seed, apl=apl, t_stim=t_stim,
                   record=record, gap=gap, blocks=blocks, presyn=presyn, device=device,
                   dtype=dtype, rng=rng, bin_steps=bin_steps, bin_groups=bin_groups,
-                  compile=compile, state=state, return_state=return_state)
+                  compile=compile, state=state, return_state=return_state, noise_sigma=noise_sigma)
     s = _prepare(W, exc_idx, r_poi=r_poi, params=params, seed=seed, apl=apl,
                  t_stim=t_stim, record=record, gap=gap, blocks=blocks, presyn=presyn,
                  device=device, dtype=dtype, rng=rng, bin_steps=bin_steps,
                  bin_groups=bin_groups, compile=compile, state=state,
-                 spike_cap=spike_cap, syn_cap=syn_cap)
+                 spike_cap=spike_cap, syn_cap=syn_cap, noise_sigma=noise_sigma)
     for t in range(s.t_begin, s.nsteps):
         s.advance(t)
 
@@ -360,6 +371,8 @@ def run_trial(W, exc_idx, r_poi=150.0, params=P, seed=0, apl=None, t_stim=None,
         st = dict(t=s.nsteps, v=s.v.clone(), g=s.g.clone(), last=s.last.clone(),
                   ring=ring, counts=s.counts.clone(),
                   np_rng=s.np_rng.bit_generator.state, t_gen=s.t_gen.get_state())
+        if noise_sigma:
+            st.update(n_gen=s.n_gen.get_state())
         if apl is not None:
             st.update(a_apl=float(s.a_apl), kc_rate=float(s.kc_rate))
         if presyn is not None:

@@ -1,0 +1,151 @@
+{
+ "sigma_star_mv": null,
+ "rule": "smallest stable sigma at which hunger changes >= 1 % of active neurons at hop >= 3 on real wiring (12 pairs, episode-level paired t-test, BH-FDR q < 0.05)",
+ "stable_sigmas": [
+  2.0,
+  3.0,
+  3.5
+ ],
+ "pilot": [
+  {
+   "sigma_mv": 0.0,
+   "complete": true,
+   "frac200_bin_max": 0.0005484392021336538,
+   "rest_hz": 0.010514702463210538,
+   "pct_active": 0.1998422298185643,
+   "active_mean_hz": 5.261501772051274,
+   "stable": true,
+   "reason": "",
+   "n_spikes": [
+    172203,
+    182374
+   ],
+   "wall_s": [
+    106.72226548194885,
+    92.36551833152771
+   ]
+  },
+  {
+   "sigma_mv": 2.0,
+   "complete": true,
+   "frac200_bin_max": 0.0005860035310469179,
+   "rest_hz": 0.21868727729276033,
+   "pct_active": 22.52432290297134,
+   "active_mean_hz": 0.9708939009390234,
+   "stable": true,
+   "reason": "",
+   "n_spikes": [
+    330982,
+    387256
+   ],
+   "wall_s": [
+    107.77605652809143,
+    113.57543754577637
+   ]
+  },
+  {
+   "sigma_mv": 3.0,
+   "complete": true,
+   "frac200_bin_max": 0.0007062093835693625,
+   "rest_hz": 2.012865534430355,
+   "pct_active": 90.54130197964014,
+   "active_mean_hz": 2.2231462221329497,
+   "stable": true,
+   "reason": "",
+   "n_spikes": [
+    1605103,
+    1613574
+   ],
+   "wall_s": [
+    115.02193236351013,
+    115.64820837974548
+   ]
+  },
+  {
+   "sigma_mv": 3.5,
+   "complete": true,
+   "frac200_bin_max": 0.0006986965177867097,
+   "rest_hz": 3.5258110792264796,
+   "pct_active": 93.71999549228053,
+   "active_mean_hz": 3.7620691942061515,
+   "stable": true,
+   "reason": "",
+   "n_spikes": [
+    2640427,
+    2662778
+   ],
+   "wall_s": [
+    131.6620318889618,
+    128.0072193145752
+   ]
+  },
+  {
+   "sigma_mv": 4.0,
+   "complete": true,
+   "frac200_bin_max": 0.0007587994440479321,
+   "rest_hz": 5.2165500821037085,
+   "pct_active": 94.8544382254611,
+   "active_mean_hz": 5.4995318929667825,
+   "stable": false,
+   "reason": "rest > 5 Hz",
+   "n_spikes": [
+    3794079,
+    3826023
+   ],
+   "wall_s": [
+    139.54516458511353,
+    129.68353056907654
+   ]
+  }
+ ],
+ "candidates": [
+  {
+   "sigma_mv": 2.0,
+   "hunger_pct_hop3plus": 0.0,
+   "hunger_nsig_hop3plus": 0,
+   "hunger_n_hop3plus": 72008,
+   "hunger_pct_hop": [
+    3.0303030303030303,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "thirst_pct_hop3plus": 0.0013722691843231969,
+   "arousal_pct_hop3plus": 0.0027197563098346387,
+   "qualifies": false
+  },
+  {
+   "sigma_mv": 3.0,
+   "hunger_pct_hop3plus": 0.0,
+   "hunger_nsig_hop3plus": 0,
+   "hunger_n_hop3plus": 116548,
+   "hunger_pct_hop": [
+    2.6706231454005933,
+    0.016914749661705007,
+    0.0,
+    0.0
+   ],
+   "thirst_pct_hop3plus": 0.0008451513666097598,
+   "arousal_pct_hop3plus": 0.022004620970403784,
+   "qualifies": false
+  },
+  {
+   "sigma_mv": 3.5,
+   "hunger_pct_hop3plus": 0.0,
+   "hunger_nsig_hop3plus": 0,
+   "hunger_n_hop3plus": 116671,
+   "hunger_pct_hop": [
+    2.6785714285714284,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "thirst_pct_hop3plus": 0.0008440741772386957,
+   "arousal_pct_hop3plus": 0.009416343633767008,
+   "qualifies": false
+  }
+ ],
+ "n_pairs_per_state": 12,
+ "decided_at": "2026-12-03 22:45:19",
+ "git": "90b9f4a7b0746a28d76973de2f563493ab077a01"
+}

@@ -1,0 +1,23 @@
+{
+ "episode": "ep000_calib",
+ "sigma_mv": 0.0,
+ "git": "a6df6c702d88ed7b07530620a9de0e881f1df42d",
+ "activity_equal": true,
+ "activity_n": [
+  146575,
+  146575
+ ],
+ "driven_equal": true,
+ "driven_n": [
+  9753,
+  9753
+ ],
+ "v1_activity_md5": "a7091ab6099f149465de995c8dd13d8b",
+ "v1_driven_md5": "ad8ebf2a93997c05f71e61ef8b1878f1",
+ "control_md5_activity": "a7091ab6099f149465de995c8dd13d8b",
+ "control_md5_driven": "ad8ebf2a93997c05f71e61ef8b1878f1",
+ "v1_matches_control_md5": true,
+ "regen_ti_md5": "a10a0d81b8b49eb1d80f7b4e78464fbe",
+ "v1_ti_md5": "a10a0d81b8b49eb1d80f7b4e78464fbe",
+ "ok": true
+}

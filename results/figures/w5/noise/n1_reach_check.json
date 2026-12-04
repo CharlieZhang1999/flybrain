@@ -1,0 +1,31 @@
+{
+ "sigma_mv": 0.0,
+ "git": "a6df6c702d88ed7b07530620a9de0e881f1df42d",
+ "calib": {
+  "activity_equal": true,
+  "activity_n": [
+   78302,
+   78302
+  ],
+  "driven_equal": true,
+  "driven_n": [
+   171,
+   171
+  ],
+  "t12": "/home/user/flybrain/results/w5/gain_sweep/reach/g1.00/activity/ep000_calib.npz"
+ },
+ "shuffle": {
+  "activity_equal": true,
+  "activity_n": [
+   74910,
+   74910
+  ],
+  "driven_equal": true,
+  "driven_n": [
+   171,
+   171
+  ],
+  "t12": "/home/user/flybrain/results/w5/gain_sweep/reach/g1.00/activity/ep000_shuffle.npz"
+ },
+ "ok": true
+}

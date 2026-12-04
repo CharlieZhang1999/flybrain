@@ -1,0 +1,68 @@
+{
+ "H1": {
+  "claim": "some stable sigma <= 4 mV gives hunger >= 1 % at hop >= 3 on real wiring",
+  "stable_sigmas": [
+   2.0,
+   3.0,
+   3.5
+  ],
+  "candidates": [
+   {
+    "sigma_mv": 2.0,
+    "hunger_pct_hop3plus": 0.0,
+    "hunger_nsig_hop3plus": 0,
+    "hunger_n_hop3plus": 72008,
+    "hunger_pct_hop": [
+     3.0303030303030303,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thirst_pct_hop3plus": 0.0013722691843231969,
+    "arousal_pct_hop3plus": 0.0027197563098346387,
+    "qualifies": false
+   },
+   {
+    "sigma_mv": 3.0,
+    "hunger_pct_hop3plus": 0.0,
+    "hunger_nsig_hop3plus": 0,
+    "hunger_n_hop3plus": 116548,
+    "hunger_pct_hop": [
+     2.6706231454005933,
+     0.016914749661705007,
+     0.0,
+     0.0
+    ],
+    "thirst_pct_hop3plus": 0.0008451513666097598,
+    "arousal_pct_hop3plus": 0.022004620970403784,
+    "qualifies": false
+   },
+   {
+    "sigma_mv": 3.5,
+    "hunger_pct_hop3plus": 0.0,
+    "hunger_nsig_hop3plus": 0,
+    "hunger_n_hop3plus": 116671,
+    "hunger_pct_hop": [
+     2.6785714285714284,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "thirst_pct_hop3plus": 0.0008440741772386957,
+    "arousal_pct_hop3plus": 0.009416343633767008,
+    "qualifies": false
+   }
+  ],
+  "sigma_star": null,
+  "verdict": "does not hold"
+ },
+ "H2": {
+  "verdict": "not tested (no sigma*)"
+ },
+ "H3": {
+  "verdict": "not tested (no sigma* or decoders not run)"
+ },
+ "H4": {
+  "verdict": "not tested (no sigma*)"
+ }
+}
