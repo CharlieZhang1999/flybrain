@@ -1,0 +1,23 @@
+2026-12-05 04:46:25 [calib] control model built in 16.6 s, W nnz 24,519,583, shuffle_order n/a
+2026-12-05 04:46:31 [b pilot] b = 0.000000 Hz: brain mean rate 0.013594 Hz (89 it, resid 9.3e-05), 61.50 % silent, 0.000 % at r_max
+2026-12-05 04:46:32 [b pilot] b = 10.000000 Hz: brain mean rate 10.195318 Hz (32 it, resid 6.1e-05), 0.02 % silent, 0.009 % at r_max
+2026-12-05 04:46:37 [b pilot] b = 5.000000 Hz: brain mean rate 5.115139 Hz (100 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:46:42 [b pilot] b = 2.500000 Hz: brain mean rate 2.563116 Hz (105 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:46:46 [b pilot] b = 1.250000 Hz: brain mean rate 1.287143 Hz (100 it, resid 8.8e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:46:49 [b pilot] b = 1.875000 Hz: brain mean rate 1.925127 Hz (93 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:46:52 [b pilot] b = 2.187500 Hz: brain mean rate 2.244121 Hz (86 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:46:55 [b pilot] b = 2.031250 Hz: brain mean rate 2.084624 Hz (79 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:46:57 [b pilot] b = 1.953125 Hz: brain mean rate 2.004875 Hz (73 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:00 [b pilot] b = 1.914062 Hz: brain mean rate 1.965001 Hz (67 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:02 [b pilot] b = 1.933594 Hz: brain mean rate 1.984938 Hz (60 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:04 [b pilot] b = 1.943359 Hz: brain mean rate 1.994906 Hz (54 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:06 [b pilot] b = 1.948242 Hz: brain mean rate 1.999891 Hz (48 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:07 [b pilot] b = 1.950684 Hz: brain mean rate 2.002383 Hz (42 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:09 [b pilot] b = 1.949463 Hz: brain mean rate 2.001137 Hz (35 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:10 [b pilot] b = 1.948853 Hz: brain mean rate 2.000514 Hz (30 it, resid 8.4e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:11 [b pilot] b = 1.948547 Hz: brain mean rate 2.000203 Hz (24 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:11 [b pilot] b = 1.948395 Hz: brain mean rate 2.000047 Hz (18 it, resid 9.2e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:12 [b pilot] b = 1.948318 Hz: brain mean rate 1.999969 Hz (12 it, resid 9.9e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:12 [b pilot] b = 1.948357 Hz: brain mean rate 2.000007 Hz (1 it, resid 6.1e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:47:12 [b pilot] b = 1.948338 Hz: brain mean rate 1.999988 Hz (5 it, resid 7.6e-05), 0.02 % silent, 0.000 % at r_max
+2026-12-05 04:48:36 [b pilot] b = 1.948338 Hz -> steady 1.99999 Hz, Euler (last 0.5 s of 2 s) 1.99999 Hz (74 s for 2 s of Euler); g = 1.744186
