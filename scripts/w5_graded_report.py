@@ -191,6 +191,32 @@ def linear():
     return df
 
 
+def noisefree():
+    """Supplementary (not a brief criterion): reach of the noise-free rate change with T12's linear rule, i.e. % of active
+    neurons per hop with |dr| > 1e-3 x the mean |dr| of the active hop-1 neurons (dr from rates/ seg_mean, mean over the
+    12 pairs), and the share above 0.1 Hz. Shows how much of the null Poisson-readout reach is a readout limit."""
+    rows = []
+    for arm, cfg in arm_cfgs():
+        hp = np.load(gs.HOPS / f'hops_{cfg}.npz')
+        for s in gd.REACH_STATES:
+            dr, act, npairs = graded_dr(arm, cfg, s)
+            if dr is None:
+                continue
+            row = gs.hop_row(hp[f'hop_any_{s}'])
+            ax = np.abs(dr)
+            ref = ax[act & (row == 0)].mean()
+            r = dict(arm=arm, cfg=cfg, state=s, n_pairs=npairs, ref_mean_abs_dr_hop1_hz=float(ref))
+            for j, name in enumerate(HOP_ROWS[:4]):
+                mk = act & (row == j)
+                r[f'pct_rel_hop{name}'] = float(100 * (ax[mk] > 1e-3 * ref).mean()) if mk.any() else np.nan
+                r[f'pct_0.1Hz_hop{name}'] = float(100 * (ax[mk] > 0.1).mean()) if mk.any() else np.nan
+                r[f'max_abs_dr_hop{name}'] = float(ax[mk].max()) if mk.any() else np.nan
+            rows.append(r)
+    df = pd.DataFrame(rows)
+    save(df, 'reach_noisefree_supp.csv')
+    return df
+
+
 # ------------------------------------------------------------------ R5
 def decoders():
     f = gd.OUT / 'decode' / 'summary.csv'
@@ -262,6 +288,8 @@ def main(what='all'):
         rt = reach()
         cols = ['arm', 'cfg', 'state', 'n_pairs', 'n_active'] + [f'pct_hop{x}' for x in HOP_ROWS[:4]] + ['pct_hop>=3', 'nsig_hop>=3']
         print(rt[cols].round(2).to_string(index=False))
+    if what in ('noisefree', 'all'):
+        print(noisefree().round(3).to_string(index=False))
     if what in ('linear', 'all'):
         lt = linear()
         print(lt.round(3).to_string(index=False))
