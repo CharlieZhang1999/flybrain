@@ -1,0 +1,40 @@
+{
+ "H1": {
+  "claim": "hunger changes >= 1 % of active neurons at hop >= 3, real wiring (alpha 0.9)",
+  "value_pct": 0.0,
+  "nsig": 0,
+  "n": 119817,
+  "verdict": "does not hold"
+ },
+ "H2": {
+  "claim": "thirst stays at hop <= 2 (< 1 % of active neurons changed at hop >= 3), real wiring",
+  "value_pct": 0.0,
+  "nsig": 0,
+  "n": 122132,
+  "pct_hop": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "verdict": "holds"
+ },
+ "H3": {
+  "claim": "best no-hop-1 balanced accuracy > 0.51 on real wiring and real - shuffle gap > one fold SD",
+  "best_model": "gru_bi",
+  "bacc": 0.27586324568483356,
+  "shuffle_same_model": 0.23938990897677337,
+  "gap": 0.03647333670806019,
+  "fold_sd_real": 0.04200839742332515,
+  "beats_control": false,
+  "gap_exceeds_sd": false,
+  "verdict": "does not hold"
+ },
+ "H4": {
+  "claim": "graded rate changes correlate with linear dr at hop 2, hunger (Spearman > 0.5)",
+  "spearman": 0.9996399725685859,
+  "n": 12494,
+  "p": 0.0,
+  "verdict": "holds"
+ }
+}
