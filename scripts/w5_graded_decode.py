@@ -15,6 +15,8 @@ about 17 GB on this 15 GB machine. Three functions are swapped for lean versions
                 mean/SD, PCA K_PC randomized seed SEED, whitening) on one float32 copy (same memory layout as
                 T11's), sqrt and z-score in place.
   cz.prep       'full' front: the same as T11 on one float32 copy, in place; 'pca' front calls bl.features.
+  cz.run_fold   T11's code with one change: the validation-split features are released before the final
+                fit's features are built (T11 kept both, about 4 GB more at the peak; out of memory here).
 The element-wise float32 operations are the same as T11's, so the features are bit-identical
 (tests/test_w5_graded.py checks both functions against the originals on random counts).
 Usage: python scripts/w5_graded_decode.py [--cfgs calib,shuffle] [--tracks ...] [--models ...] [--perm both]
@@ -33,7 +35,7 @@ from scripts import w5_hidden_state_baseline as bl  # noqa: E402
 from scripts import w5_hidden_state_ceiling as cz  # noqa: E402
 
 ARM = 'graded'
-_ORIG = dict(features=bl.features, prep=cz.prep, inputs=dec.inputs)
+_ORIG = dict(features=bl.features, prep=cz.prep, inputs=dec.inputs, run_fold=cz.run_fold)
 
 
 def _keep(X, tr):
@@ -116,12 +118,40 @@ def inputs_lean(arm, cfg, inp_idx, mask, n):
     return X
 
 
+def run_fold_lean(model, X, y, f, te, logf):
+    """cz.run_fold (T11) verbatim, except that the cached validation features are dropped before the final fit."""
+    import time
+    if model == 'linear':
+        return _ORIG['run_fold'](model, X, y, f, te, logf)
+    tr = np.setdiff1d(np.arange(bl.N_EP), te)
+    ite = bl.folds(tr, bl.N_INNER, bl.SEED + 10 + f)[0]          # validation split
+    itr = np.setdiff1d(tr, ite)
+    cache_front, scores = {}, []
+    for g, hp in enumerate(cz.GRID[model]):
+        if hp['front'] not in cache_front:
+            cache_front = None
+            cache_front = {hp['front']: cz.prep(X, itr, ite, hp['front'])}
+        Ftr, Fva = cache_front[hp['front']]
+        t0 = time.time()
+        ba, be, _ = cz.train(model, hp, Ftr, y[itr], Fva, y[ite], seed=bl.SEED + 100 * f + g)
+        scores.append((ba, be))
+        logf(f'    grid {g} {hp}: val bacc {ba:.3f} @ epoch {be} ({time.time() - t0:.0f} s)')
+    del cache_front, Ftr, Fva                                     # the only change (memory)
+    g = max(range(len(scores)), key=lambda j: (scores[j][0], -j))
+    hp, n_ep = cz.GRID[model][g], max(1, scores[g][1])
+    Ftr, Fte = cz.prep(X, tr, te, hp['front'])
+    net = cz.train(model, hp, Ftr, y[tr], n_epochs=n_ep, seed=bl.SEED + 100 * f + g)
+    return cz.predict(net, Fte), dict(hp=hp, grid=g, val_bacc=scores[g][0], epochs=n_ep,
+                                      val=[dict(bacc=a, epoch=b) for a, b in scores])
+
+
 def setup():
     dec.OUT = gd.OUT / 'decode'
     dec.act_file = lambda a, k, cfg: gd.paths('v1', gd.MAIN, k, cfg)[0]       # noqa: E731
     dec.inputs = inputs_lean
     bl.features = features_lean
     cz.prep = prep_lean
+    cz.run_fold = run_fold_lean
 
 
 def main():
