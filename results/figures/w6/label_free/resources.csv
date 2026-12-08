@@ -1,0 +1,4 @@
+method,units,fit_s,cluster_s,wall_s_unit,wall_h_total,maxrss_mb
+m1_pca,90,4.39,11.36,16.81,0.42,1717.07
+m2_cebra,90,67.42,3.51,71.03,1.78,1879.05
+m3_vae,90,162.55,2.64,165.25,4.13,2086.64
