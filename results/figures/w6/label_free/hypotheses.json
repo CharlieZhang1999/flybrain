@@ -1,0 +1,97 @@
+{
+ "H1": {
+  "best": "m2_cebra/hmm",
+  "bacc": 0.49152117694397107,
+  "sd": 0.057107700400589975,
+  "holds": false
+ },
+ "H2": {
+  "real": 0.49152117694397107,
+  "real_sd": 0.057107700400589975,
+  "shuffle": 0.5378403548385167,
+  "shuffle_sd": 0.03585674777275435,
+  "diff": -0.04631917789454559,
+  "best_shuffle_any": 0.5593724210158034,
+  "holds": false
+ },
+ "H3": {
+  "max_bacc": 0.4312774762002703,
+  "rows": {
+   "m1_pca/hmm/calib": 0.3490859885620915,
+   "m1_pca/hmm/shuffle": 0.28321292677910326,
+   "m1_pca/kmeans/calib": 0.2528692996137849,
+   "m1_pca/kmeans/shuffle": 0.24950107878232877,
+   "m2_cebra/hmm/calib": 0.4312774762002703,
+   "m2_cebra/hmm/shuffle": 0.3246278545800605,
+   "m2_cebra/kmeans/calib": 0.43022540551768496,
+   "m2_cebra/kmeans/shuffle": 0.35193748252020307,
+   "m3_vae/hmm/calib": 0.32078118613412726,
+   "m3_vae/hmm/shuffle": 0.2765830916088269,
+   "m3_vae/kmeans/calib": 0.32697234301646066,
+   "m3_vae/kmeans/shuffle": 0.25634448075073074
+  },
+  "holds": false
+ },
+ "H4": {
+  "m1_pca/kmeans/calib": {
+   "ami_state": 0.02073975882677659,
+   "ami_word": 0.2789293972288941,
+   "words_more": true
+  },
+  "m1_pca/kmeans/shuffle": {
+   "ami_state": 0.02729309987173535,
+   "ami_word": 0.19692553978031704,
+   "words_more": true
+  },
+  "m1_pca/hmm/calib": {
+   "ami_state": 0.10592681877981182,
+   "ami_word": 0.37400782878164107,
+   "words_more": true
+  },
+  "m1_pca/hmm/shuffle": {
+   "ami_state": 0.014637839876389025,
+   "ami_word": 0.37161096616296024,
+   "words_more": true
+  },
+  "m2_cebra/kmeans/calib": {
+   "ami_state": 0.2868264678294286,
+   "ami_word": 0.09275181952661365,
+   "words_more": false
+  },
+  "m2_cebra/kmeans/shuffle": {
+   "ami_state": 0.25865195454496914,
+   "ami_word": 0.10864728492008606,
+   "words_more": false
+  },
+  "m2_cebra/hmm/calib": {
+   "ami_state": 0.3095463577631641,
+   "ami_word": 0.09551117840684956,
+   "words_more": false
+  },
+  "m2_cebra/hmm/shuffle": {
+   "ami_state": 0.26575136952157113,
+   "ami_word": 0.12655606225485624,
+   "words_more": false
+  },
+  "m3_vae/kmeans/calib": {
+   "ami_state": 0.3701065548161719,
+   "ami_word": 0.3075248807228245,
+   "words_more": false
+  },
+  "m3_vae/kmeans/shuffle": {
+   "ami_state": 0.020598632913831905,
+   "ami_word": 0.3968672894491991,
+   "words_more": true
+  },
+  "m3_vae/hmm/calib": {
+   "ami_state": 0.24668240847816686,
+   "ami_word": 0.35012207730011574,
+   "words_more": true
+  },
+  "m3_vae/hmm/shuffle": {
+   "ami_state": 0.032743824764440606,
+   "ami_word": 0.331421941657249,
+   "words_more": true
+  }
+ }
+}
