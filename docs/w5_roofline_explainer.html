@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the fly step will never be compute-bound</title>
+<meta name="claude:search" content="A performance explainer with a roofline diagram for a GPU simulation of the Drosophila male-CNS connectome as a leaky integrate-and-fire spiking network. It places the current step, the Week 5 batched version, and four proposed variants on the roofline of an RTX 5060 Ti, and shows that the step is memory-bandwidth-bound rather than compute-bound. Also called a roofline analysis, arithmetic intensity study, or GPU performance brief.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a single reading column of measured evidence; each claim sits
+   directly above the chart or table that carries it. */
+:root{
+  color-scheme: light;
+  --bg:#f7f6f3; --surface:#ffffff; --line:#e2dfd8; --line-soft:#eeebe4;
+  --ink:#1b1a17; --ink-2:#5c584f; --ink-3:#8a857a;
+  --measured:#257de0; --proposed:#f47230; --other:#00b894;
+  --flag:#b3261e; --flag-bg:#fbeceb;
+  --display:'Fraunces',Georgia,serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#15161a; --surface:#1d1f24; --line:#33363d; --line-soft:#272a30;
+    --ink:#eceef2; --ink-2:#a8adb8; --ink-3:#787e8a;
+    --measured:#338ced; --proposed:#e76624; --other:#00a888;
+    --flag:#f2b8b5; --flag-bg:#2b1d1c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#15161a; --surface:#1d1f24; --line:#33363d; --line-soft:#272a30;
+  --ink:#eceef2; --ink-2:#a8adb8; --ink-3:#787e8a;
+  --measured:#338ced; --proposed:#e76624; --other:#00a888;
+  --flag:#f2b8b5; --flag-bg:#2b1d1c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
+  font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:40px 20px 72px}
+header{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:34px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,5.4vw,43px);
+  line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+.standfirst{font-size:18.5px;color:var(--ink-2);margin:0;max-width:62ch;text-wrap:pretty}
+h2{font-family:var(--display);font-weight:600;font-size:25px;line-height:1.2;
+  letter-spacing:-.01em;margin:46px 0 10px;text-wrap:balance}
+h3{font-size:16px;font-weight:600;margin:30px 0 6px;letter-spacing:.005em}
+p{margin:0 0 15px;max-width:66ch}
+.lead{font-weight:500}
+strong{font-weight:600}
+code,.num{font-family:var(--mono);font-size:.9em;font-variant-numeric:tabular-nums}
+code{background:var(--line-soft);padding:.1em .35em;border-radius:3px}
+a{color:var(--measured);text-underline-offset:2px}
+
+/* answer tiles */
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;
+  overflow:hidden;margin:30px 0 8px}
+.v{background:var(--surface);padding:16px 17px 17px}
+.v .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-3);margin:0 0 7px}
+.v .n{font-family:var(--display);font-size:30px;font-weight:600;line-height:1;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0 0 6px}
+.v .d{font-size:13px;color:var(--ink-2);line-height:1.45;margin:0}
+
+figure{margin:26px 0 30px;background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:20px 20px 16px}
+figure .ftitle{font-size:15.5px;font-weight:600;margin:0 0 3px}
+figure .fsub{font-size:13px;color:var(--ink-2);margin:0 0 14px;max-width:70ch}
+figcaption{font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.5;
+  border-top:1px solid var(--line-soft);padding-top:10px}
+.chartbox{position:relative;overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:440px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 18px;margin:0 0 12px;
+  font-size:12.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+
+/* tables */
+.tscroll{overflow-x:auto;margin:20px 0 24px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
+caption{text-align:left;font-size:13px;color:var(--ink-3);padding-bottom:9px}
+th,td{text-align:right;padding:8px 11px;border-bottom:1px solid var(--line-soft);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
+thead th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--line-soft)}
+td .tag{display:inline-block;width:8px;height:8px;border-radius:2px;
+  margin-right:7px;vertical-align:1px}
+.hi{font-weight:600}
+
+.callout{border-left:3px solid var(--proposed);background:var(--surface);
+  padding:15px 18px;margin:24px 0;border-radius:0 6px 6px 0}
+.callout p:last-child{margin-bottom:0}
+.flag{border-left-color:var(--flag);background:var(--flag-bg)}
+ul{margin:0 0 15px;padding-left:22px;max-width:66ch}
+li{margin-bottom:7px}
+.tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .09s;
+  background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;
+  padding:8px 10px;border-radius:5px;max-width:250px;z-index:9;
+  font-variant-numeric:tabular-nums;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.tip b{font-weight:600}
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--ink-3)}
+@media (max-width:520px){.wrap{padding:28px 16px 56px}figure{padding:15px 13px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Flybrain · Week 5 perf · 10 December 2026</p>
+  <h1>Why the fly step will never be compute-bound</h1>
+  <p class="standfirst">The step does 0.05 floating-point operations per byte it
+  touches. The ridge on this card is 43.7. No batch size, precision or kernel closes
+  a gap that large, because the gap is the connectome's shape, not our code. The good
+  news is in the other direction: we are already at three quarters of the memory
+  roofline, and there is still a 30× there.</p>
+</header>
+
+<p class="lead">Charlie asked whether we can see our task as a roofline and push it
+toward the compute bound, since the fly brain is itself a kind of neural network. The
+answer is a clean no on the compute bound and a loud yes on the memory one. Here is
+the whole argument in four numbers, then the diagram.</p>
+
+<div class="verdict">
+  <div class="v"><p class="k">Step intensity</p><p class="n">0.05</p>
+    <p class="d">FLOP per byte, today. The fp32 ridge is 43.7, so we sit 530× to the
+    memory side of it.</p></div>
+  <div class="v"><p class="k">Of compute peak</p><p class="n">0.11%</p>
+    <p class="d">fp32 peak reached at batch 8. In fp64, where this card's peak is
+    1/64 of fp32, it is 4.0%.</p></div>
+  <div class="v"><p class="k">Of memory roofline</p><p class="n">76%</p>
+    <p class="d">Already. The plateau the batching run found at batch 8 is the
+    bandwidth roof arriving, not a bug.</p></div>
+  <div class="v"><p class="k">Left on the table</p><p class="n">30×</p>
+    <p class="d">By moving fewer bytes: fusing the step, then advancing 18 steps per
+    kernel visit.</p></div>
+</div>
+<p style="font-size:12.5px;color:var(--ink-3);margin-top:4px">Machine: RTX 5060 Ti
+16 GB (sm_120), 36 SMs, measured 385.9 GB/s and 16.88 TFLOP/s fp32. Network: 165,122
+neurons, 24.5 M synapses, 19 spikes per step.</p>
+
+<h2>The diagram</h2>
+<p>A roofline puts arithmetic intensity on the horizontal axis and attainable
+performance on the vertical. The sloped line is memory: you cannot go faster than
+bandwidth times intensity. The flat lines are the arithmetic units. Where they meet
+is the ridge. A point under the slope is memory-bound; a point under a flat line is
+compute-bound.</p>
+
+<figure>
+  <p class="ftitle">Our step against the measured roofline of this card</p>
+  <p class="fsub">Measured points sit at their achieved performance. Proposed
+  variants have no measurement yet, so they sit on the memory roof at their
+  intensity, which is their ceiling.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--measured)"></i>Measured today</span>
+    <span><i class="sw" style="background:var(--proposed)"></i>Proposed (ceiling)</span>
+    <span><i class="sw" style="background:var(--other)"></i>Ruled out / one phase</span>
+  </div>
+  <div class="chartbox"><svg id="roof" viewBox="0 0 880 520" role="img"
+    aria-label="Log-log roofline chart. All simulation variants fall far to the memory-bound side of the ridge."></svg></div>
+  <figcaption>Dense GEMM has the highest intensity on the chart and is still the
+  worst option: intensity says nothing about how much work you do. A dense pass does
+  8.7 million times more multiply-adds than the step needs, so its compute floor
+  alone is 9.0 ms per step against the 0.44 ms we measure. High on the roofline is
+  not the same as fast.</figcaption>
+</figure>
+
+<h2>Where the bytes go</h2>
+<p>Per step, per trial, the shipped float64 path moves <strong>74 MB</strong>.
+Ninety-seven per cent of that is elementwise state traffic over all 165,122 neurons;
+two per cent is the synapse gather. That split decides what to fix.</p>
+<ul>
+  <li><strong>Unfused elementwise work is the whole problem.</strong> Week 4 measured
+  the decay alone at 244 bytes per neuron across 14 separate operations, against 49
+  if fused. The rest of the step adds another ~200 bytes per neuron of
+  <code>where</code> and <code>copy_</code> round trips. One fused kernel in fp32
+  touches about 43. That is a 5–8× cut in the dominant term.</li>
+  <li><strong>The padded gathers are second-order.</strong> Every trial reads its
+  full cap of 98,044 synapse entries every step, whatever it spikes; at 19 spikes and
+  a mean out-degree of 148 a step needs 2,819, so the padding wastes 35×. But the
+  gathers are 9.4 MB of 345 MB, so capping them saves 12% once the elementwise work
+  is fused. Fuse first.</li>
+  <li><strong>The batch-8 cliff is the L2 cache.</strong> Four float64 state arrays
+  across 8 trials is 42 MB against a 32 MB L2; in fp32 it is 21 MB and fits. That is
+  exactly where the batching run measured the decay jump, and it is why fp32 moves
+  the cliff from batch 4 to batch 8.</li>
+</ul>
+
+<figure>
+  <p class="ftitle">Trials per wall-second: what we get and what bandwidth allows</p>
+  <p class="fsub">One trial is one biological second at a 0.1 ms timestep. The
+  measured bars are from the Week 5 batching run; the ceiling is the byte budget
+  divided by 385.9 GB/s.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--measured)"></i>Measured</span>
+    <span><i class="sw" style="background:var(--proposed)"></i>Bandwidth ceiling</span>
+  </div>
+  <div class="chartbox"><svg id="thru" viewBox="0 0 880 400" role="img"
+    aria-label="Grouped horizontal bars of measured and ceiling throughput per variant."></svg></div>
+  <figcaption>The two shipped rows reach 70–77% of their own ceiling, which is how we
+  know the model is right. Fusing the step raises the ceiling tenfold; advancing 18
+  steps per kernel visit raises it again.</figcaption>
+</figure>
+
+<h2>Four ways to the compute bound, and what each costs</h2>
+
+<h3>1. Dense matmul over the connectome — ruled out</h3>
+<p>This is the appealing reading of "it is a neural network": a spike vector times a
+weight matrix is a GEMM, and GEMMs are what the card is for. The connectome will not
+have it. Dense <em>W</em> is 109 GB in fp32 and 54.5 GB in bf16, against 15.9 GB of
+VRAM, so it does not even load. Grant infinite memory and the compute floor alone is
+9.0 ms per step in bf16 — twenty times slower than what we run today. The reason is
+density 9.0 × 10<sup>-4</sup> and only 1.15 × 10<sup>-4</sup> of neurons spiking per
+step. The standard figure for when dense becomes wasteful is a useful fraction around
+1%; ours is 0.0115%, a hundred times past the regime that is already called 99%
+wasted. Published density sweeps have sparse ahead by 26–45× at our density.</p>
+
+<h3>2. Batched sparse matmul — helps the small part</h3>
+<p>Batching trials over one shared <em>W</em> amortises each weight read across the
+batch, so the gather's intensity grows roughly as batch/6 and would cross the fp32
+ridge around batch 260. But the state traffic scales with the batch too and never
+amortises, so the <em>step's</em> intensity saturates at about 0.47 FLOP per byte
+however wide we go — fused, unpadded, batch 64 still lands 93× short of the ridge.
+Unreachable in principle, not in practice.</p>
+
+<h3>3. Procedural connectivity — closed to us</h3>
+<div class="callout flag">
+  <p>The one published technique that deliberately pushes spiking simulation toward
+  compute-bound is <strong>procedural connectivity</strong>: regenerate the wiring
+  from a random number generator inside the kernel instead of reading it, trading
+  FLOPs for bytes. It let one group run 4.1 M neurons and 24.2 G synapses on a single
+  Titan RTX in 12 GB instead of over 100 GB. It works because their connectivity is
+  statistical. <strong>Ours is a measured connectome: there is no generator to
+  re-run.</strong> This door is closed by the nature of our data, and that is the
+  honest end of the "just make it compute-bound" question.</p>
+</div>
+
+<h3>4. The one phase that does cross the ridge</h3>
+<p>The gap-junction coupling is already a dense 830 × 830 matmul. Batched into a real
+GEMM its intensity is batch/2: 3.9 at batch 8, 27.7 at batch 64, 79.2 at batch 256.
+It crosses the fp32 ridge around batch 88 and the tf32 ridge around batch 190, and
+tensor cores genuinely apply there. It is 2–5% of the step. So yes, tensor cores can
+help — on three per cent of the work, at batch sizes above 88. An afternoon, not a
+track.</p>
+
+<h2>What to do instead</h2>
+<div class="tscroll">
+<table>
+  <caption>Analytic byte and FLOP budget per step. Ceiling is bytes ÷ 385.9 GB/s;
+  the shipped rows also carry their measurement.</caption>
+  <thead><tr><th>Variant</th><th>Batch</th><th>FLOP/B</th><th>Bytes/step</th>
+    <th>Memory floor</th><th>Ceiling, trials/s</th><th>vs today</th></tr></thead>
+  <tbody>
+    <tr><td><i class="tag" style="background:var(--measured)"></i>Today, f64</td>
+      <td>8</td><td>0.048</td><td>594 MB</td><td>1.54 ms</td>
+      <td>0.52 <span style="color:var(--ink-3)">(got 0.40)</span></td><td>1×</td></tr>
+    <tr><td><i class="tag" style="background:var(--measured)"></i>Today, f32</td>
+      <td>8</td><td>0.082</td><td>345 MB</td><td>0.89 ms</td>
+      <td>0.89 <span style="color:var(--ink-3)">(got 0.53)</span></td><td>1.3×</td></tr>
+    <tr class="hi"><td><i class="tag" style="background:var(--proposed)"></i>V1 fused LIF kernel, f32</td>
+      <td>8</td><td>0.41</td><td>69 MB</td><td>0.18 ms</td><td>4.5</td><td>8–9×</td></tr>
+    <tr class="hi"><td><i class="tag" style="background:var(--proposed)"></i>V2 V1 + caps from the measured burst</td>
+      <td>8</td><td>0.45</td><td>60 MB</td><td>0.16 ms</td><td>5.1</td><td>10×</td></tr>
+    <tr><td><i class="tag" style="background:var(--other)"></i>V3 V2 with zero padding (bound)</td>
+      <td>64</td><td>0.47</td><td>460 MB</td><td>1.19 ms</td><td>5.4</td><td>10×</td></tr>
+    <tr class="hi"><td><i class="tag" style="background:var(--proposed)"></i>V4 V1 + delay-block fusion, f32</td>
+      <td>1</td><td>1.50</td><td>1.3 MB</td><td>0.0035 ms</td><td>29</td><td>30–50×</td></tr>
+    <tr><td><i class="tag" style="background:var(--other)"></i>V4 in bf16, if parity allows</td>
+      <td>1</td><td>2.41</td><td>0.8 MB</td><td>0.0022 ms</td><td>47</td><td>50–90×</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout">
+  <p><strong>V4 is new and is the largest item here.</strong> The axonal delay is
+  1.8 ms and the timestep is 0.1 ms, so synaptic input at step <em>t</em> comes from
+  spikes at step <em>t</em> − 18. Nothing a neuron does in steps <em>t</em> …
+  <em>t</em>+17 depends on any spike emitted inside that window, so state can be read
+  into registers once and advanced <strong>18 steps per kernel visit</strong>. That
+  is a dense sweep over <em>time</em> rather than over the connectome, which is the
+  right way to cash in the "it is a neural network" intuition: elementwise traffic
+  falls from 43 to 6.4 bytes per neuron per step.</p>
+  <p>Two groups keep the per-step path because they are coupled within a step: the
+  830 gap-junction neurons, and the 4,064 Kenyon cells whose feedback reads the
+  previous step's rate. That is 3.0% of neurons on the slow path and 97% on the fast
+  one. General-purpose simulators do not do this because they support arbitrary
+  per-synapse delays; we have one global delay of 18 steps, so we can.</p>
+</div>
+
+<h2>What it unlocks</h2>
+<p>The central plan gates the optional Minecraft demo on the simulation reaching real
+time, 0.1 ms of wall clock per 0.1 ms step. A single trial takes 0.44 ms today. V1 at
+batch 1 has a memory floor of 0.029 ms and, at roughly 12 fused kernels of 2.7 µs, a
+launch floor of 0.032 ms — about <strong>0.06 ms per step, inside the gate</strong>,
+from fusion alone and with no batching. Real time is a fusion problem, not a hardware
+problem.</p>
+<p>One more thing worth having in the Week 12 write-up: there is no published GPU
+throughput figure for this connectome as a spiking network at all. The nearest
+published point runs the 127,400-neuron FlyWire version on CPU at about five minutes
+per one-second trial per thread. Our 0.44 ms per step is 4.5 s per biological second,
+roughly <strong>65× faster than the only published number for this class of
+model</strong>.</p>
+
+<h2>Where this analysis could be wrong</h2>
+<ul>
+  <li>It is analytic. Byte counts are read off the code and Week 4's per-operation
+  measurement, not an nsys trace. Treat the floors as ±25%, which is the spread the
+  five shipped rows show against their measurements.</li>
+  <li>Per-kernel cost rests on one data point: 474 µs for 173 operations. No
+  authoritative in-graph launch latency is published for this architecture.</li>
+  <li>L2 residency is argued from footprint against 32 MB, not measured with
+  hit-rate counters.</li>
+  <li>bf16 for membrane state has <strong>no published precedent</strong> with spike
+  reproducibility data — we searched and found none. The bf16 row is an upper bound
+  pending the precision study the plan already schedules, and it has to be judged on
+  population statistics rather than per-spike identity: repeated runs of the same
+  network on the same GPU diverge visibly after about 190 ms even at one precision.</li>
+  <li>nvidia-smi reports the card as an RTX 5060 Ti, which is what every Week 4 and
+  Week 5 number was measured on; Charlie has said RTX 4070. Nothing above changes
+  with the 4070 — its fp32 ridge is 57.8 instead of 43.7, which only moves the
+  compute side further away.</li>
+</ul>
+
+<footer>Model: <code>bench/w5_roofline_model.py</code> → <code>perf/results/w5/roofline_model.json</code>.
+Report: <code>perf/week05_roofline.md</code>. Prior art with citations:
+<code>Neuro/research_notes/gpu_snn_roofline_prior_art.md</code>. Machine numbers from
+Week 4 T4; simulation numbers from the Week 5 P1 batching run.</footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const BW = 385.9;                          // GB/s -> GFLOP/s per FLOP/B
+const PEAK = {fp64:347, fp32:16879, tf32:24052, bf16:48294};   // GFLOP/s
+const tip = document.getElementById('tip');
+function show(e, html){ tip.innerHTML = html; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY - r.height - 10;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y < 8) y = e.clientY + 16;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hide(){ tip.style.opacity = 0; }
+const NS = 'http://www.w3.org/2000/svg';
+function el(p, n, a, t){ const x = document.createElementNS(NS, n);
+  for (const k in a) x.setAttribute(k, a[k]);
+  if (t !== undefined) x.textContent = t; p.appendChild(x); return x; }
+
+/* ---------------------------------------------------------------- roofline */
+(function(){
+  const svg = document.getElementById('roof');
+  const W = 880, H = 520, L = 62, R = 20, T = 20, B = 54;
+  const x0 = Math.log10(0.03), x1 = Math.log10(260);
+  const y0 = Math.log10(4),    y1 = Math.log10(70000);
+  const X = v => L + (Math.log10(v) - x0) / (x1 - x0) * (W - L - R);
+  const Y = v => T + (1 - (Math.log10(v) - y0) / (y1 - y0)) * (H - T - B);
+
+  const grid = el(svg,'g',{});
+  const decX = [0.03,0.1,0.3,1,3,10,30,100];
+  decX.forEach(v=>{ el(grid,'line',{x1:X(v),x2:X(v),y1:T,y2:H-B,
+      stroke:'var(--line-soft)','stroke-width':1});
+    el(grid,'text',{x:X(v),y:H-B+18,'text-anchor':'middle','font-size':11.5,
+      fill:'var(--ink-3)','font-family':'var(--mono)'}, v<1?String(v):String(v)); });
+  [10,100,1000,10000].forEach(v=>{ el(grid,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),
+      stroke:'var(--line-soft)','stroke-width':1});
+    el(grid,'text',{x:L-9,y:Y(v)+4,'text-anchor':'end','font-size':11.5,
+      fill:'var(--ink-3)','font-family':'var(--mono)'},
+      v>=1000? (v/1000)+'k' : String(v)); });
+
+  el(svg,'text',{x:(L+W-R)/2,y:H-10,'text-anchor':'middle','font-size':12.5,
+    fill:'var(--ink-2)'},'Arithmetic intensity (FLOP per byte) →');
+  el(svg,'text',{x:16,y:(T+H-B)/2,'text-anchor':'middle','font-size':12.5,
+    fill:'var(--ink-2)',transform:'rotate(-90 16 '+((T+H-B)/2)+')'},
+    'Attainable GFLOP/s →');
+
+  /* ceilings */
+  const ceil = [['bf16 peak 48.3 TFLOP/s',PEAK.bf16,-7],
+                ['fp32 peak 16.9',PEAK.fp32,15],['fp64 peak 0.35',PEAK.fp64,-7]];
+  ceil.forEach(([lab,p,dy])=>{
+    const xs = Math.max(X(p/BW), L);
+    el(svg,'line',{x1:xs,x2:W-R,y1:Y(p),y2:Y(p),stroke:'var(--ink-3)',
+      'stroke-width':1.5,'stroke-dasharray':p===PEAK.fp32?'none':'5 4',
+      opacity:p===PEAK.fp32?0.85:0.5});
+    el(svg,'text',{x:W-R-3,y:Y(p)+dy,'text-anchor':'end','font-size':11,
+      fill:'var(--ink-3)','font-family':'var(--mono)'},lab);
+  });
+  /* memory roof, clipped where it meets the highest arithmetic ceiling */
+  const topAI = PEAK.bf16 / BW;
+  el(svg,'line',{x1:X(0.03),y1:Y(0.03*BW),x2:X(topAI),y2:Y(PEAK.bf16),
+    stroke:'var(--ink-2)','stroke-width':2.5,opacity:.9});
+  el(svg,'text',{x:X(0.055),y:Y(0.055*BW)-9,'font-size':11.5,
+    fill:'var(--ink-2)','font-family':'var(--mono)',transform:
+    'rotate(-30 '+X(0.055)+' '+(Y(0.055*BW)-9)+')'},'385.9 GB/s measured');
+
+  /* ridges, labelled along the bottom so they clear the ceiling labels */
+  [['fp64 ridge 0.9',0.90],['fp32 ridge 43.7',43.74]].forEach(([lab,v])=>{
+    el(svg,'line',{x1:X(v),x2:X(v),y1:Y(Math.min(v*BW,70000)),y2:H-B,
+      stroke:'var(--ink-3)','stroke-width':1,'stroke-dasharray':'2 4'});
+    el(svg,'text',{x:X(v)-5,y:H-B-8,'text-anchor':'end','font-size':10.5,
+      fill:'var(--ink-3)','font-family':'var(--mono)'},lab);
+  });
+
+  el(svg,'text',{x:X(10),y:Y(13),'font-size':13,fill:'var(--ink-3)',
+    'font-style':'italic','text-anchor':'middle'},'memory-bound region');
+
+  const pts = [
+    ['m',0.045,7.5,  'Today, f64, batch 1','0.474 ms/step measured · 43% of the memory roof · 173 kernels at 2.7 µs is 0.467 ms, so batch 1 is launch-bound','start',-6,-10],
+    ['m',0.048,14.0, 'P1 batch f64, B = 8','2.038 ms/step measured · 76% of the memory roof · 4.0% of fp64 peak','start',8,6],
+    ['m',0.082,19.0, 'P1 batch f32, B = 8','1.497 ms/step measured · 60% of the memory roof · 0.11% of fp32 peak','start',9,-4],
+    ['p',0.412,159,  'V1 fused LIF kernel, B = 8','69 MB/step · floor 0.18 ms · ceiling 4.5 trials/s','start',13,3],
+    ['p',0.447,173,  null,'V2 fused + measured caps · 60 MB/step · ceiling 5.1 trials/s','start',0,0],
+    ['p',1.502,580,  'V4 delay-block fusion, f32','18 steps per kernel visit · 1.3 MB/step · ceiling 29 trials/s','start',13,3],
+    ['p',2.412,931,  null,'V4 in bf16 · 0.8 MB/step · ceiling 47 trials/s','start',0,0],
+    ['o',7.998,3086, 'dense GEMM (bf16)','Needs 54.5 GB of weights on a 15.9 GB card. Compute floor alone 9.0 ms/step, 20× slower than today.','end',-10,2],
+    ['o',79.17,16879,'gap matmul, B = 256','The only phase that crosses the ridge: 830 × 830 as a real GEMM, 79.2 FLOP/B, compute-bound','end',-11,16]
+  ];
+  const col = {m:'var(--measured)', p:'var(--proposed)', o:'var(--other)'};
+  pts.forEach(([s,ai,gf,lab,txt,anc,dx,dy])=>{
+    const cx = X(ai), cy = Y(gf);
+    el(svg,'circle',{cx:cx,cy:cy,r:7.5,fill:'var(--surface)',opacity:.95});
+    const c = el(svg,'circle',{cx:cx,cy:cy,r:5.5,fill:col[s],stroke:'var(--surface)',
+      'stroke-width':2,style:'cursor:pointer'});
+    c.addEventListener('mousemove',e=>show(e,'<b>'+(lab||txt.split(' · ')[0])+'</b><br>'+txt));
+    c.addEventListener('mouseleave',hide);
+    if (lab) el(svg,'text',{x:cx+dx,y:cy+dy,'text-anchor':anc,'font-size':11.5,
+      fill:'var(--ink)','font-weight':500},lab);
+  });
+})();
+
+/* -------------------------------------------------------------- throughput */
+(function(){
+  const svg = document.getElementById('thru');
+  const W = 880, H = 400, L = 250, R = 72, T = 14, B = 44;
+  const rows = [
+    ['Today, f64, B = 8',            0.40, 0.52],
+    ['Today, f32, B = 8',            0.53, 0.89],
+    ['V1 fused LIF, f32, B = 8',     null, 4.5],
+    ['V2 V1 + measured caps, B = 8', null, 5.1],
+    ['V4 delay-block, f32',          null, 29.0],
+    ['V4 delay-block, bf16',         null, 47.0]
+  ];
+  const max = 50;
+  const X = v => L + v / max * (W - L - R);
+  const bh = 13, gap = 3, rh = (H - T - B) / rows.length;
+
+  [0,10,20,30,40,50].forEach(v=>{
+    el(svg,'line',{x1:X(v),x2:X(v),y1:T,y2:H-B,stroke:'var(--line-soft)','stroke-width':1});
+    el(svg,'text',{x:X(v),y:H-B+18,'text-anchor':'middle','font-size':11.5,
+      fill:'var(--ink-3)','font-family':'var(--mono)'},String(v));
+  });
+  el(svg,'text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle','font-size':12.5,
+    fill:'var(--ink-2)'},'Trials per wall-second (one trial = one biological second) →');
+
+  rows.forEach(([lab,meas,ceiling],i)=>{
+    const yc = T + i*rh + rh/2;
+    el(svg,'text',{x:L-12,y:yc+4,'text-anchor':'end','font-size':12.5,
+      fill:'var(--ink)'},lab);
+    const n = meas===null ? 1 : 2;
+    const top = yc - (n*bh + (n-1)*gap)/2;
+    let k = 0;
+    if (meas!==null){
+      const b = el(svg,'rect',{x:L,y:top,width:Math.max(X(meas)-L,2),height:bh,
+        rx:4,fill:'var(--measured)',style:'cursor:pointer'});
+      b.addEventListener('mousemove',e=>show(e,'<b>'+lab+'</b><br>measured '+
+        meas.toFixed(2)+' trials/wall-s'));
+      b.addEventListener('mouseleave',hide);
+      el(svg,'text',{x:X(meas)+7,y:top+bh-2,'font-size':11,fill:'var(--ink-2)',
+        'font-family':'var(--mono)'},meas.toFixed(2));
+      k = 1;
+    }
+    const yy = top + k*(bh+gap);
+    const b2 = el(svg,'rect',{x:L,y:yy,width:Math.max(X(ceiling)-L,2),height:bh,
+      rx:4,fill:'var(--proposed)',style:'cursor:pointer'});
+    b2.addEventListener('mousemove',e=>show(e,'<b>'+lab+'</b><br>bandwidth ceiling '+
+      ceiling.toFixed(2)+' trials/wall-s'+(meas!==null?'<br>reached '+
+      Math.round(100*meas/ceiling)+'% of it':' · not built yet')));
+    b2.addEventListener('mouseleave',hide);
+    el(svg,'text',{x:X(ceiling)+7,y:yy+bh-2,'font-size':11,fill:'var(--ink-2)',
+      'font-family':'var(--mono)'},ceiling.toFixed(ceiling<10?2:0));
+  });
+})();
+</script>
+</body>
+</html>
