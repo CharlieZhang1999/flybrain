@@ -157,7 +157,6 @@ def step_frame(units, v0, sel):
     parts.append(take('v4', v4, suite=['full', 'consensus'], cfg='calib'))
     fin = [sel['pca'], sel['cebra'], sel['vae']]
     d = take('final', fin, suite=['full', 'consensus'])
-    d = d[(d.suite != 'consensus') | (d.nseed == 10) | (d.nseed.isna())]
     parts.append(d)
     a = pd.concat(parts, ignore_index=True)
     a = add_aliases(a[a.step != 'v0']).pipe(lambda x: pd.concat([a[a.step == 'v0'], x], ignore_index=True))

@@ -498,12 +498,12 @@ def gmm_component_ll(m, a):
     return m._estimate_log_prob(a)
 
 
-def sticky_hmm(a, b, K, seed, lengths_tr, lengths_te, kappas=STICKY_KAPPA, dwell=DWELL_MIN):
+def sticky_hmm(a, b, K, seed, lengths_tr, lengths_te, kappas=None, dwell=DWELL_MIN):
     """Full-covariance HMM with a Dirichlet self-transition prior; smallest kappa reaching the
     target expected dwell on the training data (label-free)."""
     from hmmlearn.hmm import GaussianHMM
     rec = []
-    for kap in kappas:
+    for kap in (STICKY_KAPPA if kappas is None else kappas):
         m = GaussianHMM(K, covariance_type='full', n_iter=lf.HMM_ITER, tol=1e-3, random_state=seed,
                         init_params='mc', params='stmc', min_covar=1e-3,
                         transmat_prior=1.0 + kap * np.eye(K))
@@ -512,6 +512,7 @@ def sticky_hmm(a, b, K, seed, lengths_tr, lengths_te, kappas=STICKY_KAPPA, dwell
         np.fill_diagonal(T, lf.HMM_STAY)
         m.transmat_ = T
         m.fit(a, lengths=lengths_tr)
+        _sanitize_hmm(m)
         ctr = m.predict(a, lengths=lengths_tr)
         occ = np.bincount(ctr, minlength=K) / len(ctr)
         dw = float(np.sum(occ / np.maximum(1 - np.diag(m.transmat_), 1e-9)))
@@ -521,8 +522,9 @@ def sticky_hmm(a, b, K, seed, lengths_tr, lengths_te, kappas=STICKY_KAPPA, dwell
     return ctr, m.predict(b, lengths=lengths_te), dict(kappa=kap, dwell_bins=dw, search=rec)
 
 
-def select_k(Ztr_w, seed, ks=K_GRID, n_inner=3):
+def select_k(Ztr_w, seed, ks=None, n_inner=3):
     """K* by 3-fold inner-CV held-out GMM log-likelihood on the training episodes (1-SE rule)."""
+    ks = K_GRID if ks is None else ks
     ne = len(Ztr_w)
     inner = bl.folds(np.arange(ne), n_inner, seed)
     ll = np.zeros((len(ks), n_inner))
@@ -540,13 +542,49 @@ def select_k(Ztr_w, seed, ks=K_GRID, n_inner=3):
                        bic=bic)
 
 
+def _sanitize_hmm(m):
+    """An EM fit can leave a state with no occupancy (NaN / zero transition row). Give such a row the
+    initial sticky prior and renormalise; untouched when the fit is regular."""
+    K = m.n_components
+    T = np.nan_to_num(np.asarray(m.transmat_, float), nan=0.0)
+    bad = T.sum(1) <= 0
+    T[bad] = (1 - lf.HMM_STAY) / (K - 1)
+    T[bad, np.flatnonzero(bad)] = lf.HMM_STAY
+    m.transmat_ = T / T.sum(1, keepdims=True)
+    p = np.nan_to_num(np.asarray(m.startprob_, float), nan=0.0)
+    m.startprob_ = p / p.sum() if p.sum() > 0 else np.full(K, 1.0 / K)
+    return int(bad.sum())
+
+
+def safe_cluster(Ztr, Zte, kind, K, seed):
+    """lf.cluster (T15), with the HMM made robust to an empty state (same result when no state is empty)."""
+    try:
+        return lf.cluster(Ztr, Zte, kind, K, seed)
+    except ValueError:
+        if kind != 'hmm':
+            raise
+    from hmmlearn.hmm import GaussianHMM
+    a, b = Ztr.reshape(-1, Ztr.shape[2]).astype(np.float64), Zte.reshape(-1, Zte.shape[2]).astype(np.float64)
+    m = GaussianHMM(K, covariance_type='diag', n_iter=lf.HMM_ITER, tol=1e-3, random_state=seed,
+                    init_params='mc', params='stmc')
+    m.startprob_ = np.full(K, 1.0 / K)
+    T = np.full((K, K), (1 - lf.HMM_STAY) / (K - 1))
+    np.fill_diagonal(T, lf.HMM_STAY)
+    m.transmat_ = T
+    m.fit(a, lengths=[Ztr.shape[1]] * len(Ztr))
+    _sanitize_hmm(m)
+    ctr = m.predict(a, lengths=[Ztr.shape[1]] * len(Ztr))
+    cte = m.predict(b, lengths=[Zte.shape[1]] * len(Zte))
+    return ctr.reshape(Ztr.shape[:2]).astype(np.int64), cte.reshape(Zte.shape[:2]).astype(np.int64)
+
+
 def cluster_suite(Ztr, Zte, seed, suite='full'):
     """Label-free clusterings -> {name: (c_tr (ntr, nb), c_te (nte, nb), K)}, info."""
     out, info = {}, {}
     t0 = time.time()
     for kind in lf.CLUSTS:
         for K in lf.KS:
-            c = lf.cluster(Ztr, Zte, kind, K, seed)
+            c = safe_cluster(Ztr, Zte, kind, K, seed)
             out[f'{kind}{K}'] = (c[0], c[1], K)
     info['t15_s'] = time.time() - t0
     if suite == 't15':
@@ -649,6 +687,10 @@ LATENT_SPECS = {
 for _d in (3, 8, 16, 32):
     LATENT_SPECS[f'cebra_v4_d{_d}'] = dict(method='cebra', front='resid', impl='loop', sampler='episode_bg',
                                            iters=10000, dim=_d, split=True)
+# diagnostics (outside the brief's steps): the own loop at T15's 3000 iterations, to separate the
+# iteration count from the other v2 / v4 changes
+LATENT_SPECS['cebra_v2_3k'] = dict(LATENT_SPECS['cebra_v2'], iters=3000)
+LATENT_SPECS['cebra_v4_d8_3k'] = dict(LATENT_SPECS['cebra_v4_d8'], iters=3000)
 for _z in (4, 8, 16):
     LATENT_SPECS[f'vae_v2_z{_z}'] = dict(method='vae', front='resid', z=_z, split=True)
 
@@ -865,6 +907,9 @@ def jobs_for(name):
     elif name == 'v2v3_cons':
         for spec in ('cebra_v2', 'vae_v2_z8', 'pca_v1'):
             J += cons(spec)
+    elif name == 'diag':
+        for spec in ('cebra_v2_3k', 'cebra_v4_d8_3k'):
+            J += units(spec, 'full', seeds=range(3))
     elif name == 'v4':
         J += units('cebra_v4_d8', 'full')
     elif name == 'v4_cons':

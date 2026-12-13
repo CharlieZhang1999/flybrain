@@ -10,6 +10,7 @@ run() { python scripts/w6_decoder_fixes.py run --jobs "$1" --workers 4 --threads
 run v1
 run v2v3
 run v4
+run diag
 run v2v3_cons
 run v4_cons
 run sweep

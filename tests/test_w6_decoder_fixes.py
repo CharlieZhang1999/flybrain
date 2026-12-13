@@ -237,6 +237,8 @@ def test_constant_labels_give_identical_units(spec, monkeypatch):
         raise AssertionError('labels read by label-free code')
     monkeypatch.setattr(bl, 'labels', boom)
     monkeypatch.setattr(df, 'N_VAL', 4)
+    monkeypatch.setattr(df, 'STICKY_KAPPA', (0, 100000))      # keep the test fast: two kappa steps
+    monkeypatch.setattr(df, 'K_GRID', (2, 3, 4))
     a = df.label_free_unit(s, 'full', X, D, bg, tr, te, 0, 5)
     b = df.label_free_unit(s, 'full', X, D, bg, tr, te, 0, 5)
     np.testing.assert_array_equal(a[0], b[0])
