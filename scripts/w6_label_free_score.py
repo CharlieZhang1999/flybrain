@@ -177,13 +177,46 @@ def recall_confusion(y, p, n=N_STATES):
 
 
 _LAB = {}
+# W7 T17 (scripts/w7_ladder.py): samples of R label bins (R = 10: the 0.5 s blood-flow samples) are
+# scored against the majority 50 ms label of their window; set_bins(R) switches, reset() empties the
+# cache (needed when bl.DS points at another dataset).
+_RES = {'r': 1}
+
+
+def reset():
+    _LAB.clear()
+
+
+def set_bins(r):
+    if int(r) != _RES['r']:
+        _RES['r'] = int(r)
+        _LAB.clear()
+
+
+def window_majority(Y, r):
+    """(n_ep, nb) integer labels -> (n_ep, nb // r): the majority label of each window of r bins
+    (ties: the lowest id)."""
+    Y = np.asarray(Y)
+    if r == 1:
+        return Y
+    ne, nb = Y.shape
+    w = Y[:, :nb // r * r].reshape(ne, nb // r, r)
+    n = int(Y.max()) + 1
+    cnt = (w[..., None] == np.arange(n)).sum(2)
+    return cnt.argmax(-1).astype(Y.dtype)
+
+
+def state_labels_binned():
+    """state_labels() at the current sample size (set_bins)."""
+    return window_majority(state_labels(), _RES['r'])
 
 
 def _labels(specs):
     if 'y' not in _LAB:
-        _LAB['y'] = state_labels()
-        _LAB['W'] = word_labels(specs)[0]
-        _LAB['L'] = looming_labels(specs)
+        r = _RES['r']
+        _LAB['y'] = window_majority(state_labels(), r)
+        _LAB['W'] = window_majority(word_labels(specs)[0], r)
+        _LAB['L'] = window_majority(looming_labels(specs), r)
         _LAB['B'] = bg_tercile(specs)
     return _LAB['y'], _LAB['W'], _LAB['L'], _LAB['B']
 
@@ -200,7 +233,7 @@ def score_all(cl, tr, te, specs):
         mp = np.array(r['map'])
         rec, conf = recall_confusion(y[te], mp[cte.ravel()])
         r.update(K=K, recall=rec, confusion=conf, ami_loom=ami(cte, L[te]),
-                 ami_bg=ami(cte, np.repeat(B[te], bl.NB)),
+                 ami_bg=ami(cte, np.repeat(B[te], cte.shape[1])),
                  occupancy=(np.bincount(cte.ravel(), minlength=K) / cte.size).round(4).tolist())
         out[name] = r
     return out
@@ -210,7 +243,7 @@ def probe_cv(Ztr, Zte, tr, te, seed=0):
     """Latent probe (not label-free): L2 logistic regression, C from PROBE_C_GRID by inner 4-fold CV by
     episode on the training episodes (balanced accuracy)."""
     from sklearn.linear_model import LogisticRegression
-    y = state_labels() if 'y' not in _LAB else _LAB['y']
+    y = state_labels_binned() if 'y' not in _LAB else _LAB['y']
     ytr, yte = y[tr], y[te]
     a, b = Ztr.reshape(-1, Ztr.shape[-1]).astype(np.float64), Zte.reshape(-1, Zte.shape[-1]).astype(np.float64)
     mu, sd = a.mean(0), a.std(0)

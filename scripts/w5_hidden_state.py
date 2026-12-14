@@ -33,8 +33,18 @@ temporary name and renamed. Run one simulation process at a time.
 Runaway stop: if more than 1 % of brain neurons (sim.cns.brain_mask, mask excluded) fire
 > 200 Hz in either segment of an episode, the run stops (exit 3) and logs it.
 
+Profiles (W7 T17, brief progress/week5/team/T17_observation_ladder_brief.md):
+  --profile control (default)  the frozen control above (results/w5/hidden_state/dataset/,
+                               SPEC_SEED0 72000, STATE_SEED0 73000). Never rewritten by T17.
+  --profile fresh              120 fresh episodes for the out-of-sample check: same generator,
+                               settings, T, segments, state sets and levels, but words spec seeds
+                               82000 + k and state seeds 83000 + k (Poisson seeds are derived from
+                               the spec seed as above); written to results/w7/fresh/ (same layout,
+                               activity/ + labels/, without labels/driven/: only the non-mask
+                               neurons' spikes are kept). state_sets.json is only read.
+
 Usage:
-  python scripts/w5_hidden_state.py run <k0> <k1> <cfg> [--sim-root DIR]
+  python scripts/w5_hidden_state.py run <k0> <k1> <cfg> [--sim-root DIR] [--profile fresh]
   python scripts/w5_hidden_state.py nnz [--sim-root DIR]   # build calib (this tree) and
                                      # shuffle (DIR) and compare W nnz (must be within 1 %)
   python scripts/w5_hidden_state.py labels                  # (re)write labels/ for all k
@@ -83,6 +93,21 @@ LEVEL_SCALE = (0.7, 1.3)
 MASK_STATES = ('hunger', 'thirst', 'arousal', 'sleep')
 LABEL_BIN_S = 0.01
 RUNAWAY_HZ, RUNAWAY_FRAC = 200.0, 0.01
+PROFILES = {
+    'control': dict(out=HS / 'dataset', spec_seed0=72000, state_seed0=73000, keep_driven=True),
+    'fresh': dict(out=ROOT / 'results' / 'w7' / 'fresh', spec_seed0=82000, state_seed0=83000, keep_driven=False),
+}
+PROFILE = 'control'
+KEEP_DRIVEN = True
+
+
+def use_profile(name):
+    """Point the module at a dataset profile (output folder and seeds). 'control' is the default."""
+    global OUT, ACT, LAB, SPEC_SEED0, STATE_SEED0, PROFILE, KEEP_DRIVEN
+    p = PROFILES[name]
+    OUT, SPEC_SEED0, STATE_SEED0, KEEP_DRIVEN = p['out'], p['spec_seed0'], p['state_seed0'], p['keep_driven']
+    ACT, LAB, PROFILE = OUT / 'activity', OUT / 'labels', name
+    return p
 
 
 def spec_for(k):
@@ -140,6 +165,8 @@ def write_mask(meta):
                      'and from the activity files (their spikes are in labels/driven/)')
     if d.get('decoder_mask') == want:
         return idx
+    if PROFILE != 'control':
+        raise RuntimeError(f'profile {PROFILE}: state_sets.json has no matching decoder_mask (read-only here)')
     if 'decoder_mask' in d:
         raise RuntimeError('state_sets.json has a different decoder_mask')
     d['decoder_mask'] = want
@@ -152,7 +179,7 @@ def write_mask(meta):
 
 def load_valid(k, cfg):
     f = act_path(k, cfg)
-    if not f.exists() or not drv_path(k, cfg).exists():
+    if not f.exists() or (KEEP_DRIVEN and not drv_path(k, cfg).exists()):
         return None
     try:
         with np.load(f) as d:
@@ -162,8 +189,12 @@ def load_valid(k, cfg):
                 return None
             r = dict(spec=sp, n_spikes=n, wall_s=float(d['wall_s']), sim_rev=str(d['sim_rev']),
                      frac200=d['frac200'].tolist())
-        with np.load(drv_path(k, cfg)) as d:
-            r['n_driven_spikes'] = len(d['t'])
+        if KEEP_DRIVEN:
+            with np.load(drv_path(k, cfg)) as d:
+                r['n_driven_spikes'] = len(d['t'])
+        else:
+            with np.load(f) as d:
+                r['n_driven_spikes'] = int(d['n_driven'])
         return r
     except Exception:
         return None
@@ -178,7 +209,7 @@ def write_specs():
 
 
 def write_labels():
-    (LAB / 'driven').mkdir(parents=True, exist_ok=True)
+    (LAB / 'driven' if KEEP_DRIVEN else LAB).mkdir(parents=True, exist_ok=True)
     allseg, rows = {}, []
     for k in range(N_EP):
         segs = segments_for(k)
@@ -256,7 +287,7 @@ def build(cfg):
 
 
 def run(k0, k1, cfg, sim_root=None):
-    for d in (ACT, LAB / 'driven'):
+    for d in (ACT, LAB / 'driven' if KEEP_DRIVEN else LAB):
         d.mkdir(parents=True, exist_ok=True)
     write_specs()
     write_labels()
@@ -297,15 +328,19 @@ def run(k0, k1, cfg, sim_root=None):
             rate = np.bincount(si[seg == j], minlength=n)[bm] / T_SEG
             frac.append(float((rate > RUNAWAY_HZ).mean()))
         km = is_mask[si]
-        tmp = LAB / 'driven' / f'.ep{k:03d}_{cfg}.{os.getpid()}.tmp.npz'
-        with open(tmp, 'wb') as fh:
-            np.savez_compressed(fh, t=ts[km], i=si[km], cfg=cfg)
-        os.replace(tmp, drv_path(k, cfg))
+        extra = {}
+        if KEEP_DRIVEN:
+            tmp = LAB / 'driven' / f'.ep{k:03d}_{cfg}.{os.getpid()}.tmp.npz'
+            with open(tmp, 'wb') as fh:
+                np.savez_compressed(fh, t=ts[km], i=si[km], cfg=cfg)
+            os.replace(tmp, drv_path(k, cfg))
+        else:
+            extra = dict(n_driven=np.int64(km.sum()), profile=PROFILE)
         tmp = ACT / f'.ep{k:03d}_{cfg}.{os.getpid()}.tmp.npz'
         with open(tmp, 'wb') as fh:
             np.savez_compressed(fh, t=ts[~km], i=si[~km], spec=json.dumps(spec), cfg=cfg, sim_rev=rev,
                                 n_spikes=np.int64((~km).sum()), frac200=np.array(frac),
-                                wall_s=np.float64(wall))
+                                wall_s=np.float64(wall), **extra)
         os.replace(tmp, act_path(k, cfg))
         log(f'[{cfg}] ep{k:03d}: {len(ts):,} spikes ({km.sum():,} masked), frac>200Hz '
             f'{" / ".join(f"{100 * f:.3f}%" for f in frac)}, {wall:.1f} s wall ({wall / T:.1f} s per bio-s)')
@@ -335,8 +370,12 @@ def nnz(sim_root):
 
 
 def main(*args):
-    OUT.mkdir(parents=True, exist_ok=True)
     args = list(args)
+    if '--profile' in args:
+        j = args.index('--profile')
+        use_profile(args[j + 1])
+        del args[j:j + 2]
+    OUT.mkdir(parents=True, exist_ok=True)
     sim_root = None
     if '--sim-root' in args:
         j = args.index('--sim-root')

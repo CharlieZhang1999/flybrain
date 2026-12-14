@@ -178,9 +178,22 @@ def ridge_resid(r, D, F):
     return (F.reshape(-1, F.shape[2]) - P).reshape(F.shape).astype(np.float32)
 
 
-def front(X, tr, te, D, kind, seed=0):
-    """-> Ftr, Fte (features fed to the methods), Ctr, Cte (raw counts of the kept neurons), info."""
-    Ftr, Fte, Ctr, Cte = lf.prep(X, tr, te)
+def zprep(X, tr, te):
+    """Continuous signals (W7 EEG / blood-flow rungs): z-score on the training bins only, no sqrt and
+    no spike-count filter; the 'counts' returned for the decoder are the same z-scored signals."""
+    a = np.asarray(X[tr], np.float64).reshape(-1, X.shape[2])
+    mu, sd = a.mean(0), a.std(0)
+    sd[sd == 0] = 1.0
+    Ftr = ((np.asarray(X[tr], np.float64) - mu) / sd).astype(np.float32)
+    Fte = ((np.asarray(X[te], np.float64) - mu) / sd).astype(np.float32)
+    return Ftr, Fte, Ftr, Fte
+
+
+def front(X, tr, te, D, kind, seed=0, prep='sqrt'):
+    """-> Ftr, Fte (features fed to the methods), Ctr, Cte (raw counts of the kept neurons), info.
+    prep: 'sqrt' (T15 / T16: sqrt counts of neurons with >= 5 training spikes, z-scored) or 'z'
+    (zprep, for continuous signals)."""
+    Ftr, Fte, Ctr, Cte = lf.prep(X, tr, te) if prep == 'sqrt' else zprep(X, tr, te)
     info = dict(n_neurons=int(Ftr.shape[2]))
     if kind == 'resid':
         t0 = time.time()
@@ -298,10 +311,22 @@ class Sampler:
         return self.windows(r), self.windows(p), self.windows(n)
 
 
-def cebra_transform(model, P):
-    """Per-episode transform with replicate padding (5 left, 4 right), as cebra does."""
+CEBRA_ARCH = dict(model='offset10-model', offset=10, left=5, right=5)     # T16 (80-bin episodes)
+CEBRA_ARCH_1 = dict(model='offset1-model', offset=1, left=0, right=1)     # W7 blood-flow rung (8 samples)
+
+
+def cebra_transform(model, P, arch=None):
+    """Per-episode transform with replicate padding (5 left, 4 right), as cebra does. With the
+    receptive-field-1 architecture (arch['left'] == 0) every sample is embedded on its own."""
     import torch
-    Pp = np.concatenate([np.repeat(P[:, :1], 5, 1), P, np.repeat(P[:, -1:], 4, 1)], 1)
+    arch = CEBRA_ARCH if arch is None else arch
+    if arch['left'] == 0 and arch['right'] == 1:
+        model.eval()
+        with torch.no_grad():
+            out = model(torch.from_numpy(np.ascontiguousarray(P.reshape(-1, P.shape[2], 1))))
+        return out.reshape(P.shape[0], P.shape[1], -1).numpy().astype(np.float32)
+    L, R = arch['left'], arch['right'] - 1
+    Pp = np.concatenate([np.repeat(P[:, :1], L, 1), P, np.repeat(P[:, -1:], R, 1)], 1)
     model.eval()
     with torch.no_grad():
         out = model(torch.from_numpy(np.ascontiguousarray(Pp)).transpose(1, 2))      # (ne, dim, nb)
@@ -310,10 +335,11 @@ def cebra_transform(model, P):
     return out.transpose(1, 2).numpy().astype(np.float32)
 
 
-def cebra_val_loss(model, crit, P, kind, bg, seed=12345, n_batch=VAL_BATCHES, B=512):
+def cebra_val_loss(model, crit, P, kind, bg, seed=12345, n_batch=VAL_BATCHES, B=512, arch=None):
     import torch
+    arch = CEBRA_ARCH if arch is None else arch
     g = torch.Generator().manual_seed(seed)
-    s = Sampler(P, kind, g, bg=bg)
+    s = Sampler(P, kind, g, bg=bg, offset=arch['offset'], left=arch['left'], right=arch['right'])
     model.eval()
     tot = []
     with torch.no_grad():
@@ -325,21 +351,23 @@ def cebra_val_loss(model, crit, P, kind, bg, seed=12345, n_batch=VAL_BATCHES, B=
 
 
 def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg_fit=None, bg_val=None,
-              log_every=500, hp=CEBRA_LOOP, early_stop=None, es_every=None):
+              log_every=500, hp=CEBRA_LOOP, early_stop=None, es_every=None, arch=None):
     """Own CEBRA-Time loop. Pfit (network training episodes), Pval (validation episodes),
     Pall (all training episodes, for the latents), Pte (held-out) -> Ztr, Zte, info.
     early_stop (iterations of patience; None = off): validation InfoNCE every es_every iterations,
     keep the weights with the lowest one, stop once it has not improved for early_stop iterations
-    (label-free: the validation episodes are training episodes, the loss uses no labels)."""
+    (label-free: the validation episodes are training episodes, the loss uses no labels).
+    arch: network / time offset / window (default CEBRA_ARCH = T16's offset10-model, offset 10)."""
     import copy
     import torch
     import cebra
+    arch = CEBRA_ARCH if arch is None else arch
     torch.manual_seed(seed)
     g = torch.Generator().manual_seed(seed)
-    model = cebra.models.init('offset10-model', num_neurons=Pfit.shape[2], num_units=hp['units'], num_output=dim)
+    model = cebra.models.init(arch['model'], num_neurons=Pfit.shape[2], num_units=hp['units'], num_output=dim)
     crit = cebra.models.criterions.FixedCosineInfoNCE(temperature=hp['temperature'])
     opt = torch.optim.Adam(model.parameters(), lr=hp['lr'])
-    smp = Sampler(Pfit, kind, g, bg=bg_fit)
+    smp = Sampler(Pfit, kind, g, bg=bg_fit, offset=arch['offset'], left=arch['left'], right=arch['right'])
     log_every = min(log_every, iters)
     es_every = ES_EVERY if es_every is None else es_every
     hist, curve, es_curve = [], [], []
@@ -353,10 +381,10 @@ def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg
         opt.step()
         hist.append(loss.item())
         if it % log_every == 0:
-            v = cebra_val_loss(model, crit, Pval, kind, bg_val) if Pval is not None and len(Pval) else None
+            v = cebra_val_loss(model, crit, Pval, kind, bg_val, arch=arch) if Pval is not None and len(Pval) else None
             curve.append(dict(it=it, train=float(np.mean(hist[-log_every:])), val=v))
         if early_stop and it % es_every == 0:
-            v = cebra_val_loss(model, crit, Pval, kind, bg_val)
+            v = cebra_val_loss(model, crit, Pval, kind, bg_val, arch=arch)
             es_curve.append(dict(it=it, val=v))
             if v < es_best[0]:
                 es_best = (v, copy.deepcopy(model.state_dict()), it)
@@ -374,7 +402,7 @@ def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg
     if early_stop:
         info.update(es_best_it=es_best[2], es_stop_it=it, es_patience=early_stop, es_curve=es_curve,
                     val_infonce=float(es_best[0]), val_infonce_last=va_last[-1] if va_last else None)
-    Ztr, Zte = cebra_transform(model, Pall), cebra_transform(model, Pte)
+    Ztr, Zte = cebra_transform(model, Pall, arch), cebra_transform(model, Pte, arch)
     return Ztr, Zte, info
 
 
@@ -406,18 +434,31 @@ def _vae2_net(n, p, hp):
     return VAE2()
 
 
-def vae_fit(Ffit, Cfit, Dfit, Fval, Cval, Dval, Fall, Fte, seed, z=8, hp=None, eval_every=10):
-    """Front-end features -> encoder; raw counts <- Poisson decoder(z) + linear(known design)."""
+def _gauss_nll(mean, target, log_input=True, full=False, reduction='sum'):
+    """Unit-variance Gaussian NLL (signature of poisson_nll_loss; log_input ignored). full adds the
+    0.5 ln(2 pi) constant per value."""
+    v = 0.5 * (mean - target) ** 2
+    if full:
+        v = v + 0.5 * np.log(2 * np.pi)
+    return v.sum() if reduction == 'sum' else v.mean()
+
+
+def vae_fit(Ffit, Cfit, Dfit, Fval, Cval, Dval, Fall, Fte, seed, z=8, hp=None, eval_every=10, lik='poisson'):
+    """Front-end features -> encoder; raw counts <- Poisson decoder(z) + linear(known design).
+    lik='gauss' (W7 continuous rungs): unit-variance Gaussian decoder of the z-scored signals instead."""
     import torch
     hp = dict(VAE_HP2 if hp is None else hp, z=z)
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     net = _vae2_net(Ffit.shape[2], Dfit.shape[2], hp)
     with torch.no_grad():
-        net.b.dec.bias.copy_(torch.log(torch.from_numpy(Cfit.reshape(-1, Cfit.shape[2]).mean(0)) + 1e-3))
+        if lik == 'poisson':
+            net.b.dec.bias.copy_(torch.log(torch.from_numpy(Cfit.reshape(-1, Cfit.shape[2]).mean(0)) + 1e-3))
+        else:
+            net.b.dec.bias.copy_(torch.from_numpy(Cfit.reshape(-1, Cfit.shape[2]).mean(0).astype(np.float32)))
     opt = torch.optim.Adam(net.parameters(), lr=hp['lr'])
     X, C, Dt = torch.from_numpy(Ffit), torch.from_numpy(Cfit.astype(np.float32)), torch.from_numpy(Dfit)
-    pnll = torch.nn.functional.poisson_nll_loss
+    pnll = torch.nn.functional.poisson_nll_loss if lik == 'poisson' else _gauss_nll
     curve, hist = [], []
 
     def val_nll():
@@ -730,7 +771,7 @@ def fit_latents2(spec, X, D, bg, tr, te, fold, seed, threads=1):
     torch.set_num_threads(threads)
     s = LATENT_SPECS[spec] if isinstance(spec, str) else spec
     t0 = time.time()
-    Ftr, Fte, Ctr, Cte, info = front(X, tr, te, D, s['front'], seed=fold)
+    Ftr, Fte, Ctr, Cte, info = front(X, tr, te, D, s['front'], seed=fold, prep=s.get('prep', 'sqrt'))
     info['front_s'] = time.time() - t0
     t1 = time.time()
     if s['method'] == 'pca':
@@ -743,13 +784,13 @@ def fit_latents2(spec, X, D, bg, tr, te, fold, seed, threads=1):
             fi, va = val_split(len(tr), fold) if s['split'] else (np.arange(len(tr)), np.array([], int))
             Ztr, Zte, i = cebra_fit(Ptr[fi], Ptr[va], Ptr, Pte, seed, dim=s['dim'], iters=s['iters'],
                                     kind=s['sampler'], bg_fit=bg[tr][fi], bg_val=bg[tr][va],
-                                    early_stop=s.get('early_stop'))
+                                    early_stop=s.get('early_stop'), arch=s.get('arch'))
             i.update(n_pc_in=pi['n_pc'], var_in=pi['var_kept'])
     elif s['method'] == 'vae':
         fi, va = val_split(len(tr), fold) if s['split'] else (np.arange(len(tr)), np.array([], int))
         Dtr = D[tr]
         Ztr, Zte, i = vae_fit(Ftr[fi], Ctr[fi], Dtr[fi], Ftr[va] if len(va) else None, Ctr[va], Dtr[va], Ftr, Fte,
-                              seed, z=s['z'], hp=s.get('hp'))
+                              seed, z=s['z'], hp=s.get('hp'), lik=s.get('lik', 'poisson'))
     else:
         raise ValueError(s)
     info.update(i)
