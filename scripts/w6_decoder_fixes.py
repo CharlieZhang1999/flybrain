@@ -83,6 +83,7 @@ PA_PERM, PA_MAX = 3, 300
 CEBRA_PC = 50
 CEBRA_LOOP = dict(batch=512, lr=3e-4, offset=10, units=32, temperature=1.0)
 VAL_BATCHES = 20
+ES_EVERY, ES_PATIENCE = 250, 2000   # early stopping by validation InfoNCE (extra row, outside the brief)
 VAE_HP2 = dict(lf.VAE_HP)
 TRIM = 0.10
 CP_TAU = (4, 76)
@@ -324,9 +325,13 @@ def cebra_val_loss(model, crit, P, kind, bg, seed=12345, n_batch=VAL_BATCHES, B=
 
 
 def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg_fit=None, bg_val=None,
-              log_every=500, hp=CEBRA_LOOP):
+              log_every=500, hp=CEBRA_LOOP, early_stop=None, es_every=None):
     """Own CEBRA-Time loop. Pfit (network training episodes), Pval (validation episodes),
-    Pall (all training episodes, for the latents), Pte (held-out) -> Ztr, Zte, info."""
+    Pall (all training episodes, for the latents), Pte (held-out) -> Ztr, Zte, info.
+    early_stop (iterations of patience; None = off): validation InfoNCE every es_every iterations,
+    keep the weights with the lowest one, stop once it has not improved for early_stop iterations
+    (label-free: the validation episodes are training episodes, the loss uses no labels)."""
+    import copy
     import torch
     import cebra
     torch.manual_seed(seed)
@@ -336,7 +341,9 @@ def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg
     opt = torch.optim.Adam(model.parameters(), lr=hp['lr'])
     smp = Sampler(Pfit, kind, g, bg=bg_fit)
     log_every = min(log_every, iters)
-    hist, curve = [], []
+    es_every = ES_EVERY if es_every is None else es_every
+    hist, curve, es_curve = [], [], []
+    es_best = (np.inf, None, 0)
     model.train()
     for it in range(1, iters + 1):
         r, p, n = smp.batch(hp['batch'])
@@ -348,6 +355,15 @@ def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg
         if it % log_every == 0:
             v = cebra_val_loss(model, crit, Pval, kind, bg_val) if Pval is not None and len(Pval) else None
             curve.append(dict(it=it, train=float(np.mean(hist[-log_every:])), val=v))
+        if early_stop and it % es_every == 0:
+            v = cebra_val_loss(model, crit, Pval, kind, bg_val)
+            es_curve.append(dict(it=it, val=v))
+            if v < es_best[0]:
+                es_best = (v, copy.deepcopy(model.state_dict()), it)
+            elif it - es_best[2] >= early_stop:
+                break
+    if early_stop and es_best[1] is not None:
+        model.load_state_dict(es_best[1])
     tr_last = [c['train'] for c in curve]
     va_last = [c['val'] for c in curve if c['val'] is not None]
     info = dict(iters=iters, dim=dim, sampler=kind, curve=curve, val_infonce=va_last[-1] if va_last else None,
@@ -355,6 +371,9 @@ def cebra_fit(Pfit, Pval, Pall, Pte, seed, dim=8, iters=10000, kind='concat', bg
                 # plateau: change of the 500-iteration mean training loss over the last 2000 iterations
                 plateau_delta_train=float(tr_last[-1] - tr_last[-5]) if len(tr_last) >= 5 else None,
                 plateau_delta_val=float(va_last[-1] - va_last[-5]) if len(va_last) >= 5 else None)
+    if early_stop:
+        info.update(es_best_it=es_best[2], es_stop_it=it, es_patience=early_stop, es_curve=es_curve,
+                    val_infonce=float(es_best[0]), val_infonce_last=va_last[-1] if va_last else None)
     Ztr, Zte = cebra_transform(model, Pall), cebra_transform(model, Pte)
     return Ztr, Zte, info
 
@@ -691,6 +710,9 @@ for _d in (3, 8, 16, 32):
 # iteration count from the other v2 / v4 changes
 LATENT_SPECS['cebra_v2_3k'] = dict(LATENT_SPECS['cebra_v2'], iters=3000)
 LATENT_SPECS['cebra_v4_d8_3k'] = dict(LATENT_SPECS['cebra_v4_d8'], iters=3000)
+# extra row (outside the brief): the selected final CEBRA with label-free early stopping, because the
+# validation InfoNCE of the 10k-iteration fits is lowest at 500-1000 iterations and rises after
+LATENT_SPECS['cebra_v4_d32_es'] = dict(LATENT_SPECS['cebra_v4_d32'], early_stop=ES_PATIENCE)
 for _z in (4, 8, 16):
     LATENT_SPECS[f'vae_v2_z{_z}'] = dict(method='vae', front='resid', z=_z, split=True)
 
@@ -720,7 +742,8 @@ def fit_latents2(spec, X, D, bg, tr, te, fold, seed, threads=1):
             Ptr, Pte, pi = lf._pca(Ftr, Fte, seed, n_max=CEBRA_PC, var=1.01)
             fi, va = val_split(len(tr), fold) if s['split'] else (np.arange(len(tr)), np.array([], int))
             Ztr, Zte, i = cebra_fit(Ptr[fi], Ptr[va], Ptr, Pte, seed, dim=s['dim'], iters=s['iters'],
-                                    kind=s['sampler'], bg_fit=bg[tr][fi], bg_val=bg[tr][va])
+                                    kind=s['sampler'], bg_fit=bg[tr][fi], bg_val=bg[tr][va],
+                                    early_stop=s.get('early_stop'))
             i.update(n_pc_in=pi['n_pc'], var_in=pi['var_kept'])
     elif s['method'] == 'vae':
         fi, va = val_split(len(tr), fold) if s['split'] else (np.arange(len(tr)), np.array([], int))
@@ -918,6 +941,12 @@ def jobs_for(name):
         for spec in ('cebra_v4_d3', 'cebra_v4_d16', 'cebra_v4_d32', 'vae_v2_z4', 'vae_v2_z16'):
             J += units(spec, 'full', seeds=range(3))
         J += units('pca_pa', 'full')
+    elif name.startswith('es:'):              # es:<cfg>:<track>[:<seeds>]  early-stopped CEBRA (extra row)
+        _, cfg, track, *ns = name.split(':')
+        J += units('cebra_v4_d32_es', 'full', cfg, track, range(int(ns[0])) if ns else range(10))
+    elif name.startswith('escons:'):
+        _, cfg, track, *ns = name.split(':')
+        J += cons('cebra_v4_d32_es', cfg, track, range(int(ns[0])) if ns else range(10))
     elif name.startswith('final:'):          # final:<cebra spec>:<vae spec>:<cfg>:<track>[:<seeds>]
         _, cs, vs, cfg, track, *ns = name.split(':')
         seeds = range(int(ns[0])) if ns else range(10)

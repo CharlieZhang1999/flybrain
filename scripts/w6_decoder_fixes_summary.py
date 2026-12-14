@@ -43,6 +43,11 @@ def _flat(base, rows, probe=None, nuis=None):
     return out
 
 
+def _val_min_it(curve):
+    v = [(c['val'], c['it']) for c in (curve or []) if c.get('val') is not None]
+    return min(v)[1] if v else None
+
+
 def load_units():
     recs, fits = [], []
     for p in sorted((OUT / 'units').glob('*.json')):
@@ -65,7 +70,9 @@ def load_units():
                          ridge_alpha_median=f.get('ridge_alpha_median'),
                          k_star=(c.get('ksel') or {}).get('k_star'), k_bic=(c.get('ksel') or {}).get('k_bic'),
                          kappa=(c.get('shmm') or {}).get('kappa'), dwell=(c.get('shmm') or {}).get('dwell_bins'),
-                         cp_switch=c.get('cp4_frac_switch_test')))
+                         cp_switch=c.get('cp4_frac_switch_test'), es_best_it=f.get('es_best_it'),
+                         es_stop_it=f.get('es_stop_it'),
+                         val_min_it=_val_min_it(f.get('curve'))))
     return pd.DataFrame(recs), pd.DataFrame(fits)
 
 
@@ -158,6 +165,7 @@ def step_frame(units, v0, sel):
     fin = [sel['pca'], sel['cebra'], sel['vae']]
     d = take('final', fin, suite=['full', 'consensus'])
     parts.append(d)
+    parts.append(take('final_es', ['cebra_v4_d32_es'], suite=['full', 'consensus']))
     a = pd.concat(parts, ignore_index=True)
     a = add_aliases(a[a.step != 'v0']).pipe(lambda x: pd.concat([a[a.step == 'v0'], x], ignore_index=True))
     return a
@@ -237,14 +245,15 @@ def pm(m, s, k=3):
     return f'{m:.{k}f}' if s is None or (isinstance(s, float) and np.isnan(s)) else f'{m:.{k}f} ± {s:.{k}f}'
 
 
-PRIMARY_OF_STEP = {'v0': 'hmm4', 'v1': 'hmm4', 'v2': 'hmm4', 'v3': 'cp4', 'v4': 'cp4', 'final': 'cp4'}
+PRIMARY_OF_STEP = {'v0': 'hmm4', 'v1': 'hmm4', 'v2': 'hmm4', 'v3': 'cp4', 'v4': 'cp4', 'final': 'cp4', 'final_es': 'cp4'}
+STEPS_ORDER = ('v0', 'v1', 'v2', 'v3', 'v4', 'final', 'final_es')
 
 
 def ablation(a):
     """One row per step x method on full / calib (+ shuffled for v0 and final)."""
     t = agg(a, ['step', 'method', 'cfg', 'track', 'clust'])
     rows = []
-    for step in ('v0', 'v1', 'v2', 'v3', 'v4', 'final'):
+    for step in STEPS_ORDER:
         for m in ('pca', 'cebra', 'vae'):
             for cfg in ('calib', 'shuffle'):
                 d = t[(t.step == step) & (t.method == m) & (t.cfg == cfg) & (t.track == 'full')]
@@ -254,12 +263,15 @@ def ablation(a):
                 k4 = d[d.clust.isin(K4_KINDS + tuple(f'cons_{k}' for k in df.CONSENSUS_OF))]
                 best = k4.loc[k4.bacc.idxmax()] if len(k4) else None
                 cons = d[d.clust == 'cons_cp4']
+                hm, km = d[d.clust == 'hmm4'], d[d.clust == 'kmeans4']
                 p = prim.iloc[0] if len(prim) else None
                 rows.append(dict(step=step, method=METH[m], wiring='real' if cfg == 'calib' else 'shuffled',
                                  primary=PRIMARY_OF_STEP[step], n=int(p.n) if p is not None else 0,
                                  bacc=pm(p.bacc, p.bacc_sd) if p is not None else '',
                                  best_K4_posthoc=f'{pm(best.bacc, best.bacc_sd)} ({best.clust})' if best is not None else '',
                                  consensus_cp4=pm(cons.bacc.iloc[0], cons.bacc_sd.iloc[0]) if len(cons) else '',
+                                 hmm4_T15kind=pm(hm.bacc.iloc[0], hm.bacc_sd.iloc[0]) if len(hm) else '',
+                                 kmeans4_T15kind=pm(km.bacc.iloc[0], km.bacc_sd.iloc[0]) if len(km) else '',
                                  probe=pm(p.probe, p.probe_sd) if p is not None else '',
                                  probe_C1=pm(p.probe_c1, p.probe_c1_sd) if p is not None else '',
                                  ami_state=pm(p.ami_state, None) if p is not None else '',
@@ -273,7 +285,7 @@ def ablation(a):
 
 def results_table(a):
     t = agg(a, ['step', 'method', 'cfg', 'track', 'clust'])
-    t = t[t.step.isin(['v0', 'final'])]
+    t = t[t.step.isin(['v0', 'final', 'final_es'])]
     t['wiring'] = t.cfg.map({'calib': 'real', 'shuffle': 'shuffled'})
     return t
 
@@ -351,7 +363,50 @@ def hypotheses(a, t):
         H['H5'] = dict(rule='final cp4 best method on no-hop-1 / real >= 0.45', best=METH[b.method], bacc=b.bacc,
                        sd=b.bacc_sd, holds=bool(b.bacc >= 0.45), posthoc_best=f'{METH[bb.method]} {bb.clust}',
                        posthoc_bacc=bb.bacc)
+    es = t[(t.step == 'final_es') & (t.method == 'cebra')]
+    if len(es):
+        x = {}
+        for (cfg, track), d in es.groupby(['cfg', 'track']):
+            p = d[d.clust == 'cp4']
+            sfx = f'{cfg}_{track}'
+            if len(p):
+                x[sfx] = dict(cp4=p.bacc.iloc[0], cp4_sd=p.bacc_sd.iloc[0], cp4_fold_sd=p.bacc_fold_sd.iloc[0],
+                              ami_bg_cp4=p.ami_bg.iloc[0],
+                              **{f'{k}_posthoc': d[d.clust == k].bacc.iloc[0] for k in ('hmm4', 'kmeans4', 'tkm4',
+                                                                                         'cons_cp4') if (d.clust == k).any()})
+        H['extra_final_es'] = dict(rule='not a brief hypothesis: final CEBRA with early stopping on validation InfoNCE',
+                                   **x)
     return H
+
+
+# ---------------------------------------------------------------- iterations diagnostic
+def iterations_table(units, fits):
+    """CEBRA own loop at 3k vs 10k iterations (seeds 0-2, calib / full) and the early-stopped final:
+    validation InfoNCE (label-free) next to the accuracy (not used for any choice)."""
+    rows = []
+    pairs = [('cebra_v2_3k', 'concat, d 8, 3k'), ('cebra_v2', 'concat, d 8, 10k'),
+             ('cebra_v4_d8_3k', 'episode + bg, d 8, 3k'), ('cebra_v4_d8', 'episode + bg, d 8, 10k'),
+             ('cebra_v4_d32', 'episode + bg, d 32, 10k (final)'),
+             ('cebra_v4_d32_es', 'episode + bg, d 32, early stop (extra)')]
+    for spec, lab in pairs:
+        for cfg in ('calib', 'shuffle'):
+            f = fits[(fits.spec == spec) & (fits.cfg == cfg) & (fits.track == 'full')]
+            if not len(f):
+                continue
+            seeds = sorted(f.seed.unique())
+            u = units[(units.spec == spec) & (units.cfg == cfg) & (units.track == 'full') & units.seed.isin(seeds)]
+            row = dict(spec=spec, variant=lab, wiring='real' if cfg == 'calib' else 'shuffled', n=len(f),
+                       val_infonce=f.val.mean(), val_sd=f.val.std(),
+                       val_min_at_it_median=f.val_min_it.median() if f.val_min_it.notna().any() else None,
+                       es_best_it_median=f.es_best_it.median() if 'es_best_it' in f and f.es_best_it.notna().any() else None,
+                       es_stop_it_median=f.es_stop_it.median() if 'es_stop_it' in f and f.es_stop_it.notna().any() else None,
+                       plateau_delta_train=f.plateau_train.mean())
+            for k in ('cp4', 'hmm4', 'kmeans4'):
+                row[f'bacc_{k}_NOT_USED'] = pm(u[u.clust == k].bacc.mean(), u[u.clust == k].bacc.std())
+            row['probe_NOT_USED'] = u[u.clust == 'cp4'].probe.mean()
+            row['ami_bg_cp4'] = u[u.clust == 'cp4'].ami_bg.mean()
+            rows.append(row)
+    return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------- resources
@@ -369,7 +424,7 @@ def resources(fits):
 # ---------------------------------------------------------------- figures
 def fig_ablation(ab, plt):
     fig, ax = plt.subplots(figsize=(10, 4.2))
-    steps = ['v0', 'v1', 'v2', 'v3', 'v4', 'final']
+    steps = list(STEPS_ORDER)
     cols = {'M1 PCA': '#718096', 'M2 CEBRA': '#2b6cb0', 'M3 VAE': '#dd6b20'}
     for j, m in enumerate(cols):
         d = ab[(ab.method == m) & (ab.wiring == 'real')].set_index('step').reindex(steps)
@@ -382,7 +437,7 @@ def fig_ablation(ab, plt):
     ax.axhline(0.25, color='k', ls=':', lw=1, label='chance')
     ax.axhline(0.60, color='#c53030', ls='--', lw=1, label='H1 target 0.60')
     ax.set_xticks(range(len(steps)), ['v0 T15', 'v1 +removal', 'v2 +10 seeds/10k', 'v3 +robust/cp', 'v4 +ep/bg CEBRA',
-                                      'final sizes'], fontsize=8)
+                                      'final sizes', 'final + early stop\n(extra, CEBRA)'], fontsize=8)
     ax.set_ylabel('balanced accuracy (primary clustering, K = 4)')
     ax.set_title('Ablation, full track (o real wiring; x shuffled, v0 and final); mean ± SD over seeds x folds',
                  fontsize=9)
@@ -470,6 +525,8 @@ def summary():
     st = size_table(units, fits, sel_info)
     H = hypotheses(a, tall)
     rs = resources(fits)
+    it = iterations_table(units, fits)
+    it.to_csv(FIG / 'iterations.csv', index=False, float_format='%.4f')
     tall.to_csv(FIG / 'results_all_steps.csv', index=False, float_format='%.4f')
     t.to_csv(FIG / 'results.csv', index=False, float_format='%.4f')
     ab.drop(columns=['_bacc']).to_csv(FIG / 'ablation.csv', index=False)
@@ -487,6 +544,8 @@ def summary():
           f'Selected sizes (label-free): {sel}. Latent figure seed (lowest validation InfoNCE): {seed}.', '',
           '## Ablation (full track)', '', md_table(ab, [c for c in ab.columns if c != '_bacc']), '',
           '## Size sweep (accuracy columns NOT used for selection)', '', md_table(st, list(st.columns)), '',
+          '## CEBRA iterations: validation InfoNCE vs iterations (accuracy NOT used)', '',
+          md_table(it, list(it.columns)), '',
           '## Hypotheses', '', '```', json.dumps(H, indent=1, default=float), '```', '',
           '## Resources', '', md_table(rs, list(rs.columns)), '',
           '## Results, v0 and final, all tracks and wirings', '', results_md(t)]

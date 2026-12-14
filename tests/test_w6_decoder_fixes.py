@@ -214,7 +214,7 @@ def _synth_X(ne=24, n=40, seed=0):
     return X
 
 
-@pytest.mark.parametrize('spec', ['pca_v1', 'pca_pa', 'cebra_loop', 'vae_v2'])
+@pytest.mark.parametrize('spec', ['pca_v1', 'pca_pa', 'cebra_loop', 'cebra_es', 'vae_v2'])
 def test_constant_labels_give_identical_units(spec, monkeypatch):
     """T15's constant-label test extended to removal, every clustering variant, the change-point
     decoder, K / kappa selection and consensus: with bl.labels() made to raise, the label-free unit
@@ -231,6 +231,7 @@ def test_constant_labels_give_identical_units(spec, monkeypatch):
     tr, te = np.arange(20), np.arange(20, 24)
     s = {'pca_v1': 'pca_v1', 'pca_pa': 'pca_pa',
          'cebra_loop': dict(df.LATENT_SPECS['cebra_v4_d8'], iters=40),
+         'cebra_es': dict(df.LATENT_SPECS['cebra_v4_d32_es'], iters=60, early_stop=20),
          'vae_v2': dict(df.LATENT_SPECS['vae_v2_z8'], hp=dict(df.VAE_HP2, epochs=3, d_in=8, h=8))}[spec]
 
     def boom():
@@ -239,6 +240,7 @@ def test_constant_labels_give_identical_units(spec, monkeypatch):
     monkeypatch.setattr(df, 'N_VAL', 4)
     monkeypatch.setattr(df, 'STICKY_KAPPA', (0, 100000))      # keep the test fast: two kappa steps
     monkeypatch.setattr(df, 'K_GRID', (2, 3, 4))
+    monkeypatch.setattr(df, 'ES_EVERY', 10)
     a = df.label_free_unit(s, 'full', X, D, bg, tr, te, 0, 5)
     b = df.label_free_unit(s, 'full', X, D, bg, tr, te, 0, 5)
     np.testing.assert_array_equal(a[0], b[0])
@@ -260,3 +262,23 @@ def test_constant_labels_give_identical_units(spec, monkeypatch):
     sc._LAB.clear()
     assert set(r1) == set(r2)
     assert all(r1[k]['occupancy'] == r2[k]['occupancy'] for k in r1)
+
+
+def test_early_stopping_keeps_lowest_validation_weights():
+    """Early stopping (extra row): stops after the patience runs out and returns the weights with the
+    lowest validation InfoNCE (re-evaluated on the returned model)."""
+    torch = pytest.importorskip('torch')
+    cebra = pytest.importorskip('cebra')
+    rng = np.random.default_rng(0)
+    P = rng.normal(0, 1, (16, 80, 6)).astype(np.float32)
+    P[:8, 40:] += 1.0
+    bg = rng.uniform(1, 3, 16)
+    fi, va = np.arange(12), np.arange(12, 16)
+    Ztr, Zte, info = df.cebra_fit(P[fi], P[va], P, P[:2], 3, dim=3, iters=600, kind='episode_bg', bg_fit=bg[fi],
+                                  bg_val=bg[va], log_every=100, early_stop=100, es_every=50)
+    vals = [c['val'] for c in info['es_curve']]
+    assert info['es_stop_it'] <= 600 and info['es_best_it'] == info['es_curve'][int(np.argmin(vals))]['it']
+    assert info['val_infonce'] == min(vals)
+    if info['es_stop_it'] < 600:
+        assert info['es_stop_it'] - info['es_best_it'] >= 100
+    assert Ztr.shape == (16, 80, 3) and Zte.shape == (2, 80, 3)
