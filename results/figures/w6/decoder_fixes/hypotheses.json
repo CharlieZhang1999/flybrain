@@ -1,0 +1,112 @@
+{
+ "H1": {
+  "rule": "final, primary cp4 clustering, best method, full / real, mean over seeds x folds >= 0.60",
+  "best": "M2 CEBRA",
+  "bacc": 0.5178140484923573,
+  "sd": 0.08142285410209786,
+  "holds": false,
+  "posthoc_best": "M2 CEBRA kmeans4",
+  "posthoc_bacc": 0.6594940602289867,
+  "posthoc_sd": 0.06506750695850695
+ },
+ "H2": {
+  "rule": "final cp4: real - shuffled > one fold SD (SD of the 5 seed-averaged fold means, larger of the two) for at least one method",
+  "per_method": {
+   "M1 PCA": {
+    "real": 0.28851899030299766,
+    "shuffled": 0.24260759548866165,
+    "gap": 0.04591139481433601,
+    "fold_sd": 0.02041935334745216,
+    "seedfold_sd": 0.059776204241061816,
+    "holds": true
+   },
+   "M2 CEBRA": {
+    "real": 0.5178140484923573,
+    "shuffled": 0.39961817945126765,
+    "gap": 0.1181958690410897,
+    "fold_sd": 0.033490240225502316,
+    "seedfold_sd": 0.08142285410209786,
+    "holds": true
+   },
+   "M3 VAE": {
+    "real": 0.39225956729136874,
+    "shuffled": 0.2814954824995266,
+    "gap": 0.11076408479184213,
+    "fold_sd": 0.03735359123703247,
+    "seedfold_sd": 0.06753623950801622,
+    "holds": true
+   }
+  },
+  "holds": true
+ },
+ "H3": {
+  "rule": "v1 - v0 CEBRA latent probe >= 0.10 (same probe: C = 1, as T15)",
+  "v0": 0.5540301189143101,
+  "v1": 0.7319840391090391,
+  "gain": 0.177953920194729,
+  "v1_inner_cv_probe": 0.7317733553211494,
+  "holds": true
+ },
+ "H4": {
+  "rule": "v4 CEBRA AMI(clusters, bg tercile) < 0.15 on real wiring (primary cp4)",
+  "v4_cp4": 0.07052784381239166,
+  "v4_hmm4": 0.04064993169843806,
+  "v3_cp4": 0.25694432705715153,
+  "v0_hmm4": 0.32242602072393495,
+  "r2_bg_v3": 0.5020859543853613,
+  "r2_bg_v4": 0.0064133730405762646,
+  "holds": true
+ },
+ "H5": {
+  "rule": "final cp4 best method on no-hop-1 / real >= 0.45",
+  "best": "M2 CEBRA",
+  "bacc": 0.36679003988250314,
+  "sd": 0.05900683216114683,
+  "holds": false,
+  "posthoc_best": "M2 CEBRA kmeans4",
+  "posthoc_bacc": 0.46184371753654846
+ },
+ "extra_final_es": {
+  "rule": "not a brief hypothesis: final CEBRA with early stopping on validation InfoNCE",
+  "calib_full": {
+   "cp4": 0.5089596997773468,
+   "cp4_sd": 0.08050311373650317,
+   "cp4_fold_sd": 0.07773125858263788,
+   "ami_bg_cp4": 0.06326736008730287,
+   "hmm4_posthoc": 0.6714740396654,
+   "kmeans4_posthoc": 0.7037931260120598,
+   "tkm4_posthoc": 0.668554684102662,
+   "cons_cp4_posthoc": 0.5368212537054449
+  },
+  "calib_no_direct": {
+   "cp4": 0.3697257947934418,
+   "cp4_sd": 0.04848966272399643,
+   "cp4_fold_sd": 0.024874555273562308,
+   "ami_bg_cp4": 0.0610214606196644,
+   "hmm4_posthoc": 0.4503817492352419,
+   "kmeans4_posthoc": 0.482291391043597,
+   "tkm4_posthoc": 0.47803498499049973,
+   "cons_cp4_posthoc": 0.3846813921372745
+  },
+  "calib_no_hop1": {
+   "cp4": 0.3697257947934418,
+   "cp4_sd": 0.04848966272399643,
+   "cp4_fold_sd": 0.024874555273562308,
+   "ami_bg_cp4": 0.0610214606196644,
+   "hmm4_posthoc": 0.4503817492352419,
+   "kmeans4_posthoc": 0.482291391043597,
+   "tkm4_posthoc": 0.47803498499049973,
+   "cons_cp4_posthoc": 0.3846813921372745
+  },
+  "shuffle_full": {
+   "cp4": 0.40624589970895114,
+   "cp4_sd": 0.0630033964749425,
+   "cp4_fold_sd": 0.04748429432016373,
+   "ami_bg_cp4": 0.0616097328100106,
+   "hmm4_posthoc": 0.5277503480588039,
+   "kmeans4_posthoc": 0.5567673138340418,
+   "tkm4_posthoc": 0.5457262087789662,
+   "cons_cp4_posthoc": 0.4347270211406241
+  }
+ }
+}

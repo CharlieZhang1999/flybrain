@@ -1,0 +1,10 @@
+method,size,n,criterion,val,val_sd,consistency,selected,bacc_cp4_NOT_USED,bacc_hmm4_NOT_USED,probe_NOT_USED
+cebra,3,15,val InfoNCE,6.0357,0.0668,0.4558189775204725,False,0.6720,0.6370,0.7112
+cebra,8,15,val InfoNCE,6.0163,0.0495,0.4789789714109608,False,0.5210,0.6649,0.7170
+cebra,16,15,val InfoNCE,6.0220,0.0460,0.4958090076122211,False,0.4904,0.6350,0.7315
+cebra,32,15,val InfoNCE,6.0215,0.0569,0.5160470633496532,True,0.5414,0.6502,0.7334
+vae,4,15,val Poisson NLL / bin,507.4608,84.9745,,True,0.4000,0.4337,0.5439
+vae,8,15,val Poisson NLL / bin,483.3210,74.0998,,False,0.4025,0.4430,0.5890
+vae,16,15,val Poisson NLL / bin,472.9179,65.0670,,False,0.3937,0.4422,0.6314
+pca,"T15: 90 % var, cap 50: 50 PCs (range 50-50)",15,T15 rule,,,90 % var not reached in 300 PCs,False,0.2719,0.3436,0.6619
+pca,parallel analysis: 220 PCs (range 213-230),15,"parallel analysis (Horn, 95th pct)",,,90 % var not reached in 300 PCs,True,0.3012,0.3236,0.7154
