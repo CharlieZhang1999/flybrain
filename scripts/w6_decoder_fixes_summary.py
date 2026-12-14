@@ -409,6 +409,35 @@ def iterations_table(units, fits):
     return pd.DataFrame(rows)
 
 
+# ---------------------------------------------------------------- confusion of the selected configuration
+def confusions(sel):
+    """Mean row-normalised confusion (rows true, columns mapped cluster) over seeds x folds, final
+    specs, calib / full, primary cp4 and the T15-kind hmm4."""
+    out = {}
+    for m in ('pca', 'cebra', 'vae'):
+        for spec in ([sel[m]] + (['cebra_v4_d32_es'] if m == 'cebra' else [])):
+            for k in ('cp4', 'hmm4'):
+                Ms = []
+                for q in sorted((OUT / 'units').glob(f'{spec}_full_calib_full_s*_f*.json')):
+                    r = json.loads(q.read_text())['rows'].get(k)
+                    if r and r.get('confusion'):
+                        Ms.append(np.array(r['confusion']))
+                if Ms:
+                    out[f'{spec}/{k}'] = dict(n=len(Ms), confusion=np.mean(Ms, 0).round(3).tolist())
+    return out
+
+
+def conf_md(C):
+    lines = []
+    for name, d in C.items():
+        lines += [f'**{name}** (n = {d["n"]}; rows true, columns predicted: ' + ', '.join(STATES) + ')', '',
+                  '| true \\ pred | ' + ' | '.join(STATES) + ' |', '|' + '---|' * 5]
+        for s, row in zip(STATES, d['confusion']):
+            lines.append(f'| {s} | ' + ' | '.join(f'{x:.2f}' for x in row) + ' |')
+        lines.append('')
+    return '\n'.join(lines)
+
+
 # ---------------------------------------------------------------- resources
 def resources(fits):
     r = fits.groupby(['spec', 'cfg', 'track']).agg(units=('fit_s', 'size'), front_s=('front_s', 'mean'),
@@ -525,6 +554,8 @@ def summary():
     st = size_table(units, fits, sel_info)
     H = hypotheses(a, tall)
     rs = resources(fits)
+    C = confusions(sel)
+    (FIG / 'confusion.json').write_text(json.dumps(C, indent=1))
     it = iterations_table(units, fits)
     it.to_csv(FIG / 'iterations.csv', index=False, float_format='%.4f')
     tall.to_csv(FIG / 'results_all_steps.csv', index=False, float_format='%.4f')
@@ -546,6 +577,7 @@ def summary():
           '## Size sweep (accuracy columns NOT used for selection)', '', md_table(st, list(st.columns)), '',
           '## CEBRA iterations: validation InfoNCE vs iterations (accuracy NOT used)', '',
           md_table(it, list(it.columns)), '',
+          '## Confusion, final specs, full track, real wiring', '', conf_md(C), '',
           '## Hypotheses', '', '```', json.dumps(H, indent=1, default=float), '```', '',
           '## Resources', '', md_table(rs, list(rs.columns)), '',
           '## Results, v0 and final, all tracks and wirings', '', results_md(t)]
