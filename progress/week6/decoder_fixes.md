@@ -200,7 +200,7 @@ gives the same verdict for CEBRA and the VAE, but not for PCA.
   finds only the module docstring. In the summary, the only label read is `sc.state_labels()`, which colours the
   latent figure, through the scorer. `scripts/w6_label_free_score.py` (via `bl.labels`) stays the only reader of
   `labels/`.
-- **D3** (`tests/test_w6_decoder_fixes.py`, 19 tests pass locally; the sklearn / hmmlearn / cebra tests skip in CI):
+- **D3** (`tests/test_w6_decoder_fixes.py`, 18 tests pass locally; the sklearn / hmmlearn / cebra tests skip in CI):
   - Ridge removal: removes a planted lagged stimulus response and keeps a planted 2 s step.
   - Change-point decoder: recovers a planted switch, "no switch", and several episodes.
   - Episode sampler: never pairs across an episode edge, and pads like the transform (the concat sampler does cross,
