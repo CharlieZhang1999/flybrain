@@ -1,0 +1,73 @@
+{
+ "H1": {
+  "text": "fresh episodes: locked primary >= 0.65, full track, real wiring",
+  "value": 0.7322457689709528,
+  "sd": 0.09555568807337662,
+  "verdict": true
+ },
+ "H2": {
+  "text": "recovery falls monotonically r1 > r2 > r3 and EEG 32 > 16 > 8 ch; primary >= 0.40 at 32 ch, SNR 3",
+  "r1_r2_r3": [
+   0.720552640510361,
+   0.514977156204362,
+   0.32692285562567425
+  ],
+  "eeg_32_16_8": {
+   "1": [
+    NaN,
+    NaN,
+    NaN
+   ],
+   "3": [
+    0.44064287115390055,
+    0.44703939327284914,
+    0.4329831960659166
+   ],
+   "10": [
+    0.45883836057733113,
+    0.46009934530338936,
+    0.4450500094268477
+   ]
+  },
+  "mono_sub": true,
+  "mono_eeg": {
+   "3": false,
+   "10": false
+  },
+  "eeg32_snr3": 0.44064287115390055,
+  "verdict": false
+ },
+ "H3": {
+  "text": "real - shuffled gap > one fold SD on rung 1 and < one fold SD by the pooled rung (4)",
+  "gaps": {
+   "r1": {
+    "gap": 0.16048867288756996,
+    "fold_sd": 0.06060757152131339,
+    "exceeds": true
+   },
+   "r2": {
+    "gap": 0.23551017574473448,
+    "fold_sd": 0.012119425617704922,
+    "exceeds": true
+   },
+   "r3": {
+    "gap": 0.06438080984465788,
+    "fold_sd": 0.020424057331463633,
+    "exceeds": true
+   },
+   "r4": {
+    "gap": 0.23430346995052875,
+    "fold_sd": 0.05006022150950011,
+    "exceeds": true
+   }
+  },
+  "verdict": false
+ },
+ "H4": {
+  "text": "blood flow keeps >= half of rung 1 above chance: bacc >= 0.25 + (r1 - 0.25) / 2",
+  "r1": 0.720552640510361,
+  "r6": 0.4075208438076085,
+  "threshold": 0.4852763202551805,
+  "verdict": false
+ }
+}
