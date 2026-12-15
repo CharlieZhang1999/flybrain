@@ -180,6 +180,8 @@ def fmt_table(t):
 
 
 def get(t, g, key='primary', wiring='real', col='bacc'):
+    if not len(t):
+        return np.nan
     r = t[(t.group == g) & (t.mkey == key) & (t.wiring == wiring)]
     return float(r[col].iloc[0]) if len(r) else np.nan
 
@@ -208,6 +210,10 @@ def hypotheses(tA, tB):
     thr = 0.25 + (r1 - 0.25) / 2
     H['H4'] = dict(text='blood flow keeps >= half of rung 1 above chance: bacc >= 0.25 + (r1 - 0.25) / 2',
                    r1=r1, r6=r6, threshold=thr, verdict=bool(r6 >= thr))
+    for k in ('H2', 'H3', 'H4'):
+        vals = [get(tB, g) for g in ('r1', 'r2', 'r3', 'r4', 'r5c32s3', 'r6')]
+        if np.isnan(vals).any():
+            H[k]['verdict'] = None            # rungs still missing
     return H
 
 
@@ -235,7 +241,43 @@ def resources(fits, ceil):
                                                  units=len(d), fitted=len(d), worker_h=d.wall_s.sum() / 3600,
                                                  mean_unit_s=d.wall_s.mean())])], ignore_index=True)
     r['wall_h_note'] = ''
+    w = wall_times()
+    if len(w):
+        r = pd.concat([r, w], ignore_index=True)
     return r
+
+
+def wall_times(logp=None):
+    """Wall-clock hours of each decoder run segment from the run log ('== run <jobs>' to '== done <jobs>', or to
+    the last line before a restart of the same jobs). Rows with group 'wall clock'."""
+    import re
+    logp = logp or OUT / 'run_log.txt'
+    if not logp.exists():
+        return pd.DataFrame()
+    ts = lambda l: pd.Timestamp(l[:19])                                      # noqa: E731
+    segs, cur, last = [], None, None
+    for line in logp.read_text().splitlines():
+        if not re.match(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d', line):
+            continue
+        m = re.search(r'== (run|done) (\S+?):? ', line + ' ')
+        if m and m.group(1) == 'run':
+            if cur is not None:                                              # restarted without a 'done'
+                segs.append((cur[0], cur[1], last, 'interrupted'))
+            cur = (m.group(2), ts(line))
+        elif m and m.group(1) == 'done' and cur is not None:
+            segs.append((cur[0], cur[1], ts(line), 'done'))
+            cur = None
+        elif cur is not None and ' driver:' not in line and 'resume:' not in line:
+            last = ts(line)
+    if cur is not None:
+        segs.append((cur[0], cur[1], last, 'running'))
+    rows = []
+    for jobs, a, b, how in segs:
+        part = {'partA': 'A (decoders, fresh)', 'partB': 'B (ladder, control)', 'time1': 'B (projection)'}.get(jobs, jobs)
+        rows.append(dict(part=part, group='wall clock', method='', units=np.nan, fitted=np.nan, worker_h=np.nan,
+                         mean_unit_s=np.nan, wall_h_note=f'{(b - a).total_seconds() / 3600:.2f} h wall ({a:%d %b %H:%M}'
+                                                         f' to {b:%d %b %H:%M} UTC, {how})'))
+    return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------- figure
@@ -278,7 +320,7 @@ def fig_curve(t, plt, path):
     for s in ('top', 'right'):
         ax.spines[s].set_visible(False)
     ax.set_title('Label-free state recovery vs recording quality (control, full track; EEG at SNR 3)', fontsize=10)
-    ax.legend(fontsize=7.5, frameon=False, loc='upper right', ncol=2)
+    ax.legend(fontsize=7.5, frameon=False, loc='upper right', ncol=1)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -345,7 +387,7 @@ def summary():
                      + ', '.join(f'd{z}: {st["consistency"]:.3f}' for z, st in v['stats'].items()) + ')'
                      for k, v in sel.items()), '',
            '## Hypotheses', '', '```', json.dumps(H, indent=1, default=float), '```', '',
-           '## Resources', '', md(res.round(3), list(res.columns[:-1]))]
+           '## Resources', '', md(res.round(3).fillna(''), list(res.columns))]
     (FIG / 'summary.md').write_text('\n'.join(txt))
     (OUT / 'summary.md').write_text('\n'.join(txt))
     print('\n'.join(txt)[:6000])
