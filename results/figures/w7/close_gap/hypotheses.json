@@ -1,0 +1,63 @@
+{
+ "H1": {
+  "statement": "K = 8-16 many-to-one beats K = 4 by >= 0.03 (control, real)",
+  "baseline": 0.720552640510361,
+  "deltas": {
+   "8": 0.06046258194419962,
+   "12": 0.06038893452680216,
+   "16": 0.0632925127024393
+  },
+  "silhouette_pick_delta": 0.0,
+  "silhouette_K_mean": 4.0,
+  "verdict": "holds"
+ },
+ "H2": {
+  "statement": "offset 20 or 40 beats offset 10 by >= 0.03, and baseline-state recall rises",
+  "deltas": {
+   "20": -0.013759712101623855,
+   "40": -0.29620092502813083
+  },
+  "baseline_recall": {
+   "10": 0.406026936026936,
+   "20": 0.4455673400673401,
+   "40": 0.2812946127946127
+  },
+  "label_free_pick": 10,
+  "verdict": "partly"
+ },
+ "H3": {
+  "statement": "sticky HMM or rSLDS beats k-means by >= 0.03 (control, real)",
+  "deltas": {
+   "shmm4": -0.15107397422838598,
+   "rslds4": -0.36593022718022716
+  },
+  "verdict": "does not hold"
+ },
+ "H4": {
+  "statement": "NDT + kmeans4 >= 0.72 and its latent probe >= 0.80",
+  "ndt_dim": 8,
+  "kmeans4": 0.47461590241185825,
+  "sd": 0.020056167078749715,
+  "probe": 0.5258623992429139,
+  "baseline_probe": 0.801686832503009,
+  "verdict": "does not hold"
+ },
+ "H5": {
+  "statement": "combined >= 0.78 on fresh (real) and above shuffled by > one fold SD",
+  "combined": {
+   "src": "cebra_o10",
+   "clustering": "shmm8",
+   "baseline_kmeans4": 0.720552640510361,
+   "ndt_kmeans4": 0.47461590241185825,
+   "ndt_dim": 8,
+   "offset": 10,
+   "rule": "NDT if ndt kmeans4 >= baseline + 0.02 (control, real) else CEBRA at the B offset"
+  },
+  "fresh_real": 0.6706675114781733,
+  "fresh_real_sd": 0.043647181454665555,
+  "fresh_shuffled": 0.5392025640481523,
+  "gap": 0.13146494743002102,
+  "fold_sd": 0.03736464273339319,
+  "verdict": "partly"
+ }
+}
