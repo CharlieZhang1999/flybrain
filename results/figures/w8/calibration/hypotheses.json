@@ -1,0 +1,27 @@
+{
+ "H1": {
+  "statement": "label-assisted p(state) calibrated: ECE \u2264 0.05 on control held-out folds and fresh episodes, real wiring",
+  "verdict": "partly",
+  "numbers": "k-means softmax: control 0.028 \u00b1 0.012 (pooled 0.006), fresh 0.055 \u00b1 0.025 (pooled 0.027); GMM: control 0.030 \u00b1 0.010, fresh 0.054 \u00b1 0.027"
+ },
+ "H2": {
+  "statement": "abstaining on the least confident 20 % raises accuracy by \u2265 0.05 (control, real, best label-free confidence)",
+  "verdict": "partly",
+  "numbers": "best = temporal stability: acc 0.794 \u2192 0.853 (+0.058), bacc 0.784 \u2192 0.830 (+0.046); others (acc gain): margin +0.029, seed agreement +0.045, mean rank +0.057; p(state) k-means +0.060"
+ },
+ "H3": {
+  "statement": "best label-free confidence separates right from wrong bins with AUROC \u2265 0.70",
+  "verdict": "holds",
+  "numbers": "best = mean rank 0.780 \u00b1 0.042; margin 0.660, seed agreement 0.720, temporal stability 0.771; fresh: margin 0.647, seed agreement 0.709, temporal stability 0.747, mean rank 0.754"
+ },
+ "H4": {
+  "statement": "EEG and blood-flow rungs: ECE \u2264 0.08 and mean confidence below rung 1",
+  "verdict": "partly",
+  "numbers": "ECE EEG 0.071 \u00b1 0.015, blood flow 0.085 \u00b1 0.038; mean confidence rung 1 0.801, EEG 0.479, blood flow 0.426; pooled ECE EEG 0.011, blood flow 0.022; accuracy (argmax p) rung 1 0.804, EEG 0.479, blood flow 0.435"
+ },
+ "H5": {
+  "statement": "conformal sets reach 90 % \u00b1 2 % coverage on the fresh episodes",
+  "verdict": "does not hold",
+  "numbers": "fresh real 0.870 \u00b1 0.024 (pooled 0.870), set size 1.27; per state 0.82 / 0.91 / 0.80 / 0.99; control real 0.871. Post hoc (threshold from CEBRA-validation episodes): fresh 0.900 \u00b1 0.031, set size 1.36; control 0.903"
+ }
+}
