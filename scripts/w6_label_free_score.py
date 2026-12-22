@@ -330,3 +330,230 @@ def few_label_curve(Ztr, Zte, tr, te, fold, ns=FEW_N, draws=FEW_DRAWS):
                           eps=pos.tolist()))
         out[str(n)] = r
     return out
+
+
+# ================================================================ T19 additions (scripts/w8_calibration.py)
+# Calibrated confidence and abstention. Still the only module that reads labels/. Everything fitted with labels
+# here (the per-cluster state mix, the temperature, the conformal threshold) uses TRAINING-fold labels only:
+# the temperature and the threshold are fitted on training bins that were held out from the clustering by an
+# inner split (cross-fitting, scripts/w8_calibration.inner_fits). Held-out labels enter only the metrics.
+N_ECE = 10                 # equal-width confidence bins of the ECE and the reliability diagram
+MIX_ALPHA = 1.0            # pseudo-count per cluster x state of the training-fold state mix
+CONF_ALPHA = 0.10          # split conformal miscoverage (target coverage 90 %)
+LOGT_BOUNDS = (-9.0, 9.0)  # search range of log(temperature)
+COVS = (1.0, 0.8, 0.5)     # coverages of the accuracy table
+RC_GRID = tuple(np.round(np.arange(0.05, 1.0001, 0.05), 2))    # coverages of the risk-coverage curves
+LOW_FRAC = 0.2             # 'low-confidence bins' = the least confident 20 %
+EDGE_S = 0.25              # half-width (s) of the segment-edge zones (episode start, 2 s switch, episode end)
+
+
+def softmax_T(L, T):
+    """Row softmax of logits L / T (last axis)."""
+    z = np.asarray(L, np.float64) / float(T)
+    z = z - z.max(-1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(-1, keepdims=True)
+
+
+def cluster_state_mix(c, y, K, alpha=MIX_ALPHA, n_states=N_STATES):
+    """(K, n_states) state mix of each cluster on the given (training) bins, with alpha pseudo-counts."""
+    M = np.zeros((K, n_states))
+    np.add.at(M, (np.asarray(c).ravel(), np.asarray(y).ravel()), 1.0)
+    M += alpha
+    return M / M.sum(1, keepdims=True)
+
+
+def state_prob(L, T, mix):
+    """p(state | bin) = softmax(L / T) @ mix, for logits L (..., K) -> (n_bins, n_states); rows sum to 1."""
+    K = mix.shape[0]
+    return softmax_T(np.asarray(L).reshape(-1, K), T) @ mix
+
+
+def fit_temperature(Ls, mixes, ys, bounds=LOGT_BOUNDS):
+    """Temperature minimising the mean negative log-likelihood of p(state) over the given calibration bins
+    (lists of logits, mixes and labels, one entry per inner split)."""
+    from scipy.optimize import minimize_scalar
+    yy = [np.asarray(y).ravel() for y in ys]
+
+    def nll(lt):
+        T = np.exp(lt)
+        tot, n = 0.0, 0
+        for L, mix, y in zip(Ls, mixes, yy):
+            p = state_prob(L, T, mix)
+            tot -= np.log(np.maximum(p[np.arange(len(y)), y], 1e-300)).sum()
+            n += len(y)
+        return tot / n
+    r = minimize_scalar(nll, bounds=bounds, method='bounded', options=dict(xatol=1e-4))
+    return float(np.exp(r.x)), float(r.fun)
+
+
+def conformal_threshold(p_cal, y_cal, alpha=CONF_ALPHA):
+    """Split conformal (LAC score 1 - p_true): the ceil((n + 1)(1 - alpha))-th smallest calibration score
+    (1.0, i.e. the full set, if that rank exceeds n)."""
+    y = np.asarray(y_cal).ravel()
+    s = np.sort(1.0 - np.asarray(p_cal)[np.arange(len(y)), y])
+    k = int(np.ceil((len(s) + 1) * (1 - alpha)))
+    return float(s[k - 1]) if k <= len(s) else 1.0
+
+
+def conformal_sets(p, q):
+    """(n, n_states) bool: the states with 1 - p <= q."""
+    return (1.0 - np.asarray(p)) <= q + 1e-12
+
+
+def fit_calibration(inner, c_tr, K, tr, alpha=CONF_ALPHA, y=None):
+    """Everything label-assisted of one decoder, from TRAINING-fold labels only.
+    inner: [(fit_pos, held_pos, c_fit, L_held)] cross-fitted label-free clusterings (positions within tr: the
+    clustering of split j saw only fit_pos; L_held are its logits on held_pos). c_tr: the full training-fold
+    clusters. Returns the temperature (NLL on the inner held bins), the full training-fold state mix, the
+    conformal threshold (on the inner held bins) and diagnostics."""
+    y = state_labels_binned() if y is None else y
+    ytr = np.asarray(y)[tr]
+    Ls, mixes, ys = [], [], []
+    for fit_pos, held_pos, c_fit, L_held in inner:
+        mixes.append(cluster_state_mix(c_fit, ytr[fit_pos], K))
+        Ls.append(np.asarray(L_held).reshape(-1, K))
+        ys.append(ytr[held_pos].ravel())
+    T, nll = fit_temperature(Ls, mixes, ys)
+    p_cal = np.concatenate([state_prob(L, T, m) for L, m in zip(Ls, mixes)])
+    y_cal = np.concatenate(ys)
+    q = conformal_threshold(p_cal, y_cal, alpha)
+    return dict(T=T, nll_cal=nll, mix=cluster_state_mix(c_tr, ytr, K), q=q, n_cal=int(len(y_cal)),
+                ece_cal=ece(p_cal.max(1), p_cal.argmax(1) == y_cal)[0])
+
+
+# ---------------------------------------------------------------- metrics (pure; labels passed in)
+def ece(conf, correct, n_bins=N_ECE):
+    """Expected calibration error with n_bins equal-width bins on [0, 1] (the last bin includes 1), and the
+    reliability table (count, summed confidence, summed correctness per bin)."""
+    conf, correct = np.asarray(conf, float).ravel(), np.asarray(correct, float).ravel()
+    b = np.minimum((conf * n_bins).astype(int), n_bins - 1)
+    n = np.bincount(b, minlength=n_bins).astype(float)
+    sc_ = np.bincount(b, conf, minlength=n_bins)
+    sa = np.bincount(b, correct, minlength=n_bins)
+    e = float(np.sum(np.abs(sa - sc_)) / max(len(conf), 1))
+    return e, dict(n=n.tolist(), conf=sc_.tolist(), acc=sa.tolist())
+
+
+def brier(p, y):
+    """Multi-class Brier score: mean over bins of sum_s (p_s - 1[y = s])^2."""
+    p = np.asarray(p, float)
+    y = np.asarray(y).ravel()
+    O = np.zeros_like(p)
+    O[np.arange(len(y)), y] = 1.0
+    return float(((p - O) ** 2).sum(1).mean())
+
+
+def auroc(score, pos):
+    """Area under the ROC curve of `score` for the positives `pos` (ties count 1/2); nan if one class only."""
+    from scipy.stats import rankdata
+    score, pos = np.asarray(score, float).ravel(), np.asarray(pos, bool).ravel()
+    n1, n0 = pos.sum(), (~pos).sum()
+    if n1 == 0 or n0 == 0:
+        return float('nan')
+    r = rankdata(score)
+    return float((r[pos].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def confidence_order(conf, seed=0):
+    """Indices from most to least confident; ties broken at random (fixed seed)."""
+    conf = np.asarray(conf, float).ravel()
+    tb = np.random.default_rng(seed).random(len(conf))
+    return np.lexsort((tb, -conf))
+
+
+def risk_coverage(conf, y, pred, covs=COVS, grid=RC_GRID, seed=0):
+    """Keep the most confident share c of the bins: accuracy and balanced accuracy at each coverage of covs and
+    of grid, and the area under the risk (error rate) - coverage curve over every k = 1..n."""
+    y, pred = np.asarray(y).ravel(), np.asarray(pred).ravel()
+    o = confidence_order(conf, seed)
+    ok = (y == pred)[o].astype(float)
+    n = len(ok)
+    aurc = float(np.mean(1.0 - np.cumsum(ok) / np.arange(1, n + 1)))
+
+    def at(c):
+        k = max(1, int(round(c * n)))
+        keep = o[:k]
+        return float(ok[:k].mean()), bacc(y[keep], pred[keep])
+    tab = {f'{c:g}': dict(zip(('acc', 'bacc'), at(c))) for c in covs}
+    curve = [dict(cov=float(c), **dict(zip(('acc', 'bacc'), at(c)))) for c in grid]
+    return dict(aurc=aurc, at=tab, curve=curve)
+
+
+def position_class(nb, r=1, T=None, edge_s=EDGE_S):
+    """(nb,) class of each sample of an episode by its centre time: 0 start, 1 the 2 s segment boundary,
+    2 end, 3 interior (edge zones of half-width edge_s; fixed by the design, no labels)."""
+    T = bl.T if T is None else T
+    bs = bl.BIN_S * r
+    t = (np.arange(nb) + 0.5) * bs
+    c = np.full(nb, 3)
+    c[t <= edge_s + 1e-9] = 0
+    c[np.abs(t - T / 2) <= edge_s + 1e-9] = 1
+    c[t >= T - edge_s - 1e-9] = 2
+    return c
+
+
+def low_confidence_profile(conf, y_te, low=LOW_FRAC, seed=0, r=1):
+    """Where the least confident share `low` of the held-out bins falls: share per true state and per position
+    class (start / boundary with a state change / boundary without one / end / interior), against base shares."""
+    Y = np.asarray(y_te)
+    ne, nb = Y.shape
+    o = confidence_order(conf, seed)
+    k = max(1, int(round(low * len(o))))
+    lowm = np.zeros(ne * nb, bool)
+    lowm[o[::-1][:k]] = True
+    pc = np.tile(position_class(nb, r), ne)
+    switch = np.repeat(Y[:, 0] != Y[:, -1], nb)
+    cls = np.where(pc == 1, np.where(switch, 1, 4), pc)    # 1 = boundary of a switching episode, 4 = no switch
+    names = ['start', 'switch', 'end', 'interior', 'boundary_noswitch']
+    yv = Y.ravel()
+    return dict(state_low=[float((yv[lowm] == s).mean()) for s in range(N_STATES)],
+                state_base=[float((yv == s).mean()) for s in range(N_STATES)],
+                pos_low={nm: float((cls[lowm] == j).mean()) for j, nm in enumerate(names)},
+                pos_base={nm: float((cls == j).mean()) for j, nm in enumerate(names)})
+
+
+def conformal_report(sets, y):
+    y = np.asarray(y).ravel()
+    hit = sets[np.arange(len(y)), y]
+    size = sets.sum(1)
+    return dict(coverage=float(hit.mean()), size=float(size.mean()),
+                coverage_state=[float(hit[y == s].mean()) if (y == s).any() else float('nan') for s in range(N_STATES)],
+                size_state=[float(size[y == s].mean()) if (y == s).any() else float('nan') for s in range(N_STATES)],
+                empty=float((size == 0).mean()))
+
+
+def calibration_scores(decoders, hard, lf_conf, tr, te, specs, seed=0, alpha=CONF_ALPHA, r=1):
+    """Score one unit. decoders: {name: dict(inner=[...], c_tr, L_te, K)} label-assisted probability decoders
+    (fitted here on training-fold labels, fit_calibration); hard: (c_tr, c_te, K) the adopted T18 decoder
+    (k-means K 16, majority naming on the training bins); lf_conf: {name: (n_te_bins,) label-free confidence
+    of the hard decoder}. Held-out labels enter only the metrics below."""
+    y = _labels(specs)[0]
+    yte = y[te]
+    yv = yte.ravel()
+    out = dict(prob={}, lf={})
+    for name, d in decoders.items():
+        fit = fit_calibration(d['inner'], d['c_tr'], d['K'], tr, alpha, y=y)
+        p = state_prob(d['L_te'], fit['T'], fit['mix'])
+        pred = p.argmax(1)
+        conf = p.max(1)
+        e, rel = ece(conf, pred == yv)
+        sets = conformal_sets(p, fit['q'])
+        out['prob'][name] = dict(
+            T=fit['T'], q=fit['q'], n_cal=fit['n_cal'], nll_cal=fit['nll_cal'], ece_cal=fit['ece_cal'],
+            mix=np.round(fit['mix'], 6).tolist(), ece=e, reliability=rel, brier=brier(p, yv),
+            nll=float(-np.log(np.maximum(p[np.arange(len(yv)), yv], 1e-300)).mean()),
+            auroc=auroc(conf, pred == yv), bacc=bacc(yv, pred), acc=float((pred == yv).mean()),
+            mean_conf=float(conf.mean()), rc=risk_coverage(conf, yv, pred, seed=seed),
+            conformal=conformal_report(sets, yv), low=low_confidence_profile(conf, yte, seed=seed, r=r),
+            row_sum_err=float(np.abs(p.sum(1) - 1).max()))
+    c_tr, c_te, K = hard
+    mp = majority_map(c_tr, y[tr], K)
+    pred = mp[np.asarray(c_te).ravel()]
+    out['hard'] = dict(bacc=bacc(yv, pred), acc=float((pred == yv).mean()), map=mp.tolist())
+    for name, conf in lf_conf.items():
+        conf = np.asarray(conf, float).ravel()
+        out['lf'][name] = dict(auroc=auroc(conf, pred == yv), rc=risk_coverage(conf, yv, pred, seed=seed),
+                               low=low_confidence_profile(conf, yte, seed=seed, r=r),
+                               mean=float(conf.mean()))
+    return out

@@ -1,0 +1,10 @@
+part,units,fitted,fit_worker_h,score_worker_h,worker_h,peak_rss_mb
+"control (rung 1, all neurons)",30,0,0.0,0.027,0.027,678.1
+fresh (rung 1),30,30,0.961,0.034,0.995,2188.6
+rung 4 (64 pooled regions),30,30,0.738,0.029,0.767,2188.6
+"rung 5 (EEG 16 ch, SNR 3)",30,30,0.603,0.03,0.632,2188.6
+rung 6 (blood flow),30,30,0.31,0.003,0.313,2188.6
+total,150,120,2.612,0.123,2.734,2188.6
+"wall: run control (10 fold jobs, 4 workers, ended 2026-12-22 19:10:24)",,,,,0.04,
+"wall: run control (10 fold jobs, 3 workers, ended 2026-12-22 19:38:00)",,,,,0.037,
+"wall: run fresh,r4,r5,r6 (40 fold jobs, 4 workers, ended 2026-12-22 20:26:22)",,,,,2.849,
