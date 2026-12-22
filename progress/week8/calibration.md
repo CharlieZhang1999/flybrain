@@ -182,7 +182,7 @@ accuracy falls to 0.635.
   - the label-free confidences and the position classes on toy cases;
   - the hard decoder uses T18's settings.
 
-  The sklearn test skips in CI.
+  The sklearn test skips in CI. Full suite locally: 192 passed, 4 skipped. CI (cpu-tests) is green.
 - **K4–K6.** The tables above and `results.csv`, the three figures, `hypotheses.json` and `resources.csv`.
 
 ## Resources (4 workers × 1 thread, no GPU)
