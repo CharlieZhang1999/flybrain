@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""W6 T15 scorer for the label-free decoders. This is the ONLY module of T15 that reads the state
+"""W6 T15 scorer for the label-free decoders (extended in T16, T17 and T18). This is the ONLY module that reads the state
 labels (results/w5/hidden_state/dataset/labels/, through w5_hidden_state_baseline.labels()).
 The fitting code (scripts/w6_label_free.py) hands it cluster ids and latents; labels never flow back.
 
@@ -289,3 +289,44 @@ def latent_nuisance(Ztr, Zte, tr, te, specs):
     pt = np.c_[b, np.ones(len(b))] @ coef
     tt = np.repeat(bg[te], Zte.shape[1])
     return dict(r2_bg=float(1 - ((tt - pt) ** 2).sum() / ((tt - t.mean()) ** 2).sum()))
+
+
+# ================================================================ T18 additions (scripts/w7_close_gap.py)
+# Few-label curve: how much a few labelled episodes buy on top of the label-free latents.
+FEW_N = (5, 20, 50)
+FEW_DRAWS = 3
+FEW_SEED = 18000
+
+
+def few_label_draw(n_tr, n, draw, fold):
+    """Positions (within the training episodes of the fold) of the n labelled episodes of a draw. Depends on
+    the fold, n and the draw only (the same episodes for every latent source and seed)."""
+    rng = np.random.default_rng([FEW_SEED, int(fold), int(n), int(draw)])
+    return np.sort(rng.choice(n_tr, min(n, n_tr), replace=False))
+
+
+def few_label_curve(Ztr, Zte, tr, te, fold, ns=FEW_N, draws=FEW_DRAWS):
+    """L2 logistic regression (C = PROBE_C) on the latents of n labelled TRAINING episodes (random draws),
+    standardised with the statistics of all training latents (unlabelled), graded on the held-out fold."""
+    from sklearn.linear_model import LogisticRegression
+    y = state_labels_binned() if 'y' not in _LAB else _LAB['y']
+    ytr, yte = y[tr], y[te]
+    a = Ztr.reshape(-1, Ztr.shape[-1]).astype(np.float64)
+    mu, sd = a.mean(0), a.std(0)
+    sd[sd == 0] = 1.0
+    A = ((Ztr - mu) / sd).astype(np.float64)
+    B = ((Zte - mu) / sd).reshape(-1, Zte.shape[-1]).astype(np.float64)
+    out = {}
+    for n in ns:
+        r = []
+        for d in range(draws):
+            pos = few_label_draw(len(tr), n, d, fold)
+            yy = ytr[pos].ravel()
+            if len(np.unique(yy)) < 2:
+                r.append(dict(draw=d, bacc=0.25, n_states_seen=1, eps=pos.tolist()))
+                continue
+            m = LogisticRegression(C=PROBE_C, max_iter=3000, random_state=d).fit(A[pos].reshape(-1, A.shape[-1]), yy)
+            r.append(dict(draw=d, bacc=bacc(yte, m.predict(B)), n_states_seen=int(len(np.unique(yy))),
+                          eps=pos.tolist()))
+        out[str(n)] = r
+    return out
