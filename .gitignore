@@ -24,3 +24,6 @@ results/**
 
 # FlyWire annotation download (31 MB, re-fetch from flyconnectome/flywire_annotations)
 data/flywire_annot/
+
+# Willett speech-BCI recordings (W9, about 20 GB, re-fetch with scripts/w9_willett_fetch.py)
+data/willett/
