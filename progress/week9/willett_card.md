@@ -2,7 +2,8 @@
 
 **Status: draft. No recording has been downloaded yet.** Dryad serves files only to signed-in users. Rows marked
 *pending* need the files or their readmes and are not guessed. Everything else has a source: [D] Dryad page and API,
-[P] Nature paper (Europe PMC full text), [C] the authors' code (github.com/fwillett/speechBCI), [B] a later paper
+[P] Nature paper (Europe PMC full text), [S] its
+Supplementary Methods, [C] the authors' code (github.com/fwillett/speechBCI), [B] a later paper
 that describes the benchmark (arXiv 2603.14002).
 
 ## The two releases are one deposit
@@ -17,7 +18,7 @@ deposit [C]. One licence, one participant and one download gate therefore cover 
 | size unpacked | *pending* | *pending* |
 | participant | T12: bulbar-onset ALS, can vocalise, speech not intelligible [P] | same |
 | sentences | 12,100 in total [D] | 8,800 train, 880 test, 1,200 held out [B] |
-| sessions | 24 sentence sessions listed in the code, 2022-04-28 to 2022-08-25 [C]; tuning tasks on 2022-04-21, 04-26 and 05-03 [C]; count on disk *pending* | same 24 names are looped over [C]; count on disk *pending* |
+| sessions | 24 sentence sessions listed in the code, 2022-04-28 to 2022-08-25 [C]; tuning tasks on 2022-04-21, 04-26 and 05-03 [C]; 27 sessions of all kinds [S]; count on disk *pending* | same 24 names are looped over [C]; count on disk *pending* |
 | layout | one continuous array per session, trials given as index ranges [C, for tuningTasks; `sentences` *pending*] | one array per trial [C] |
 | go-cue and delay timing | `goTrialEpochs`, `delayTrialEpochs` [C, for tuningTasks; `sentences` *pending*] | the authors' code reads none; *pending* |
 | labels | sentence text; cue identity for words, phonemes and movements [C, D] | sentence text; removed for the held-out part [C] |
@@ -38,7 +39,8 @@ It sits behind the same sign-in, so it is not a way round the block. Not downloa
 - **Arrays:** four 64-channel arrays, 256 channels. Two are in area 6v (speech motor cortex) and two in area 44 (part
   of Broca's area) [P]. Columns 1-128 are 6v and 129-256 are 44 [C].
 - **Use 6v only.** Area 44 carried little or no information about speech, and the authors dropped it [P].
-- **Active channels:** 118 of 128 in 6v fired at 2 Hz or more on one example day (113 of 128 in area 44) [P].
+- **Active channels:** on average 119.6 +- 5.0 of the 128 electrodes in 6v fired at 2 Hz or more, over days 27-148 after
+  the implant [S].
 - **Features, 20 ms bins** [D]: threshold crossings (`tx1` to `tx4`, one per threshold) and spike-band power
   (`spikePow`) [C]. The paper's main threshold is -4.5 x RMS; -3.5 decoded slightly better [P]. Which `tx` is which is
   *pending*.
@@ -47,15 +49,27 @@ It sits behind the same sign-in, so it is not a way round the block. Not downloa
   normalisation is the minimum for us too.
 
 ## Trial structure
-1. **Delay.** A red square and the sentence appear. T12 reads it and prepares [P]. Length *pending*.
-2. **Go.** The square turns green and T12 attempts the sentence [P].
-3. **End.** In the real-time blocks T12 presses a button when finished [P]. The rule for the training blocks is *pending*.
-4. **Between trials.** Whether the continuous files keep this period is *pending*. It decides whether a true rest state
-   exists.
+| task | delay | go period | after it |
+|---|---|---|---|
+| sentences | 4.0-5.0 s, mean 4.5 | until T12 presses a button | next trial at once |
+| 50 single words | 2.0-3.0 s, mean 2.5 | 2.0 s | next trial at once |
+| phonemes | 1.8-2.8 s, mean 2.3 | 1.7 s | next trial at once |
+| orofacial movements | 2.0-3.0 s, mean 2.5 | 1.0 s | 1.0 s return to neutral |
+| diagnostic block | 1.5-2.5 s, mean 2.0 | 2.0 s | next trial at once |
 
-**There is no per-bin phoneme or word timing** in any source read so far. The benchmark's phoneme sequences are generated
-from the sentence text and carry no times [C]. `audioEnvelope` (microphone loudness) is in the continuous files [D] and
-could mark real voicing onset.
+All from [S], table 3. Delays are drawn at random within the range.
+
+- **Delay:** a red square and the sentence appear. T12 reads it and prepares.
+- **Go:** the square turns green and T12 attempts the sentence, aloud or mouthed depending on the session.
+- **There is no rest period between sentence trials** [S]. Blocks last 5-10 minutes without a break.
+- **Real-time blocks differ:** after the button press the computer reads the decoded text aloud, and T12 presses again to
+  continue [S]. T12 is listening then, not resting. How the files mark this is *pending*.
+- **True rest does exist in `diagnosticBlocks`:** seven words plus a "do nothing" condition, 8 repetitions each. The paper
+  lists 12 days with a vocal diagnostic block [S]. That is about 8 rest trials of 2 s per day, so it is small.
+
+**There is no per-bin phoneme or word timing** in any source read so far. Phoneme sequences are generated from the
+sentence text with a dictionary and carry no times [S, C]. The "silence" token after each word does not mean literal
+silence [S]. `audioEnvelope` (microphone loudness) is in the continuous files [D] and could mark real voicing onset.
 
 ## Splits
 Each day's last block (40 sentences) is `test`, the first two (80 sentences) are `competitionHoldOut` without text, and
@@ -76,15 +90,22 @@ The ladder row is a comparison of channel count only, not a forecast.
 
 ## Recommendation (provisional until the files are read)
 **Primary: the 2023 `sentences` files, not the '24 benchmark.** Week 9 needs a state that changes over time and a record
-of when it changes. The continuous files are the ones expected to carry the go cue, the delay and possibly the time
-between trials. The benchmark cuts the recording into single trials, and the authors' code finds no timing in it. Its
+of when it changes. The continuous files are the ones expected to carry the go cue and the delay. The benchmark cuts the recording into single trials, and the authors' code finds no timing in it. Its
 strength, a fixed split for scoring sentence text, is not what we test. If the `sentences` readme shows no epochs, the
 fallback is `tuningTasks`, where the epochs are confirmed by the authors' code.
 
-**State mapping, provisional: between trials / preparing / attempting speech.** "Rest" should not mean the delay period:
-T12 is reading and preparing then, and the paper decodes the upcoming word from delay activity in the ventral 6v array.
-If the time between trials is missing, use two states (preparing, attempting). "Post-speech" is weak because nothing
-marks the moment speech stops except the end of the trial, unless `audioEnvelope` proves usable.
+**State mapping, provisional: two states on `sentences`, preparing (delay) and attempting speech (go).** They alternate at
+variable times and both last longer than the fly's 2 s segments. The planned three states do not fit this task:
+- **Rest:** sentence blocks have none. The delay is not rest: T12 is reading and preparing, and the paper decodes the
+  upcoming word from delay activity in the ventral 6v array.
+- **Post-speech:** the next sentence appears at the button press. Only the real-time blocks have a period after it.
+
+**For a rest check, use the "do nothing" trials in `diagnosticBlocks`** (rest / preparing / attempting a word). It is the
+only instructed rest in the deposit found so far, on 12 or more days, but it is too small to be the primary set. It is a
+0.6 GB download, so it is worth getting early.
+
+Two cautions for Day 2. The sentence appears on screen at the start of the delay, so a preparing / attempting split could
+partly reflect reading. The first few hundred ms of the go period are reaction time, labelled as speech.
 
 ## Reproduce
 ```
