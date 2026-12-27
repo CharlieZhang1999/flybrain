@@ -2,9 +2,11 @@
 """W9 Day 1: fetch and verify the Willett speech-BCI deposit (Dryad doi:10.5061/dryad.x69p8czpq, CC0).
 
 Dryad serves files only to signed-in users, so this needs DRYAD_TOKEN (environment or the gitignored .env).
+A token lasts 10 hours. A new Dryad
+account cannot download at all at first: Dryad answers 429 with the reason, in the browser too.
 Files downloaded by hand in a browser into data/willett/ are verified and extracted the same way.
 
-  python scripts/w9_willett_fetch.py                    # sentences, tuningTasks, competitionData, diagnosticBlocks
+  python scripts/w9_willett_fetch.py                    # sentences, diagnosticBlocks, tuningTasks, competitionData
   python scripts/w9_willett_fetch.py --only sentences   # one archive and the readmes
   python scripts/w9_willett_fetch.py --verify-only      # no network download: check what is there, extract, md5
 
@@ -27,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data' / 'willett'
 API = 'https://datadryad.org'
 DOI = 'doi:10.5061/dryad.x69p8czpq'
-ARCHIVES = ('sentences', 'tuningTasks', 'competitionData', 'diagnosticBlocks')
+ARCHIVES = ('sentences', 'diagnosticBlocks', 'tuningTasks', 'competitionData')   # in download order
 CHUNK = 1 << 22
 
 
@@ -73,7 +75,7 @@ def signed_url(href, tok):
     except urllib.error.HTTPError as e:
         if e.code in (301, 302, 303, 307, 308):
             return urllib.parse.urljoin(API, e.headers['Location'])
-        raise SystemExit(f'Dryad refused {href}: HTTP {e.code} (is DRYAD_TOKEN current?)')
+        raise SystemExit(f'Dryad refused {href}: HTTP {e.code} {e.read(500).decode(errors="replace")}')
     raise SystemExit(f'Dryad did not redirect {href} to a file')
 
 

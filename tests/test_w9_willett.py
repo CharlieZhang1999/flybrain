@@ -3,8 +3,10 @@ No recording is needed; the one test on real files skips when data/willett/ is a
 import ast
 import hashlib
 import inspect
+import io
 import tarfile
 import textwrap
+import urllib.error
 
 import numpy as np
 import pytest
@@ -169,6 +171,16 @@ def test_fetch_check_and_extract(tmp_path, monkeypatch):
         F.check('sentences.tar.gz', {**meta, 'size': 1})
     F.extract('sentences.tar.gz')
     assert [p.name for p in W.session_files('sentences', tmp_path / 'extracted')] == ['a.mat']
+
+
+def test_fetch_reports_dryads_own_reason(monkeypatch):
+    class Refuses:
+        def open(self, req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 429, '', {}, io.BytesIO(b'{"error":"new account"}'))
+    monkeypatch.setattr(F.urllib.request, 'build_opener', lambda *a: Refuses())
+    with pytest.raises(SystemExit, match='429.*new account') as e:
+        F.signed_url('/x', 'SECRET')
+    assert 'SECRET' not in str(e.value)
 
 
 # ---------------------------------------------------------------- real files, local only

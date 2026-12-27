@@ -1,6 +1,8 @@
 # W9 Day 1: Willett speech-BCI dataset card
 
-**Status: draft. No recording has been downloaded yet.** Dryad serves files only to signed-in users. Rows marked
+**Status: draft. No recording has been downloaded yet.** Dryad serves files only to signed-in users,
+and on 2026-12-27 it refused our valid token: "This new account is not yet able to download data. Downloads will be
+enabled within 3 weeks after account creation." Rows marked
 *pending* need the files or their readmes and are not guessed. Everything else has a source: [D] Dryad page and API,
 [P] Nature paper (Europe PMC full text), [S] its
 Supplementary Methods, [C] the authors' code (github.com/fwillett/speechBCI), [B] a later paper
