@@ -95,7 +95,7 @@ strength, a fixed split for scoring sentence text, is not what we test. If the `
 fallback is `tuningTasks`, where the epochs are confirmed by the authors' code.
 
 **State mapping, provisional: two states on `sentences`, preparing (delay) and attempting speech (go).** They alternate at
-variable times and both last longer than the fly's 2 s segments. The planned three states do not fit this task:
+variable times. Every delay is longer than the fly's 2 s segments; go-period lengths are *pending*. The planned three states do not fit this task:
 - **Rest:** sentence blocks have none. The delay is not rest: T12 is reading and preparing, and the paper decodes the
   upcoming word from delay activity in the ventral 6v array.
 - **Post-speech:** the next sentence appears at the button press. Only the real-time blocks have a period after it.
