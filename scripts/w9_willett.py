@@ -3,18 +3,18 @@
 
 Two layouts live in the deposit, both .mat with 20 ms bins:
   continuous   sentences/, tuningTasks/, diagnosticBlocks/: one (time x channels) array per feature for the session,
-               with goTrialEpochs / delayTrialEpochs (trials x 2) indexing into it.
-  competition  competitionData/{train,test,competitionHoldOut}/: one array per trial and no epoch fields known.
+               with goTrialEpochs / delayTrialEpochs (trials x 2) and a task state per bin (trialState).
+  competition  competitionData/{train,test,competitionHoldOut}/: one array per trial, go period only, no timing.
 
 Label-free side (may be used for fitting):    load_neural, segments, rebin
-Label side (scorer and figures only):         trial_timing, trial_labels, phase_per_bin, iter_trials
+Label side (scorer and figures only):         trial_timing, task_state, audio_envelope, trial_labels, iter_trials
 The timing of delay / go is on the label side on purpose: if the hidden state is defined from trial timing, the
-timing IS the label. Label-free functions read only NEURAL_KEYS and the block number from the file, so sentence
+timing IS the label. Label-free functions read only neural variables and the block number from the file, so sentence
 text and epochs never reach them. `segments` cuts fixed-length windows that ignore trial boundaries.
-In the competition layout the trial cut itself carries timing, so load_neural returns those trials as they are
-stored and says so in `layout`.
+In the competition layout the trial cut itself carries timing (every bin is a go-period bin).
 
-Epoch indices are used as stored, as 0-based Python indices, which is what the authors' notebooks do.
+Epochs are stored as MATLAB indices (first bin 1, last bin included). They are converted here to Python half-open
+[start, stop); on the real files the result agrees with trialState bin for bin.
 """
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,12 +29,18 @@ BIN_S = 0.02
 FEATURES = ('tx1', 'tx2', 'tx3', 'tx4', 'spikePow')
 BLOCK_KEYS = ('blockNum', 'blockIdx')
 TIMING_KEYS = ('goTrialEpochs', 'delayTrialEpochs')
+# Everything else that reveals the text or the timing. Never read on the label-free side.
+OTHER_LABEL_KEYS = ('trialState', 'audioEnvelope', 'audio', 'audioFeatures', 'trialDelayTimes', 'sentenceDurations',
+                    'sentencesFeatures', 'decoderOutput', 'ngramPartialOutput', 'ngramFinalOutput', 'blockTypes',
+                    'speakingMode')
 # Per-trial text, or integer cues with the text in cueList. First key present wins.
 TEXT_KEYS = ('sentenceText', 'sentences')
 CUE_KEYS = ('trialCues', 'cueList')
-OTHER, DELAY, SPEECH = 0, 1, 2
-PHASES = ('other', 'delay', 'speech')
-# First 128 columns are area 6v, last 128 area 44; 64 per array (order from the authors' classification notebook).
+HELD_OUT = 'HELD OUT'                # what the competition files store instead of a withheld sentence
+# trialState codes. 0-2 are documented. 3 is not in the readme; it follows the go period in real-time blocks.
+DELAY, SPEECH, RETURN, AFTER = 0, 1, 2, 3
+PHASES = ('delay', 'go', 'return', 'after go')
+# First 128 columns are area 6v, last 128 area 44 (electrode map in the readmes).
 AREAS = {'6v': slice(0, 128), '44': slice(128, 256), 'all': slice(0, 256)}
 
 
@@ -55,7 +61,7 @@ class Trial:
     index: int
     block: int
     x: np.ndarray                    # (bins, channels)
-    phase: np.ndarray | None         # (bins,) OTHER / DELAY / SPEECH; None when the file has no timing
+    phase: np.ndarray | None         # (bins,) trialState codes; None when the file has no timing
     go_bin: int | None               # go cue, in bins from the start of x
     text: str | None
     timing: dict = field(default_factory=dict)
@@ -135,12 +141,12 @@ def segments(neural, seconds=2.0):
 
 # ---------------------------------------------------------------- labels and timing (scorer and figures only)
 def trial_timing(path):
-    """dict(go=(n, 2), delay=(n, 2)) of session bins [start, stop), or None if the file has no epochs."""
+    """dict(go=(n, 2), delay=(n, 2)) of session bins, Python half-open [start, stop), or None without epochs."""
     present = _present(path)
     if 'goTrialEpochs' not in present:
         return None
     d = _read(path, [k for k in TIMING_KEYS if k in present])
-    return {short: d[k].astype(np.int64) for short, k in (('go', 'goTrialEpochs'), ('delay', 'delayTrialEpochs'))
+    return {short: d[k].astype(np.int64) - [1, 0] for short, k in (('go', 'goTrialEpochs'), ('delay', 'delayTrialEpochs'))
             if k in d}
 
 
@@ -154,11 +160,11 @@ def _strings(a):
 
 
 def trial_labels(path):
-    """Prompted text of every trial (sentence, word, phoneme or movement)."""
+    """Prompted text of every trial (sentence, word, phoneme or movement); None where it is withheld."""
     present = _present(path)
     key = next((k for k in TEXT_KEYS if k in present), None)
     if key is not None:
-        return _strings(_read(path, [key])[key])
+        return [None if t == HELD_OUT else t for t in _strings(_read(path, [key])[key])]
     if all(k in present for k in CUE_KEYS):
         d = _read(path, CUE_KEYS)
         names, cue = _strings(d['cueList']), d['trialCues'].ravel().astype(np.int64)
@@ -168,15 +174,17 @@ def trial_labels(path):
     raise KeyError(f'{path}: no text variable {TEXT_KEYS + CUE_KEYS}; file has {sorted(present)}')
 
 
-def phase_per_bin(timing, start, stop):
-    """OTHER / DELAY / SPEECH for session bins [start, stop). SPEECH is the go epoch: attempted speech plus the
-    reaction time before it and any pause before the trial ended, not measured voicing."""
-    p = np.full(stop - start, OTHER, np.int8)
-    for name, code in (('delay', DELAY), ('go', SPEECH)):
-        for a, b in timing.get(name, ()):
-            if b > start and a < stop:
-                p[max(a - start, 0):max(b - start, 0)] = code
-    return p
+def task_state(path):
+    """(bins,) trialState code per bin. SPEECH is the go period: attempted speech plus the reaction time before it
+    and the pause before the button press, not measured voicing."""
+    return _read(path, ['trialState'])['trialState'].ravel().astype(np.int8)
+
+
+def audio_envelope(path):
+    """(bins,) microphone loudness, or None where no audio was recorded."""
+    if 'audioEnvelope' not in _present(path):
+        return None
+    return _read(path, ['audioEnvelope'])['audioEnvelope'].ravel()
 
 
 def iter_trials(path, features=('tx2',), area='6v', post_s=1.0):
@@ -188,13 +196,14 @@ def iter_trials(path, features=('tx2',), area='6v', post_s=1.0):
         if len(text) != len(nd.x):
             raise ValueError(f'{path}: {len(text)} texts for {len(nd.x)} trials')
         for i, (x, b) in enumerate(zip(nd.x, nd.blocks)):
-            yield Trial(nd.session, i, int(b), x, None, None, text[i] or None)
+            yield Trial(nd.session, i, int(b), x, None, None, text[i])
         return
     tm = trial_timing(path)
     if tm is None:
         raise KeyError(f'{path}: continuous file without goTrialEpochs')
     if len(text) != len(tm['go']):
         raise ValueError(f'{path}: {len(text)} texts for {len(tm["go"])} trials')
+    state = task_state(path)
     ends = nd.starts + np.array([len(x) for x in nd.x])
     post = int(round(post_s / nd.bin_s))
     for i, (g0, g1) in enumerate(tm['go']):
@@ -202,5 +211,5 @@ def iter_trials(path, features=('tx2',), area='6v', post_s=1.0):
         a = max(int(tm['delay'][i, 0]) if 'delay' in tm else int(g0), int(nd.starts[j]))
         b = min(int(g1) + post, int(ends[j]))
         yield Trial(nd.session, i, int(nd.blocks[j]), nd.x[j][a - nd.starts[j]:b - nd.starts[j]],
-                    phase_per_bin(tm, a, b), int(g0) - a, text[i] or None,
+                    state[a:b], int(g0) - a, text[i],
                     {k: tuple(int(q) for q in v[i]) for k, v in tm.items()})

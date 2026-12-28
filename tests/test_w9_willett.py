@@ -15,7 +15,7 @@ import scipy.io
 from scripts import w9_willett as W
 from scripts import w9_willett_fetch as F
 
-LABEL_VARS = {*W.TIMING_KEYS, *W.TEXT_KEYS, *W.CUE_KEYS}
+LABEL_VARS = {*W.TIMING_KEYS, *W.TEXT_KEYS, *W.CUE_KEYS, *W.OTHER_LABEL_KEYS}
 LABEL_FREE = [W.session_files, W._present, W._read, W._blocks, W.load_neural, W.rebin, W.segments]
 
 
@@ -34,8 +34,12 @@ def continuous(tmp_path):
     d = {f: rng.poisson(1, (n, 256)).astype(np.uint8) for f in ('tx1', 'tx2')}
     d['spikePow'] = rng.random((n, 256)).astype(np.float32)
     d['blockNum'] = np.r_[np.full(600, 3), np.full(400, 5)][:, None]
-    d['goTrialEpochs'] = np.array([[100, 200], [350, 580], [700, 850]])
-    d['delayTrialEpochs'] = np.array([[50, 100], [300, 350], [650, 700]])
+    d['goTrialEpochs'] = np.array([[101, 200], [351, 580], [701, 850]])        # MATLAB: first bin 1, last included
+    d['delayTrialEpochs'] = np.array([[51, 100], [301, 350], [651, 700]])
+    d['trialState'] = np.full((n, 1), W.AFTER, float)
+    for k, code in (('delayTrialEpochs', W.DELAY), ('goTrialEpochs', W.SPEECH)):
+        for a, b in d[k]:
+            d['trialState'][a - 1:b] = code
     d['sentences'] = _cells(['first one', 'second one', 'third one']).T
     p = tmp_path / 't12.2022.01.01.mat'
     scipy.io.savemat(p, d)
@@ -65,7 +69,8 @@ def test_continuous_shapes_timing_and_text(continuous):
     t = tr[2]
     assert np.array_equal(t.x[:, :128], d['tx2'][650:900, :128])
     assert np.allclose(t.x[:, 128:], d['spikePow'][650:900, :128])
-    assert (t.phase[:50] == W.DELAY).all() and (t.phase[50:200] == W.SPEECH).all() and (t.phase[200:] == W.OTHER).all()
+    assert (t.phase[:50] == W.DELAY).all() and (t.phase[50:200] == W.SPEECH).all() and (t.phase[200:] == W.AFTER).all()
+    assert t.timing == dict(go=(700, 850), delay=(650, 700))
 
 
 def test_competition_shapes(competition):
@@ -75,6 +80,13 @@ def test_competition_shapes(competition):
     assert [t.text for t in tr] == ['short', 'a longer sentence'] and [t.block for t in tr] == [1, 2]
     assert all(t.phase is None and t.go_bin is None for t in tr)
     assert np.array_equal(tr[1].x[:, :256], d['tx1'][0, 1])
+
+
+def test_withheld_sentences_are_none(competition, tmp_path):
+    p, d = competition
+    q = tmp_path / 'held.mat'
+    scipy.io.savemat(q, {**d, 'sentenceText': np.array(['HELD OUT', 'HELD OUT'])})
+    assert W.trial_labels(q) == [None, None] and [t.text for t in W.iter_trials(q)] == [None, None]
 
 
 def test_area_44_is_the_last_128_columns(continuous):
@@ -120,8 +132,8 @@ def _code_only(fn):
 def test_label_free_code_has_no_label_access():
     for fn in LABEL_FREE:
         src = _code_only(fn)
-        for bad in ('trial_labels', 'trial_timing', 'phase_per_bin', 'iter_trials', 'TIMING_KEYS', 'TEXT_KEYS',
-                    'CUE_KEYS', *LABEL_VARS):
+        for bad in ('trial_labels', 'trial_timing', 'task_state', 'audio_envelope', 'iter_trials', 'TIMING_KEYS',
+                    'TEXT_KEYS', 'CUE_KEYS', 'LABEL_KEYS', *LABEL_VARS):
             assert bad not in src, (fn.__name__, bad)
 
 
@@ -145,7 +157,8 @@ def test_label_free_path_never_reads_label_variables(kind, request, monkeypatch)
 def test_changing_labels_and_timing_leaves_label_free_output_unchanged(continuous, tmp_path):
     p, d = continuous
     q = tmp_path / 'changed.mat'
-    scipy.io.savemat(q, {**d, 'sentences': _cells(['x', 'y', 'z']).T, 'goTrialEpochs': d['goTrialEpochs'] + 7})
+    scipy.io.savemat(q, {**d, 'sentences': _cells(['x', 'y', 'z']).T, 'goTrialEpochs': d['goTrialEpochs'] + 7,
+                         'trialState': np.roll(d['trialState'], 7)})
     (a, sa), (b, sb) = (W.segments(W.load_neural(f, ('tx2',))) for f in (p, q))
     assert np.array_equal(a, b) and np.array_equal(sa, sb)
     assert not np.array_equal(next(W.iter_trials(p)).phase, next(W.iter_trials(q)).phase)
@@ -184,11 +197,28 @@ def test_fetch_reports_dryads_own_reason(monkeypatch):
 
 
 # ---------------------------------------------------------------- real files, local only
-@pytest.mark.parametrize('release', ['sentences', 'competitionData'])
-def test_real_session(release):
-    files = W.session_files(release)
+def _first(release, sub=''):
+    files = [f for f in W.session_files(release) if sub in str(f)]
     if not files:
         pytest.skip('data/willett not downloaded')
-    tr = list(W.iter_trials(files[0]))
-    assert tr and all(t.x.shape[1] == 128 and len(t.x) > 0 for t in tr)
-    assert all(t.text for t in tr)
+    return files[0]
+
+
+@pytest.mark.parametrize('release', ['sentences', 'tuningTasks', 'diagnosticBlocks'])
+def test_real_epochs_agree_with_the_task_state(release):
+    """Every bin of every epoch has the matching trialState, and the bins just outside do not."""
+    f = _first(release)
+    tm, st = W.trial_timing(f), W.task_state(f)
+    for name, code in (('delay', W.DELAY), ('go', W.SPEECH)):
+        assert all((st[a:b] == code).all() for a, b in tm[name])
+    assert (tm['delay'][:, 1] == tm['go'][:, 0]).all()
+    assert (st[tm['go'][:, 0] - 1] == W.DELAY).all()
+    assert len(W.trial_labels(f)) == len(tm['go'])
+
+
+def test_real_trials():
+    tr = list(W.iter_trials(_first('diagnosticBlocks')))
+    assert all(t.x.shape[1] == 128 and len(t.phase) == len(t.x) and t.text for t in tr)
+    tr = list(W.iter_trials(_first('competitionData', 'train')))
+    assert all(t.x.shape[1] == 128 and t.text for t in tr)
+    assert set(W.trial_labels(_first('competitionData', 'competitionHoldOut'))) == {None}
