@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / 'data' / 'willett'
+DATA = Path(os.environ.get('FLYBRAIN_WILLETT_DIR') or ROOT / 'data' / 'willett').expanduser()   # as in the loader
 API = 'https://datadryad.org'
 DOI = 'doi:10.5061/dryad.x69p8czpq'
 ARCHIVES = ('sentences', 'diagnosticBlocks', 'tuningTasks', 'competitionData')   # in download order

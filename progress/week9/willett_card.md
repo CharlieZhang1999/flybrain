@@ -43,7 +43,8 @@ been opened.
   Broca's area) [R].
 - **Use 6v only,** as the authors do [P, R]. In session 04-28, area 44 also shows brief bursts across many channels at once
   while T12 speaks. The cause is not known; they look like an artefact.
-- **Active channels** (2 Hz or more at -4.5 x RMS, whole session): 113-127 of 128 in 6v, 112-128 in area 44.
+- **Active channels** (2 Hz or more at -4.5 x RMS, whole session), sentence sessions: 113-127 of 128 in 6v, 112-128 in area 44.
+  Diagnostic files: 112-125 and 112-122. Tuning files: 117-126 and 104-118.
 - **Features, 20 ms bins** [R]: threshold crossings at -3.5, -4.5, -5.5 and -6.5 x RMS (`tx1` to `tx4`) and spike-band power
   (`spikePow`). The readme suggests `tx1` with `spikePow`; the page and counts here use `tx2`.
 - **These are not single neurons.** A channel mixes several nearby cells.
@@ -62,8 +63,11 @@ been opened.
 
 The sentence delays differ from the paper's table (4.0-5.0 s). Use the files.
 
-- **Go period:** from the green square to T12's button press. In the 20 sessions with voice, the first sound comes about 0.9 s
-  after the cue, and about 0.6 s of silence precedes the button (session medians, simple loudness threshold, rough).
+- **Go period:** from the green square to T12's button press. In the 20 sessions with voice, the first sound comes 0.91 s
+  after the cue and 0.60 s of silence precedes the button (median of the session medians; `scripts/w9_willett_voice.py`). The
+  threshold is 20 % of the way from the delay's median loudness to the trial's peak. At 10 % and 30 % the numbers are
+  0.87 / 0.56 s and 0.94 / 0.64 s. Session 05-26 gives 0.22 / 0.04 s, which is not real:
+  its microphone is as loud in the silent delay as in the go period.
 - **Playback:** from 06-14 on, real-time blocks have a further period, 157 minutes in all, coded 3 in `trialState`. The
   readme does not document code 3. From [S] it should be the computer reading the decoded sentence aloud.
 - **No instructed rest in the sentence files.** Recording also stops between blocks [R].
@@ -106,7 +110,7 @@ included.
 **Second test, with real rest: rest / preparing / attempting a word, on `diagnosticBlocks`.** Words exceed rest in 6v on 16 of 16
 days (0.3-1.3 s after the cue). It is small: 256 rest trials of about 4 s, delay included.
 
-**Something finer, for later:** in the 20 sessions with voice, microphone loudness could split the go period into speaking and
+**Something finer, for later:** in 19 of the 20 sessions with voice (not 05-26), microphone loudness could split the go period into speaking and
 silent bins.
 
 Trial timing is the label in all of these. The loader keeps it apart: `load_neural` and `segments` are the label-free path.
@@ -115,6 +119,8 @@ Trial timing is the label in all of these. The loader keeps it apart: `load_neur
 ```
 python scripts/w9_willett_fetch.py --verify-only    # archives already in data/willett/: check sha-256, unpack, md5
 python scripts/w9_willett_survey.py                 # willett_sessions.csv
+python scripts/w9_willett_voice.py                  # first sound and silence before the button
 python scripts/w9_willett_page.py                   # willett_examples.html
 pytest -q tests/test_w9_willett.py
 ```
+Set `FLYBRAIN_WILLETT_DIR` to use a data folder outside this checkout. The default is `data/willett/`.

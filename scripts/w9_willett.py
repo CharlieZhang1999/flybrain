@@ -16,6 +16,7 @@ In the competition layout the trial cut itself carries timing (every bin is a go
 Epochs are stored as MATLAB indices (first bin 1, last bin included). They are converted here to Python half-open
 [start, stop); on the real files the result agrees with trialState bin for bin.
 """
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -23,7 +24,9 @@ import numpy as np
 import scipy.io
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / 'data' / 'willett' / 'extracted'
+# FLYBRAIN_WILLETT_DIR points at a data folder elsewhere, e.g. another worktree's data/willett.
+DATA_DIR = Path(os.environ.get('FLYBRAIN_WILLETT_DIR') or ROOT / 'data' / 'willett').expanduser()
+DATA = DATA_DIR / 'extracted'
 RELEASES = ('sentences', 'tuningTasks', 'diagnosticBlocks', 'competitionData')
 BIN_S = 0.02
 FEATURES = ('tx1', 'tx2', 'tx3', 'tx4', 'spikePow')

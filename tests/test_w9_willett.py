@@ -4,6 +4,9 @@ import ast
 import hashlib
 import inspect
 import io
+import os
+import subprocess
+import sys
 import tarfile
 import textwrap
 import urllib.error
@@ -14,6 +17,7 @@ import scipy.io
 
 from scripts import w9_willett as W
 from scripts import w9_willett_fetch as F
+from scripts import w9_willett_voice as V
 
 LABEL_VARS = {*W.TIMING_KEYS, *W.TEXT_KEYS, *W.CUE_KEYS, *W.OTHER_LABEL_KEYS}
 LABEL_FREE = [W.session_files, W._present, W._read, W._blocks, W.load_neural, W.rebin, W.segments]
@@ -116,6 +120,23 @@ def test_word_cues_are_named_from_the_cue_list(tmp_path):
     scipy.io.savemat(p, dict(trialCues=np.array([[0], [1]]), cueList=_cells(['rest', 'bah'])))
     with pytest.raises(ValueError, match='1-based'):
         W.trial_labels(p)
+
+
+@pytest.mark.parametrize('value', ['', 'elsewhere'])
+def test_data_folder_from_the_environment(value, tmp_path):
+    want = tmp_path / value if value else W.ROOT / 'data' / 'willett'
+    out = subprocess.run([sys.executable, '-c', 'from scripts import w9_willett as W, w9_willett_fetch as F\n'
+                          'print(W.DATA.parent, F.DATA, sep="|")'], cwd=W.ROOT, capture_output=True, text=True, check=True,
+                         env={**os.environ, 'FLYBRAIN_WILLETT_DIR': str(want) if value else ''}).stdout
+    assert out.strip() == f'{want}|{want}'
+
+
+def test_voice_times():
+    env = np.zeros(200)
+    env[100:103] = 9                                     # blip at the cue, skipped
+    env[130:180] = 10                                    # sound from 0.6 s after the cue, 20 bins before the button
+    assert V.voice_times(env, (0, 100), (100, 200)) == pytest.approx((0.6, 0.4))
+    assert V.voice_times(np.zeros(200), (0, 100), (100, 200)) is None
 
 
 # ---------------------------------------------------------------- label isolation
