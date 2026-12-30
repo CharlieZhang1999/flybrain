@@ -573,3 +573,30 @@ def w9_labels(stem, target):
             return dict(y=d['t4'], go_window=d['go_window'], delay_window=d['delay_window'], block=d['trial_block'])
         out = dict(y=d[target], block=d['block'], trial=d['trial'])
         return dict(out, phase=d['phase']) if target == 't2' else out
+
+
+def lift_map(c_tr, y_tr, K):
+    """Amendment 1 A of the T20 brief, for target 2 (rest 0, word 1; words outnumber rest 7 to 1): a cluster is 'rest' when
+    its share of rest among its training bins exceeds the share of rest among all training bins, otherwise 'word'. A tie or
+    a cluster without a training bin is 'word'. Whole-number comparison, so a tie is exact."""
+    c_tr, y_tr = np.asarray(c_tr).ravel(), np.asarray(y_tr).ravel()
+    if not np.isin(y_tr, (0, 1)).all():
+        raise ValueError('lift_map takes rest / word bins only')
+    n = np.bincount(c_tr, minlength=K)
+    rest = np.bincount(c_tr[y_tr == 0], minlength=K)
+    return np.where(rest * len(y_tr) > rest.sum() * n, 0, 1)
+
+
+def score_rest_word(c_tr, c_te, lab_tr, lab_te, K):
+    """Target 2 score of one fold. c_*: cluster per bin. lab_*: dict(y, phase, group) per bin, group = one id per (day,
+    block). Clusters are named on the training go-period bins; only test go-period bins are scored, each block on its own,
+    and bacc is the mean over blocks (as in scripts/w9_baselines.py)."""
+    def go(c, lab):
+        i = (np.asarray(lab['phase']) == 1) & np.isin(lab['y'], (0, 1))
+        return np.asarray(c)[i], np.asarray(lab['y'])[i], np.asarray(lab['group'])[i]
+    c, y, _ = go(c_tr, lab_tr)
+    mp = lift_map(c, y, K)
+    ct, yt, g = go(c_te, lab_te)
+    pred = mp[ct]
+    return dict(bacc=float(np.mean([bacc(yt[g == b], pred[g == b], (0, 1)) for b in np.unique(g)])),
+                bacc_pooled=bacc(yt, pred, (0, 1)), bacc_train=bacc(y, mp[c], (0, 1)), base_rate=float((y == 0).mean()), map=mp.tolist())
