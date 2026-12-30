@@ -19,6 +19,13 @@ data/**/*.npy
 results/**
 !results/figures/
 !results/figures/**
+# W9: fold manifests, class counts and run logs are committed; labels, flags and latents are not
+!results/w9/
+!results/w9/*/
+!results/w9/folds/*.json
+!results/w9/labels/class_counts.csv
+!results/w9/*/run_log.txt
+!results/w9/*/resources.csv
 
 .DS_Store
 

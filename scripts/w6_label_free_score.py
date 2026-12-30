@@ -557,3 +557,19 @@ def calibration_scores(decoders, hard, lf_conf, tr, te, specs, seed=0, alpha=CON
                                low=low_confidence_profile(conf, yte, seed=seed, r=r),
                                mean=float(conf.mean()))
     return out
+
+
+# ================================================================ W9 Willett labels (only here)
+W9_LAB = ROOT / 'results' / 'w9' / 'labels'
+
+
+def w9_labels(stem, target):
+    """Labels of one Willett file on its 60 ms grid (built by scripts/w9_willett_labels.py). target 't1' | 't2' | 't3':
+    dict(y, block, trial) (t2 also phase); 't4': dict(y, go_window, delay_window, block) per trial, windows in 20 ms bins."""
+    with np.load(W9_LAB / f'{stem}.npz') as d:
+        if target not in d:
+            raise KeyError(f'{stem} has no target {target}')
+        if target == 't4':
+            return dict(y=d['t4'], go_window=d['go_window'], delay_window=d['delay_window'], block=d['trial_block'])
+        out = dict(y=d[target], block=d['block'], trial=d['trial'])
+        return dict(out, phase=d['phase']) if target == 't2' else out

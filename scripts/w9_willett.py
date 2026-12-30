@@ -34,8 +34,7 @@ BLOCK_KEYS = ('blockNum', 'blockIdx')
 TIMING_KEYS = ('goTrialEpochs', 'delayTrialEpochs')
 # Everything else that reveals the text or the timing. Never read on the label-free side.
 OTHER_LABEL_KEYS = ('trialState', 'audioEnvelope', 'audio', 'audioFeatures', 'trialDelayTimes', 'sentenceDurations',
-                    'sentencesFeatures', 'decoderOutput', 'ngramPartialOutput', 'ngramFinalOutput', 'blockTypes',
-                    'speakingMode')
+                    'sentencesFeatures', 'blockTypes', 'speakingMode')
 # Per-trial text, or integer cues with the text in cueList. First key present wins.
 TEXT_KEYS = ('sentenceText', 'sentences')
 CUE_KEYS = ('trialCues', 'cueList')
