@@ -4,8 +4,11 @@
   sessions.json              primary: 5 leave-sessions-out folds, consecutive in date (np.array_split), fresh set apart
   blocks_<file>.json         secondary: 5 leave-blocks-out folds inside each sentence session and the 50-word file,
                              blocks dealt by bl.folds (seed bl.SEED), as the fly episodes were
+  diagnostic.json            target 2: 5 folds of consecutive diagnostic days (Amendment 1), all 16 days
 Every fold lists its CEBRA early-stopping validation blocks: 12.5 % of the training blocks (T16: 12 of 96 episodes),
 rounded, at least one per training session, drawn with T16's generator (bl.SEED + 77 + fold). fit + val = train.
+Half of the diagnostic days have a single block, so there the 12.5 % are drawn from all training blocks together and a day
+can lie wholly in fit or in val.
 """
 import json
 import sys
@@ -49,6 +52,20 @@ def block_folds(blocks):
     return dict(scheme='leave-blocks-out within the session', folds=out)
 
 
+def day_folds(blocks):
+    """blocks: {day: [block, ...]} of the diagnostic files."""
+    days, out = sorted(blocks), []
+    for k, test in enumerate(np.array_split(days, N_FOLD)):
+        rng = np.random.default_rng(bl.SEED + 77 + k)
+        pairs = [(d, int(b)) for d in days if d not in test for b in sorted(blocks[d])]
+        val = {pairs[i] for i in rng.permutation(len(pairs))[:max(1, int(round(VAL_SHARE * len(pairs))))]}
+        train = {}
+        for q in pairs:
+            train.setdefault(q[0], dict(fit=[], val=[]))['val' if q in val else 'fit'].append(q[1])
+        out.append(dict(fold=k, test={str(d): sorted(int(b) for b in blocks[d]) for d in test}, train=train))
+    return dict(scheme='leave-diagnostic-days-out, consecutive in date', folds=out)
+
+
 def blocks_of(path):
     return np.unique(W._blocks(path, W._present(path)))
 
@@ -60,6 +77,7 @@ def main():
         sys.exit(f'no sentence files in {W.DATA}')
     blocks = {s: blocks_of(f) for s, f in sent.items()}
     made = {'sessions': session_folds(blocks, FE.FRESH)}
+    made['diagnostic'] = day_folds({FE.session_of(f): blocks_of(f) for f in W.session_files('diagnosticBlocks')})
     within = [f for s, f in sent.items() if s not in FE.FRESH]
     within += [f for f in W.session_files('tuningTasks') if 'fiftyWordSet' in f.stem]
     for f in within:

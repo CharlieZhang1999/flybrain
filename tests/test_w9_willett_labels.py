@@ -136,6 +136,23 @@ def test_fold_manifests_are_disjoint_toy():
         _check_blocks(FO.block_folds(np.arange(n) + 3), np.arange(n) + 3)
 
 
+def _check_days(m, blocks):
+    for f in m['folds']:
+        assert not set(f['test']) & set(f['train']) and set(f['test']) | set(f['train']) == set(blocks)
+        assert all(not set(v['fit']) & set(v['val']) and sorted(v['fit'] + v['val']) == sorted(blocks[d]) for d, v in f['train'].items())
+        assert any(v['val'] for v in f['train'].values())
+    assert [d for f in m['folds'] for d in f['test']] == sorted(blocks)
+
+
+def test_diagnostic_day_folds():
+    toy = {f'd{i:02d}': [0] if i % 2 else [0, 4, 9] for i in range(16)}
+    _check_days(FO.day_folds(toy), toy)
+    m = json.loads((FO.DIR / 'diagnostic.json').read_text())
+    blocks = {d: v['fit'] + v['val'] for f in m['folds'] for d, v in f['train'].items()}
+    _check_days(m, blocks)
+    assert len(blocks) == 16 and sum(map(len, blocks.values())) == 32
+
+
 def test_committed_manifests_are_disjoint():
     m = json.loads((FO.DIR / 'sessions.json').read_text())
     assert m['fresh'] == list(FE.FRESH)
@@ -230,3 +247,28 @@ def test_embed_matches_the_fly_transform():
     m = cebra.models.init('offset10-model', num_neurons=5, num_units=32, num_output=D.DIM)
     P = np.random.default_rng(0).normal(size=(3, 80, 5)).astype(np.float32)
     assert np.allclose(np.stack(D.embed(m, list(P), 'cpu')), df.cebra_transform(m, P), atol=1e-5)
+
+
+def test_adapter_equals_the_fly_fit_when_the_draws_are_the_same(monkeypatch):
+    """Parity with df.cebra_fit on equal-length toy episodes. The two samplers call the random generator differently, so
+    the adapter is made to draw (episode, bin) in T16's order; everything else is the code that Willett uses."""
+    pytest.importorskip('cebra')
+    import torch
+    from scripts import w6_decoder_fixes as df
+    torch.set_num_threads(2)
+    rng = np.random.default_rng(0)
+    P = (rng.normal(size=(20, 80, 12)) + np.repeat(rng.normal(size=(20, 4, 12)), 20, 1)).astype(np.float32)
+
+    def starts(self, B):
+        draw = lambda: torch.randint(0, len(self.valid) // 70, (B,), generator=self.g) * 70 \
+            + torch.randint(0, 70, (B,), generator=self.g)  # noqa: E731
+        ref, neg = self.valid[draw()], self.valid[draw()]
+        return ref, ref + self.off, neg
+    monkeypatch.setattr(D.RunSampler, 'starts', starts)
+    Ztr, Zte, a = df.cebra_fit(P[:14], P[14:17], P[:17], P[17:], 7500, dim=D.DIM, iters=1000, kind='episode', early_stop=2000)
+    m, b = D.fit_cebra(list(P[:14]), list(P[14:17]), 7500, device='cpu', iters=1000)
+    val = np.abs(np.stack(D.embed(m, list(P[14:17]), 'cpu')) - Ztr[14:]).max()
+    test = np.abs(np.stack(D.embed(m, list(P[17:]), 'cpu')) - Zte).max()
+    print(f'parity: max latent difference, validation {val:.2e}, test {test:.2e}; best iteration {a["es_best_it"]}, {b["es_best_it"]}')
+    assert max(val, test) < 1e-4 and a['es_best_it'] == b['es_best_it']
+    assert np.allclose([c['val'] for c in a['es_curve']], [c['val'] for c in b['es_curve']], atol=1e-5)
