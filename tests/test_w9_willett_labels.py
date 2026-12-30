@@ -7,13 +7,15 @@ import re
 import numpy as np
 import pytest
 
+from scripts import w5_hidden_state_baseline as bl
 from scripts import w6_label_free_score as sc
 from scripts import w9_willett as W
 from scripts import w9_willett_decoder as D
 from scripts import w9_willett_features as FE
 from scripts import w9_willett_folds as FO
 from scripts import w9_willett_labels as LA
-from tests.test_w9_willett import LABEL_VARS, _code_only
+from scripts import w9_willett_voice as V
+from tests.test_w9_willett import LABEL_VARS
 
 TM = dict(delay=np.array([[0, 90], [240, 330]]), go=np.array([[90, 240], [330, 480]]))
 
@@ -48,6 +50,8 @@ def test_grid_bins_need_agreement():
     assert start.tolist() == [0, 3, 7, 10] and blk.tolist() == [2, 2, 5, 5]        # bin 6 is dropped, not merged over
     track = np.array([0, 0, 0, 0, 1, 1, 9, 1, 1, 1, 1, LA.NONE, 1])
     assert LA.to_grid(track, start, LA.AMBIGUOUS).tolist() == [0, LA.AMBIGUOUS, 1, LA.NONE]
+    odd = np.array([1, 0, 0, 0, 1, 0, 0, 0, 1])                        # one odd bin, in each of the three places
+    assert LA.to_grid(odd, np.array([0, 3, 6]), LA.AMBIGUOUS).tolist() == [LA.AMBIGUOUS] * 3
 
 
 # ---------------------------------------------------------------- targets 2 to 4
@@ -168,19 +172,58 @@ def test_committed_manifests_are_disjoint():
 
 
 # ---------------------------------------------------------------- label isolation
-def _functions(mod):
-    return [f for _, f in inspect.getmembers(mod) if (inspect.isfunction(f) or inspect.isclass(f)) and f.__module__ == mod.__name__]
+LABEL_CODE = {'trial_labels', 'trial_timing', 'task_state', 'audio_envelope', 'iter_trials', 'w9_labels', 'W9_LAB', 'LAB'}
+LABEL_MODULES = {'w9_willett_labels', 'w9_willett_voice', 'w6_label_free_score'}
 
 
-@pytest.mark.parametrize('mod', [FE, D], ids=['features', 'decoder'])
+def _label_access(src, label_free):
+    """What in a script's code (docstrings and comments apart) reaches labels. Every W9 script but the builder: the label
+    files, the builder module, the scorer's reader. Label-free modules: also trial timing, task state and label variables."""
+    tree = ast.parse(src)
+    for n in ast.walk(tree):
+        if isinstance(getattr(n, 'body', None), list) and n.body and isinstance(n.body[0], ast.Expr) \
+                and isinstance(n.body[0].value, ast.Constant):
+            n.body[0].value.value = ''
+    names, text = set(), []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import | ast.ImportFrom):
+            names |= {q for a in n.names for q in a.name.split('.')} | set((getattr(n, 'module', None) or '').split('.'))
+        elif isinstance(n, ast.Name):
+            names.add(n.id)
+        elif isinstance(n, ast.Attribute):
+            names.add(n.attr)
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+            text.append(n.value)
+    parts = {q for t in text for q in re.split(r'[/\\.]', t)}                      # path pieces, module names in strings
+    bad = (names | parts) & ({'labels', 'w9_willett_labels', 'w9_labels', 'W9_LAB'})
+    if label_free:
+        bad |= (names | parts) & (LABEL_CODE | LABEL_MODULES | {n for n in names if n.endswith('_KEYS') and n != 'BLOCK_KEYS'})
+        bad |= {v for v in LABEL_VARS - {'sentences'} if any(v in t for t in text)}   # 'sentences' is also the folder
+    return bad
+
+
+@pytest.mark.parametrize('mod', [FE, D, FO], ids=['features', 'decoder', 'folds'])
 def test_label_free_modules_have_no_label_access(mod):
-    for fn in _functions(mod):
-        src = _code_only(fn)
-        for bad in ('trial_labels', 'trial_timing', 'task_state', 'audio_envelope', 'iter_trials', 'w9_labels', "'labels'",
-                    'LABEL_KEYS', *LABEL_VARS - {'sentences'}):
-            assert bad not in src, (fn.__name__, bad)
-    names = {a.name for n in ast.walk(ast.parse(inspect.getsource(mod))) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert not names & {'w9_willett_labels', 'w9_willett_voice', 'w6_label_free_score'}
+    assert not _label_access(inspect.getsource(mod), label_free=True)
+
+
+@pytest.mark.parametrize('mod, line, label_free', [
+    (D, 'import scripts.w9_willett_labels', True),
+    (D, 'import scripts.w9_willett_labels as q', True),
+    (D, 'from scripts import w6_label_free_score as sc', True),
+    (D, 'from scripts.w9_willett_labels import LAB', True),
+    (D, "importlib.import_module('scripts.w9_willett_labels')", True),
+    (FO, 'def f(p):\n    return W.task_state(p)', True),
+    (FE, 'def f(p):\n    return W.task_state(p)', True),
+    (FE, "y = np.load(OUT / 'labels' / 'a.npz')", True),
+    (FO, "y = W._read(p, ['trialState'])", True),
+    (V, "y = np.load(FE.OUT / 'labels' / 'a.npz')", False),
+    (V, "y = np.load('results/w9/labels/a.npz')", False),
+    (V, "y = np.load(f'{FE.OUT}/labels/{s}.npz')", False),
+    (V, 'import scripts.w9_willett_labels', False)])
+def test_planted_label_access_is_caught(mod, line, label_free):
+    src = inspect.getsource(mod)
+    assert not _label_access(src, label_free) and _label_access(f'{src}\n\n{line}\n', label_free)
 
 
 def test_runs_read_only_neural_variables(tmp_path, monkeypatch):
@@ -202,11 +245,88 @@ def test_runs_read_only_neural_variables(tmp_path, monkeypatch):
 
 
 def test_only_the_scorer_reads_the_label_files_and_nobody_names_the_authors_decoder():
-    for f in sorted((W.ROOT / 'scripts').glob('w9_*')):
+    files = sorted((W.ROOT / 'scripts').glob('w9_*'))
+    assert len(files) >= 9
+    for f in files:
         src = f.read_text()
         assert not re.search('decoderOutput|ngram', src), f.name
         if f.name != 'w9_willett_labels.py':
-            assert 'w9_labels(' not in src and '/labels/' not in src.replace('results/w9/labels/', ''), f.name
+            assert not _label_access(src, label_free=False), f.name
+
+
+def _two_label_versions(folder):
+    """The same recording twice: random label fields, then constant ones. 4 blocks of 900 bins, 128 + 128 channels."""
+    import scipy.io
+    rng, n = np.random.default_rng(0), 3600
+    x = rng.poisson(1, (n, 256))
+    x[:, :40] += rng.poisson(2, (n, 40)) * (np.arange(n) // 75 % 2)[:, None]
+    neural = dict(tx2=x.astype(np.uint8), blockNum=np.repeat([1, 2, 3, 4], 900)[:, None])
+    real = dict(trialState=rng.integers(0, 3, (n, 1)), audioEnvelope=rng.random((n, 1)), sentences=np.array(['some words', 'others']),
+                goTrialEpochs=np.sort(rng.integers(1, n, (20, 2)), 1), delayTrialEpochs=np.sort(rng.integers(1, n, (20, 2)), 1))
+    constant = dict(trialState=np.zeros((n, 1)), audioEnvelope=np.zeros((n, 1)), sentences=np.array(['a', 'a']),
+                    goTrialEpochs=np.ones((20, 2)), delayTrialEpochs=np.ones((20, 2)))
+    out = []
+    for name, lab in (('real', real), ('constant', constant)):
+        p = folder / name / 't12.2022.01.01_sentences.mat'
+        p.parent.mkdir()
+        scipy.io.savemat(p, {**neural, **lab})
+        out.append(p)
+    (folder / 'keep').mkdir()
+    keep = np.ones(n, bool)
+    keep[400:460] = False
+    np.save(folder / 'keep' / f'{p.stem}.npy', keep)
+    return out
+
+
+def _no_labels(monkeypatch, folder):
+    def boom(*a, **k):
+        raise AssertionError('labels read by label-free code')
+    monkeypatch.setattr(FE, 'OUT', folder)
+    monkeypatch.setattr(bl, 'labels', boom)
+    monkeypatch.setattr(sc, 'w9_labels', boom)
+    for f in ('trial_labels', 'trial_timing', 'task_state', 'audio_envelope', 'iter_trials'):
+        monkeypatch.setattr(W, f, boom)
+
+
+def test_constant_labels_give_identical_features(tmp_path, monkeypatch):
+    """The part of the constant-label test that needs neither cebra nor sklearn, so it also runs in CI."""
+    files = _two_label_versions(tmp_path)
+    _no_labels(monkeypatch, tmp_path)
+    a, b = (FE.runs(p) for p in files)
+    assert len(a) == len(b) == 5
+    for p, q in zip(a, b):
+        assert p.block == q.block and np.array_equal(p.index, q.index) and np.array_equal(p.x, q.x)
+    assert FO.blocks_of(files[0]).tolist() == FO.blocks_of(files[1]).tolist() == [1, 2, 3, 4]
+
+
+def test_constant_labels_give_identical_latents_and_clusters(tmp_path, monkeypatch):
+    """T18's constant-label test for Willett: with bl.labels() and every W9 label reader made to raise, the whole label-free
+    path (features, z-score and PCA, CEBRA with early stopping, k-means 16) runs on a recording with real and with constant
+    label fields and gives bit-identical latents, clusters and logits. A changed recording does change them."""
+    pytest.importorskip('cebra')
+    pytest.importorskip('sklearn')
+    import torch
+    from threadpoolctl import threadpool_limits
+    files = _two_label_versions(tmp_path)
+    _no_labels(monkeypatch, tmp_path)
+
+    @threadpool_limits.wrap(limits=1)                                  # with threads, k-means sums differ by 1e-15 between any two runs
+    def unit(runs):
+        torch.set_num_threads(1)
+        part = [[r.x for r in runs if r.block in b] for b in ((1, 2), (3,), (4,))]
+        tr, te = D.prepare(part[0] + part[1], part[2], 7500)
+        m, info = D.fit_cebra(tr[:len(part[0])], tr[len(part[0]):], 7500, device='cpu', iters=60, patience=20, every=10)
+        Ztr, Zte = D.embed(m, tr, 'cpu'), D.embed(m, te, 'cpu')
+        c_tr, c_te, logit = D.cluster(Ztr, Zte, 7500)
+        return dict(latents=np.concatenate(Ztr + Zte), clusters=np.concatenate(c_tr + c_te), logits=np.concatenate(logit)), info
+    (a, ia), (b, ib) = (unit(FE.runs(p)) for p in files)
+    for k in a:
+        np.testing.assert_array_equal(a[k], b[k], err_msg=k)
+    assert ia == ib and a['latents'].shape[1] == D.DIM and len(np.unique(a['clusters'])) == D.K
+    changed = FE.runs(files[0])
+    for r in changed:
+        r.x = r.x[::-1].copy()
+    assert not np.array_equal(unit(changed)[0]['latents'], a['latents'])
 
 
 def test_scorer_reads_what_the_builder_writes(tmp_path, monkeypatch):
