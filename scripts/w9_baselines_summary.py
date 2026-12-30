@@ -98,7 +98,7 @@ def by_session(df):
         q = df[(df.target == 't1') & (df.scheme == 'session') & (df.model == model) & (df.control == 'real')]
         v = [t.split(':') for r in q.by_session for t in r.split(';')]
         return pd.DataFrame(v, columns=['s', 'v']).astype({'v': float}).groupby('s').v.mean()
-    col = {'(a), session folds': across('total_activity')}
+    col = {'(a), session folds': across('total_activity'), '(b), session folds': across('trial_time')}
     for m in CEILINGS:
         col[f'{NAMES[m]}, session folds'], col[f'{NAMES[m]}, block folds'] = across(m), folds_of(df, 't1', 'block', m)
     t = pd.DataFrame(col)
@@ -106,9 +106,13 @@ def by_session(df):
     return out + [f'| {s[4:]} | ' + ' | '.join(f'{v:.3f}' for v in r) + ' |' for s, r in zip(t.index, t.values)]
 
 
+def mb(v):
+    return 'not recorded' if v != v else f'{v:.0f}'
+
+
 def summary(df, res):
     h = h1(df)
-    a, (_, top) = folds_of(df, 't1', 'session', 'total_activity').mean(), ceiling(df)
+    a = folds_of(df, 't1', 'session', 'total_activity').mean()
     out = ['# W9 Day 3: baselines, supervised ceilings and controls on the Willett recordings', '',
            'Written by `scripts/w9_baselines_summary.py` from `results.csv`. Specification: `progress/week9/T20_willett_brief.md` with its '
            'amendments. No label-free unit has been run. Scores are balanced accuracy on held-out bins.', '', '## H1', '',
@@ -116,9 +120,15 @@ def summary(df, res):
            f'| H1 | Supervised ceiling on target 1, session folds, is high; circular-shift control is at chance | bacc >= {H1_MIN:.2f}; control '
            f'within {H1_TOL} of 0.50 | {NAMES[h["model"]]} {h["ceiling"]:.3f}; control '
            + ', '.join(f'{NAMES[m]} {v:.3f}' for m, v in h['control'].items()) + f' | **{"holds" if h["holds"] else "fails"}** |', '',
-           f'The ceiling is the better of the two supervised models. H2 on session folds therefore needs at least '
-           f'{max(a + H2_FLOOR, top - H2_CEIL):.3f}: baseline (a) {a:.3f} + {H2_FLOOR} = {a + H2_FLOOR:.3f}, and ceiling {top:.3f} - {H2_CEIL} = '
-           f'{top - H2_CEIL:.3f}.', '']
+           'The ceiling is the better of the two supervised models, a rule fixed in `scripts/w9_baselines.py` before the first run.', '',
+           '## What H2 needs on session folds', '',
+           f'H2 needs (a) + {H2_FLOOR} and the ceiling - {H2_CEIL}. The brief does not say which supervised model is the ceiling.', '',
+           '| ceiling | its score | ceiling - 0.12 | (a) + 0.05 | H2 bar |', '|---|---|---|---|---|']
+    for m in CEILINGS:
+        c = folds_of(df, 't1', 'session', m).mean()
+        out.append(f'| {NAMES[m]}{" (the rule above)" if m == h["model"] else ""} | {c:.3f} | {c - H2_CEIL:.3f} | {a + H2_FLOOR:.3f} | '
+                   f'{max(a + H2_FLOOR, c - H2_CEIL):.3f} |')
+    out.append('')
     for t, title in TITLES:
         out += [f'## {title}', '']
         if t.startswith('t4'):
@@ -130,7 +140,7 @@ def summary(df, res):
             out += ['### Per session fold (mean over seeds)', '', *per_fold(df), '', '### Per test session', '', *by_session(df), '']
     if res is not None:
         out += ['## Resources', '', '| part | units | wall, min | GPU reserved, MB | CPU peak, MB |', '|---|---|---|---|---|']
-        out += [f'| {r.part} | {r.units} | {r.wall_s / 60:.1f} | {r.gpu_reserved_mb} | {r.cpu_maxrss_mb} |' for r in res.itertuples()]
+        out += [f'| {r.part} | {r.units} | {r.wall_s / 60:.1f} | {mb(r.gpu_reserved_mb)} | {mb(r.cpu_maxrss_mb)} |' for r in res.itertuples()]
         out += [f'| **sum of processes** | {res.units.sum()} | {res.wall_s.sum() / 60:.1f} | | |', '',
                 'Parts named `_0of3` and so on ran at the same time, so the elapsed time is shorter than the sum.', '']
     return '\n'.join(out)
