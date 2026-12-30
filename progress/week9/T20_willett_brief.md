@@ -132,3 +132,22 @@ Five diagnostic days fall on the same dates as fresh sessions. They are used for
 - The 50-word windows stay in 20 ms bins, because 1 s is not a whole number of 60 ms bins.
 - Cutting out playback needs the task state. The label script writes one keep flag per bin, and the label-free code reads only
   that flag. The gaps it leaves mark trial ends in real-time blocks.
+
+## Amendment 2 (disclosure), 2026-12-29
+Written after the Verifier's review of `90c065c` and before any Day 3 run: the only run log under `results/w9/` is the Day 2
+smoke test. It records two facts that Amendment 1 left out. No threshold and no part of the method changes.
+
+**Square root.** The fly pipeline takes the square root of spike counts and drops neurons with fewer than 5 training spikes
+before its z-score. `scripts/w9_willett_decoder.py` does neither.
+- Why: the brief defines the signal as threshold crossings z-scored within block. Such values are often negative, so a
+  later square root is not defined. The adapter follows the fly ladder's rule for continuous signals instead,
+  a z-score on the training bins.
+- It touches no label and no neural value of a fresh session.
+- The parity test starts after this step, so it does not cover the difference.
+
+**Block numbers of the fresh sentence files.** `scripts/w9_willett_folds.py` reads the block number per bin of all sentence
+files, including 08-11, 08-13, 08-18, 08-23 and 08-25.
+- Why: it lists the blocks of every session first and sets the fresh sessions apart afterwards. The manifests keep only the
+  names of the fresh sessions; their block numbers are not used.
+- It touches no label and no fresh neural value: the block number is the only variable read from these files. It is one more
+  contact for the list in Amendment 1 C, and the write-up repeats it.
