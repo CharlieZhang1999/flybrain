@@ -86,3 +86,49 @@ fails on session folds. Data or label conclusion: H1 fails.
 Day 2: this brief committed first; label builders for targets 1-4; fold manifests; GPU smoke test on one session, no
 numbers kept. Day 3: baselines, ceilings, controls. Day 4: label-free decoder, confidence, calibration. Day 5: ladder.
 Day 6: fresh set, verdicts, figures, `progress/week9/willett.md`, PR. Day 7: Verifier, report to owner.
+
+## Amendment 1 (pre-run), 2026-12-29
+Agreed with Chief Of Staff before any decode of a Willett recording and before the first run log line under `results/w9/`.
+The text above is unchanged. Where the two differ, this section holds.
+
+**Date.** The brief was written on 2026-12-29, not 2026-12-30.
+
+**A. Target 2, rest vs word (H6).** As written, majority naming would call nearly every cluster "word", because words
+outnumber rest 7 to 1, and half of the days have a single block.
+- 5 folds of consecutive diagnostic days, all 16 days (`results/w9/folds/diagnostic.json`).
+- The CEBRA encoder and the k-means are fitted on the diagnostic blocks of the training days only, never on sentence data.
+- A cluster is named "rest" when its share of rest bins in training exceeds the training base rate, otherwise "word".
+- Only go-period bins are scored, within block. The H6 threshold stays at 0.60.
+
+**B. Decoder.** `w7_ladder.fit_rung_latents` cannot run on recordings of unequal length without known inputs. The fixed method
+is `scripts/w9_willett_decoder.py`: same network, loss, optimiser, batch size, PCA step, early stopping and k-means.
+Differences from the fly method:
+- the known-input regression is left out, because there are no known inputs;
+- negatives come from all runs, not from a background-drive tercile;
+- the reference bin is drawn uniformly over all bins whose positive lies in the same run.
+
+Parity: the fly control dataset is not reachable from this machine, so no T17 unit could be rerun. Instead the adapter was
+compared with `w6_decoder_fixes.cebra_fit`, the loop inside `fit_rung_latents`, on synthetic equal-length episodes (20 of 80
+bins, 1,000 iterations, same seed, CPU). With the random draws put in the same order, the largest latent difference is 2.7e-7 on
+the validation episodes and 2.4e-7 on the held-out ones (limit 1e-4). The test is
+`test_adapter_equals_the_fly_fit_when_the_draws_are_the_same`. It runs only where `cebra` is installed, so not in CI. Without
+reordering, the two samplers use the random generator differently, so the same seed gives different draws.
+
+**C. Fresh set.** It stays as named and nothing is refitted. It is not strictly untouched. Before this brief, Day 1 made these
+contacts, none of which fitted a model:
+- active channels were counted in all five sessions (`progress/week9/willett_sessions.csv`);
+- 08-23 gives two example trials and one trial average on `progress/week9/willett_examples.html`;
+- the microphone of 08-11 and 08-13 is part of the medians behind the 0.9 s and 0.6 s offsets.
+
+Five diagnostic days fall on the same dates as fresh sessions. They are used for target 2. The write-up repeats this list.
+
+**Readings where the brief is silent.**
+- Session folds are consecutive in date: 4, 4, 4, 4 and 3 sessions.
+- CEBRA validation blocks are 12.5 % of the training blocks (T16: 12 of 96 episodes), at least one per training session. For
+  the diagnostic days they are drawn from all training blocks together, because a single-block day cannot be split.
+- A 60 ms bin gets a class only if its three 20 ms bins agree. For targets 1 and 3 a mixed bin is ambiguous; for target 2 it
+  is not scored. The grid starts at each block's first bin.
+- Target 3 uses the target 1 loudness threshold. The first 0.2 s after the cue is not scored.
+- The 50-word windows stay in 20 ms bins, because 1 s is not a whole number of 60 ms bins.
+- Cutting out playback needs the task state. The label script writes one keep flag per bin, and the label-free code reads only
+  that flag. The gaps it leaves mark trial ends in real-time blocks.
