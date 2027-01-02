@@ -1,0 +1,12 @@
+part,units,wall_s,gpu_reserved_mb,cpu_maxrss_mb
+t1_session_interrupted,35,110.0,,
+t1_session,15,73.9,19086,3552
+t1_session_gru,30,1085.4,4286,2396
+t2,30,5.2,478,1354
+t3_session,10,15.4,4880,2027
+t1_block,950,123.1,520,1477
+t1_block_gru_2of3,180,1557.8,692,1569
+t1_block_gru_0of3,210,1559.7,668,1568
+t1_block_gru_1of3,180,1569.4,674,1570
+t3_block,170,16.9,452,1405
+t4,20,145.3,0,1016
