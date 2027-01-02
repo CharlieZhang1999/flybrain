@@ -24,14 +24,27 @@ Word identity here means telling sounds apart. It does not show that the dog und
   (`w10_dog.clear`). Blanks are found on the raw signal of all six channels, before FCz is dropped. Tests cover this.
 - **Filter at blanks:** each stretch between blanks is filtered on its own, so that the jump to 0 does not leak into the EEG.
 - **Samples at the amplifier limit** (raw signal of any kept channel beyond 500,000 µV) do not enter the z-score mean and SD. They keep
-  their value, so no bin, window or trial is lost. A stretch with under 10 s of other samples uses all of its samples. This concerns one
-  stretch of 2_s9, one of 24_s3 and two of 24_s4. Only 24_s4 has sounds there, and T1, T2 and T3 leave that session out.
+  their value, so no bin, window or trial is lost. A stretch with under 10 s of other samples uses all of its samples for the mean
+  and SD, and is left out of label-free training (next section).
 - **Order of steps:** find blanks, filter, clip, z-score within recording part (`w10_dog.zscore`), 60 ms bins.
 - **Latents:** early-stopped CEBRA-Time with the T16/T17 settings, as adapted for recordings of unequal length in T20 Amendment 1 B.
 - **Hard decoder:** k-means with K = 16 on training bins, each cluster named by its majority training label (T18).
 - **Confidence:** as in T20.
 - **Scope:** everything is within one dog. Words differ between dogs, so there is no cross-dog word model.
 - **Transfer from Willett:** protocol, controls, scorer and ladder. No weights.
+
+### Left out of label-free training: four saturated stretches
+Under 10 s of each lies below the amplifier limit. They are 22,186 of the 896,149 development bins. No other stretch is left out. Label-free
+fits take their rows from `train60` in the feature files, which is False for these bins.
+
+| session | samples (start to stop) | samples in all | below the limit | 60 ms bins | sounds |
+|---|---|---|---|---|---|
+| 2_s9 | 801,102 to 1,305,053 | 503,951 (1,007.9 s) | 20 (0.04 s) | 16,798 | 0 |
+| 24_s3 | 257,750 to 265,700 | 7,950 (15.9 s) | 697 (1.4 s) | 265 | 0 |
+| 24_s4 | 5,950 to 7,320 | 1,370 (13.7 s) | 638 (6.4 s) | 228 | 0 |
+| 24_s4 | 16,360 to 45,730 | 29,370 (293.7 s) | 358 (3.6 s) | 4,895 | 5 |
+
+24_s4 is at 100 Hz, the others at 500 Hz. T1, T2 and T3 leave 24_s4 out, so no scored trial is affected.
 
 ### What label-free code may use
 - **Allowed:** `load_eeg`, its helpers, and the sound onset and offset markers. The label-free T2 run may cut its windows at the offset.

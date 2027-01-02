@@ -14,7 +14,8 @@ of fixed length. Steps, in the order of progress/week10/T21_dog_brief_DRAFT.md:
   4 clip        +-110 uV, for T1 and T2 only
   5 z-score     per channel and stretch, w10_dog.zscore. Samples where the raw signal of any kept channel is at the amplifier limit
                 (beyond 500,000 uV) do not enter the mean and SD. They keep their value, so no bin or window is lost.
-                A stretch with under 10 s of other samples uses all of its samples.
+                A stretch with under 10 s of other samples uses all of its samples, and label-free training leaves it out:
+                `train60` is False for its bins. Any label-free fit must take its rows from `train60`.
   6 bins        60 ms, from the first sample of each stretch, incomplete last bin dropped
 Channels: per dog from results/w10/folds/dogs.json. The N400 check needs all six channels, unclipped and in uV: `uv`.
 Fresh dogs have no entry in dogs.json and w10_dog refuses them, so nothing of them is ever built here.
@@ -53,6 +54,7 @@ class Clean:
     all_channels: list
     clipped: np.ndarray                                 # (kept channels,) share of usable samples beyond the clip
     fs: float
+    unsaturated: list = ()                              # samples below the amplifier limit in each stretch
 
 
 @lru_cache
@@ -111,18 +113,24 @@ def clean(path, skip_saturated=None):
     col = [rec.channels.index(c) for c in keep]
     uv = np.full(rec.x.shape, np.nan, np.float32)
     z = np.full((len(col), rec.x.shape[1]), np.nan, np.float32)
-    bad, over = np.ones(len(blank), bool), np.zeros(len(col))
+    bad, over, n_good = np.ones(len(blank), bool), np.zeros(len(col)), []
     for a, b in st:
         y = bandpass(rec.x[:, a:b].astype(np.float64), rec.fs)
         uv[:, a:b] = y
         over += (np.abs(y[col]) > CLIP_UV).sum(1)
-        rail = (np.abs(rec.x[col, a:b]) > RAIL).any(0) if skip else None
-        if skip and (~(rail | blank[a:b])).sum() < MIN_STRETCH_S * rec.fs:
-            rail = None                                 # too little signal left for a mean and SD
+        rail = (np.abs(rec.x[col, a:b]) > RAIL).any(0)
+        n_good.append(int((~(rail | blank[a:b])).sum()))
+        if not skip or n_good[-1] < MIN_STRETCH_S * rec.fs:
+            rail = None                                 # off, or too little signal left for a mean and SD
         z[:, a:b] = G.zscore(np.clip(y[col], -CLIP_UV, CLIP_UV), blank[a:b], rail)
         bad[a:b] = blank[a:b]
     usable = sum(b - a for a, b in st)
-    return Clean(uv, z, bad, st, list(keep), rec.channels, over / max(usable, 1), rec.fs)
+    return Clean(uv, z, bad, st, list(keep), rec.channels, over / max(usable, 1), rec.fs, n_good)
+
+
+def trainable(c):
+    """(stretches,) False where under 10 s lie below the amplifier limit: not for label-free training."""
+    return np.array([n >= MIN_STRETCH_S * c.fs for n in c.unsaturated], bool)
 
 
 def bin_starts(stretches, width):
@@ -164,7 +172,7 @@ def session_features(path, c=None):
     w, f = int(round(BIN_S * c.fs)), int(round(FINE_S * c.fs))
     s60, k60 = bin_starts(c.stretches, w)
     s20, k20 = bin_starts(c.stretches, f)
-    return dict(x60=bin_means(c.z, s60, w), start60=s60, stretch60=k60, width60=w, uv20=bin_means(c.uv, s20, f), start20=s20,
+    return dict(x60=bin_means(c.z, s60, w), start60=s60, stretch60=k60, train60=trainable(c)[k60], width60=w, uv20=bin_means(c.uv, s20, f), start20=s20,
                 stretch20=k20, win_late=windows(c, G.sound_off(path), True), win_early=windows(c, G.sound_on(path), False),
                 channels=np.array(c.channels), all_channels=np.array(c.all_channels), clipped=c.clipped, fs=c.fs)
 

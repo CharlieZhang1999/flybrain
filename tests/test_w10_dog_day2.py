@@ -83,7 +83,12 @@ def test_saturated_samples_stay_out_of_the_mean_and_sd_only(monkeypatch):
     assert np.allclose(b.z[:, :20000].mean(1), 0, atol=1e-3) and not np.allclose(a.z[:, :20000], b.z[:, :20000], atol=1e-2)
     assert np.isfinite(a.z[:, sat]).all() and not a.bad[sat].any() and np.array_equal(a.bad, b.bad)                # nothing is dropped
     assert np.array_equal(a.z[:, 20600:], b.z[:, 20600:]) and np.array_equal(a.uv, b.uv, equal_nan=True)
-    x[1, 1000:20000] = 551000                                      # 2 s of other samples left: all are used
+    assert FE.trainable(a).all() and FE.session_features(p, a)['train60'].all()
+    x[1, 1000:20000] = 551000                                      # 2 s of other samples left: all are used, none for training
+    c = FE.clean(p)
+    d = FE.session_features(p, c)
+    assert c.unsaturated == [1000, 39400] and FE.trainable(c).tolist() == [False, True]
+    assert np.array_equal(d['train60'], d['stretch60'] == 1) and FE.trainable(FE.clean(p, skip_saturated=False)).tolist() == [False, True]
     assert np.array_equal(FE.clean(p).z, FE.clean(p, skip_saturated=False).z, equal_nan=True)
     x[3, 5000:9000], x[1, 1000:20000] = 551000, 0                   # FCz is not a kept channel
     assert np.array_equal(FE.clean(p).z, FE.clean(p, skip_saturated=False).z, equal_nan=True)
@@ -195,6 +200,23 @@ def test_real_pipeline_calls_every_step(monkeypatch):
     w = int(d['width60'])
     assert not blank[d['start60'][:, None] + np.arange(w)].any() and np.isfinite(d['x60']).all()
     assert np.abs(d['x60'].mean(0)).max() < 0.05
+
+
+def test_real_stretches_left_out_of_label_free_training():
+    """The four named in the brief, and no other."""
+    files = FE.development_files()
+    if not files or not all(FE.feature_path(p.stem).exists() for p in files):
+        pytest.skip('features not built')
+    found, bins = {}, 0
+    for p in files:
+        with np.load(FE.feature_path(p.stem)) as d:
+            bins += len(d['train60'])
+            for k in np.unique(d['stretch60'][~d['train60']]):
+                mine = d['stretch60'] == k
+                assert not d['train60'][mine].any()
+                found[p.stem, int(d['start60'][mine][0])] = int(mine.sum())
+    assert found == {('2_s9', 801102): 16798, ('24_s3', 257750): 265, ('24_s4', 5950): 228, ('24_s4', 16360): 4895}
+    assert (sum(found.values()), bins) == (22186, 896149)
 
 
 def test_real_labels_line_up():
