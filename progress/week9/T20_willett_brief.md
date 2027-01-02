@@ -179,3 +179,36 @@ that rest vs word was not recovered clearly better than by total activity.
   that are scored. The encoder and the k-means still see all bins of the training days' diagnostic blocks.
 - A cluster whose share equals the base rate, or with no training go bin, is named "word".
 - The fold score is the mean over test blocks of the balanced accuracy within the block, as for the Day 3 baselines.
+
+## Amendment 4 (readings for the ladder), 2027-01-01
+Agreed in outline with Chief Of Staff on 2027-01-01, after the Day 4 results and before the first run of the ladder: no run log
+under `results/w9/ladder/` exists yet. No rung, hypothesis or threshold changes. It fixes what the ladder section leaves open.
+
+**Units.** Target 1, session folds, development sessions. Draw j of the channel rungs goes with CEBRA seed j, so every rung has
+5 folds x 3 seeds = 15 label-free units on the real recording and 15 on the surrogate. Each draw is taken from all 128 channels,
+independently of the other rungs, as in T17. The 128-channel rung is not run again: its values are those of Days 3 and 4.
+
+**Signals.** Every rung starts from the input of the 128-channel rung: `tx2` z-scored within block, 60 ms bins. The surrogate rolls
+the 128 channels first, with the lags of Days 3 and 4, and the rung's transform follows.
+- Pooled: the sum over the 64 channels of each array. All channels weigh the same, because they are z-scored before the sum.
+- EEG-like: T17's white noise on the two pooled signals, SD = SD(signal over all development bins) / sqrt(SNR), one noise draw
+  per rung. With only two signals this is noisier pooling; no electrode geometry is modelled, unlike in T17.
+- Blood-flow-like: T17's gamma kernel (peak 1.5 s, 6 s long, causal) on the pooled signals within each run, then means over 8
+  bins (0.48 s; T17 0.5 s), because 0.5 s is not a whole number of 60 ms bins. Before a run starts, the signal is held at its
+  mean over the first 0.48 s. An incomplete last sample is dropped. As in T17, a sample takes the majority class of its bins, no
+  correction is made for the delay of the kernel, and CEBRA has receptive field 1 and a time offset of one sample. A sample whose
+  majority is ambiguous is not scored.
+
+**Decoder.** As on Day 4: z-score, PCA (at most 50 components), CEBRA d 32, k-means 16. T17 chose the output dimension per rung;
+here it stays at 32, because the brief allows no tuning on Willett.
+
+**Supervised.** The set of Day 3: logistic on the real recording, with shifted labels and on the surrogate; biGRU on the real
+recording and with shifted labels. "Both controls" means shifted labels for the supervised models and the surrogate for the
+label-free decoder. On the blood-flow rung the biGRU reads 10 samples (4.8 s, as elsewhere).
+
+**Verdicts.** H3: on every rung, 128 channels included, mean real - mean surrogate > the larger of the two SDs over folds. H4:
+label-free on 8 channels, bacc - 0.5 >= 30 % of (0.949 - 0.5), so bacc >= 0.635. H5 gets no verdict on Day 5: its values on the
+development sessions are reported per rung, and the verdict follows on Day 6.
+
+**Cost.** Estimate per rung: 50 min label-free and 20 min supervised, about 8.2 h in all, one process at a time. A rung that runs past
+1.5 times its estimate is reported.
