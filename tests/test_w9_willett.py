@@ -19,7 +19,8 @@ from scripts import w9_willett as W
 from scripts import w9_willett_fetch as F
 from scripts import w9_willett_voice as V
 
-LABEL_VARS = {*W.TIMING_KEYS, *W.TEXT_KEYS, *W.CUE_KEYS, *W.OTHER_LABEL_KEYS}
+LABEL_VARS = {*W.TIMING_KEYS, *W.TEXT_KEYS, *W.CUE_KEYS, *W.OTHER_LABEL_KEYS,
+              'decoderOutput', 'ngramPartialOutput', 'ngramFinalOutput'}
 LABEL_FREE = [W.session_files, W._present, W._read, W._blocks, W.load_neural, W.rebin, W.segments]
 
 

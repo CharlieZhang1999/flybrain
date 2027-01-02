@@ -1,0 +1,2 @@
+unit,session,train_bins,test_bins,iterations,prepare_s,cebra_s,embed_cluster_s,wall_s,gpu_allocated_mb,gpu_reserved_mb,cpu_maxrss_mb
+smoke,t12.2022.05.17_sentences,82105,21054,4750,2.6,19.6,1.7,23.9,46,54,2164
