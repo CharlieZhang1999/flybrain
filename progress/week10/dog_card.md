@@ -143,7 +143,7 @@ Folds for the other 22 dogs are in `results/w10/folds/dogs.json`. No fold has be
 The rule puts both in the wrong place. It puts a join at the largest one-sample jump. In these two that jump is weak: 6 and 8 times the
 median step. At the other joins it is 12 to 1,700 times, except the first join of 6_s1 (8). The 50 Hz mains hum gives a second,
 independent sign: its phase breaks where two recordings meet. At the other 29 joins of the 500 Hz files the phase breaks at the
-rule's join too; in 12_s1 and 20_s1 the phase is noisy, so there it says little.
+rule's join too. In 12_s1, 12_s3 and 20_s1 this evidence is weak, but the jump itself is clear (58, 172 and 735 times).
 
 | session | the rule's join | what is there | real join | evidence |
 |---|---|---|---|---|

@@ -7,7 +7,7 @@ files together; a function is followed separately for every combination of kinds
   - a slice, or any function that is not a plain container (np.diff, np.ediff1d, np.arange, slice, sum, ...).
 Indexing with a time gives data, not a time, so x[:, off - 500:off] is fine. The scan is deliberately strict: it also reports
 things like the gap to the next sound. A function under another name (import ... as, f = np.diff, also where a local name
-equals the name of another function) is followed to what it stands for. It cannot see names built at run time (getattr with a computed string, eval)."""
+equals the name of another function, or the default of a parameter) is followed to what it stands for. It cannot see names built at run time (getattr with a computed string, eval)."""
 import ast
 
 SOURCES = {'sound_on': 'on', 'sound_off': 'off'}
@@ -24,10 +24,24 @@ def _name(f):
     return getattr(f, 'attr', getattr(f, 'id', ''))
 
 
+def _params(node):
+    a = getattr(node, 'args', None)
+    return [] if a is None else [p.arg for p in [*a.posonlyargs, *a.args, *a.kwonlyargs]]
+
+
+def _defaults(node):
+    """[(parameter, default value)] of a function or lambda."""
+    a = getattr(node, 'args', None)
+    if a is None:
+        return []
+    place = [*a.posonlyargs, *a.args]
+    return [*zip(place[len(place) - len(a.defaults):], a.defaults), *[(p, d) for p, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]]
+
+
 class _Scope:
     def __init__(self, file, name, node, params):
         self.file, self.name, self.node, self.params = file, name, node, params
-        self.names, self.returns = {'#' + p: {'?'} for p in params}, set()      # a parameter may be any function
+        self.names, self.returns = {'#' + p: {'?'} for p in _params(node)}, set()      # a parameter may be any function
 
 
 def _bound(names, name):
@@ -178,6 +192,8 @@ class Scan:
             todo += [c for c in ast.iter_child_nodes(n) if not isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef))]
 
     def _propagate(self, s):
+        for p, value in _defaults(s.node):              # def h(p, f=G.sound_on): f keeps its default in every copy
+            self._bind(ast.Name(p.arg), value, s.names)
         for n in self._own(s):
             if isinstance(n, ast.Assign):
                 for t in n.targets:

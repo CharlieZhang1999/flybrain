@@ -26,6 +26,7 @@ results/**
 !results/w10/features/
 results/w10/features/*
 !results/w10/features/clipped_share.csv
+!results/w10/summary/
 !results/w10/labels/
 results/w10/labels/*
 !results/w10/labels/class_counts.csv
