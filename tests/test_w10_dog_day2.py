@@ -205,9 +205,8 @@ def test_committed_class_counts():
         kept[r['dog']] = a + r['t3_match_kept'], b + r['t3_mismatch_kept']
     enough = sorted(d for d, v in kept.items() if min(v) >= N4.MIN_TRIALS)
     assert enough == [0, 1, 2, 5, 7, 8, 12, 16, 20, 21, 22, 23, 25, 26, 27, 28]
-    brief = (G.ROOT / 'progress' / 'week10' / 'T21_dog_brief_DRAFT.md')
-    if brief.exists():
-        assert f'{len(enough)} of 22 have' in brief.read_text()
+    brief, = (G.ROOT / 'progress' / 'week10').glob('T21_dog_brief*.md')                # the draft, or the locked brief
+    assert f'{len(enough)} of 22 have' in brief.read_text()
 
 
 def test_committed_clipped_share():
@@ -248,6 +247,30 @@ def test_real_pipeline_calls_every_step(monkeypatch):
     w = int(d['width60'])
     assert not blank[d['start60'][:, None] + np.arange(w)].any() and np.isfinite(d['x60']).all()
     assert np.abs(d['x60'].mean(0)).max() < 0.05
+
+
+OPENED = []
+
+
+def test_real_feature_build_opens_no_label_file():
+    import sys
+    p = G.DATA / '28_s3.vhdr'
+    if not p.exists():
+        pytest.skip('dog data not downloaded')
+    seen = []
+    if not OPENED:                                                 # an audit hook cannot be removed, so there is one and it can be off
+        OPENED.append(None)
+        sys.addaudithook(lambda name, a: OPENED[0].append(str(a[0])) if name == 'open' and OPENED[0] is not None else None)
+    OPENED[0] = seen
+    try:
+        FE.session_features(p)
+        files = list(seen)
+        if LA.LAB.exists() and (LA.LAB / '28_s3.npz').exists():
+            LA.load('28_s3')                                       # the hook does see a label file
+            assert any('labels' in f for f in seen[len(files):])
+    finally:
+        OPENED[0] = None
+    assert any('28_s3.eeg' in f for f in files) and not any('labels' in f or 'class_counts' in f for f in files)
 
 
 def test_real_stretches_left_out_of_label_free_training():

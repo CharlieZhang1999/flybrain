@@ -195,7 +195,7 @@ LENGTH_ALLOWED = {
     ('w10_dog_labels', 'sound_seconds'): 'label side: input of baseline (e)',
 }
 DESCRIPTIVE = {'w10_dog_folds', 'w10_dog_page', 'w10_dog_survey'}                    # no features, no scores
-LABEL_SIDE = DESCRIPTIVE | {'w10_dog_labels', 'w10_dog_baselines', 'w10_dog_n400'}
+LABEL_SIDE = DESCRIPTIVE | {'w10_dog_labels', 'w10_dog_baselines', 'w10_dog_n400', 'w10_dog_summary'}
 
 
 def w10_sources():
@@ -270,6 +270,16 @@ def test_the_scan_sees_module_code_and_other_files():
     assert ('m', 'gap') in Scan(two).uses()
 
 
+def test_the_scan_follows_default_arguments():
+    for head in ('def h(p, f=G.sound_on, g=G.sound_off)', 'def h(p, *, f=G.sound_on, g=G.sound_off)'):
+        assert ('m', 'h') in Scan({'m': f'{head}:\n    return g(p) - f(p)\n'}).uses()
+        assert ('m', 'h') in Scan({'m': f'{head}:\n    return g(p) - f(p)\nv = h(3)\n'}).uses()
+    assert ('m', 'h') in Scan({'m': 'A, B = G.sound_on, G.sound_off\ndef h(p, f=A, g=B):\n    return g(p) - f(p)\n'}).uses()
+    assert Scan({'m': 'h = lambda p, f=G.sound_on, g=G.sound_off: g(p) - f(p)\n'}).uses()
+    assert ('m', 'h') in Scan({'m': 'def h(a, b, d=np.diff):\n    return d([a, b])\nv = h(G.sound_on(p), G.sound_off(p))\n'}).uses()
+    assert not Scan({'m': 'def h(p, f=G.sound_off, n=500):\n    return f(p) - n\n'}).uses()
+
+
 def test_the_scan_follows_module_and_import_aliases():
     minus = "['sound_off_sample'] - {0}(p)['sound_on_sample']\n"
     for head, name in (('LEAK = G.events\n', 'LEAK'), ('from scripts.w10_dog import events as ev\n', 'ev')):
@@ -279,21 +289,26 @@ def test_the_scan_follows_module_and_import_aliases():
 
 
 # Every way into the labels. `events`, `markers` and `is_object` may be named in their own bodies in w10_dog.py and nowhere else there.
-LABEL_NAMES = {'events', 'markers', 'is_object', 'w10_dog_labels', 'w10_dog_baselines', 'w10_dog_n400', 'Trigger'}
+LABEL_NAMES = {'events', 'markers', 'is_object', 'Trigger'} | LABEL_SIDE
 RUN_TIME = {'eval', 'exec', 'globals', 'locals', 'vars', '__dict__', 'import_module', '__import__', '*'}
 
 
 def label_access(text, own=()):
-    """Lines of a label-free file that name a label function, anywhere: module level, import, alias, string, or a name built at run
-    time. `own`: functions whose bodies are label side."""
+    """Lines of a label-free file that name a label function or module, or a path under results/w10/labels/, anywhere: module level,
+    import, alias, string, or a name built at run time. `own`: functions whose bodies are label side."""
     tree = ast.parse(text)
     skip = {id(n) for f in tree.body if isinstance(f, ast.FunctionDef) and f.name in own for n in ast.walk(f)}
+    docs = {id(f.body[0].value) for f in ast.walk(tree) if isinstance(f, (ast.Module, ast.FunctionDef, ast.ClassDef))
+            and ast.get_docstring(f) is not None}
     hit = []
-    for n in (n for n in ast.walk(tree) if id(n) not in skip):
+    for n in (n for n in ast.walk(tree) if id(n) not in skip | docs):
         names = {getattr(n, a, None) for a in ('id', 'attr', 'value')} if not isinstance(n, ast.alias) else set(n.name.split('.'))
+        names |= set((getattr(n, 'module', None) or '').split('.')) if isinstance(n, ast.ImportFrom) else set()
         names = {v for v in names if isinstance(v, str)}
+        text = n.value if isinstance(n, ast.Constant) and isinstance(n.value, str) else ''
+        path = 'labels' in text or 'class_counts' in text or '**' in text or getattr(n, 'attr', '') in ('rglob', 'walk', 'LAB')
         computed = isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'getattr' and not isinstance(n.args[1], ast.Constant)
-        if names & (LABEL_NAMES | RUN_TIME) or computed:
+        if names & (LABEL_NAMES | RUN_TIME) or computed or path:
             hit.append(n.lineno)
     return hit
 
@@ -308,7 +323,12 @@ def test_label_free_files_never_name_a_label_function():
 
 @pytest.mark.parametrize('plant', ['LEAK = G.events', 'from scripts.w10_dog import events as ev', 'from scripts.w10_dog import *',
                                    "LEAK = getattr(G, 'events')", "LEAK = getattr(G, 'eve' + 'nts')", "LEAK = vars(G)['events']",
-                                   'from scripts import w10_dog_labels as q', 'def h(p):\n    return G.markers(p)'])
+                                   'from scripts import w10_dog_labels as q', 'from scripts.w10_dog_labels import load as q',
+                                   'import scripts.w10_dog_labels as q', 'from scripts.w10_dog_labels import LAB',
+                                   "q = np.load(OUT / 'labels' / '21_s1.npz')", "q = np.load('results/w10/labels/21_s1.npz')",
+                                   "def h(s):\n    return np.load(f'{OUT}/labels/{s}.npz')", "q = open(OUT / 'labels/class_counts.csv').read()",
+                                   "q = list(OUT.rglob('*.npz'))", "q = list(OUT.glob('**/*.npz'))", 'def h(p, f=G.events):\n    return f(p)',
+                                   'def h(p):\n    return G.markers(p)'])
 def test_label_plants_are_seen(plant):
     text = w10_sources()['w10_dog_features'] + '\n\n' + plant + '\n'
     assert label_access(text)
