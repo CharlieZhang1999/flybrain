@@ -151,3 +151,31 @@ files, including 08-11, 08-13, 08-18, 08-23 and 08-25.
   names of the fresh sessions; their block numbers are not used.
 - It touches no label and no fresh neural value: the block number is the only variable read from these files. It is one more
   contact for the list in Amendment 1 C, and the write-up repeats it.
+
+## Amendment 3 (owner decisions), 2027-01-01
+Decided by the owner on 2027-01-01, after the Day 3 results (`results/figures/w9/baselines/summary.md`) and before any
+label-free run on Willett: no run log of a label-free unit exists yet. The owner knew the Day 3 numbers below. No
+pre-registered threshold changes.
+
+**A. The ceiling in H2 is confirmed.** H2 asks for the ceiling - 0.12 and for baseline (a) + 0.05, but does not name the
+supervised model. The rule stays as `scripts/w9_baselines.py` fixed it before the first Day 3 run: the better of the two, by
+its mean over folds. That is the biGRU.
+
+| ceiling | session folds | H2 bar, session folds | block folds | H2 bar, block folds | role |
+|---|---|---|---|---|---|
+| biGRU | 0.969 | 0.849 | 0.996 | 0.876 | the H2 verdict |
+| L2 logistic | 0.854 | 0.804 | 0.948 | 0.828 | secondary, reported beside it, not a pass line |
+
+Context: the biGRU reads windows of 4.8 s and probably uses the regular trial timing as well; time since trial start alone
+scores 0.953 on session folds. The logistic reads one 60 ms bin, CEBRA 10 bins (0.6 s).
+
+**B. H6 gets a secondary bar.** H6 keeps its threshold and its verdict at 0.60. On Day 3, baseline (a), one threshold on
+total activity, already reached 0.606 on target 2. A secondary bar of baseline (a) + 0.05 = 0.656 is therefore reported
+beside the verdict. It was set after Day 3 and is labelled so. If H6 passes and the secondary bar fails, the write-up says
+that rest vs word was not recovered clearly better than by total activity.
+
+**C. Readings for target 2**, which fill gaps in Amendment 1 A.
+- The rest share of a cluster and the base rate are taken over the go-period bins of the training days, the same kind of bins
+  that are scored. The encoder and the k-means still see all bins of the training days' diagnostic blocks.
+- A cluster whose share equals the base rate, or with no training go bin, is named "word".
+- The fold score is the mean over test blocks of the balanced accuracy within the block, as for the Day 3 baselines.
