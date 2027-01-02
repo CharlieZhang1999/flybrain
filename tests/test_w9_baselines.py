@@ -89,7 +89,7 @@ def test_rolled_trials_keep_windows_and_counts():
 
 def test_surrogate_keeps_each_channel_and_breaks_alignment():
     d = _toy()
-    s = B.surrogate(d.X, d.block, np.random.default_rng(0))
+    s = B.FE.surrogate(d.X, d.block, np.random.default_rng(0))
     for b in np.unique(d.block):
         i = d.block == b
         assert np.array_equal(np.sort(s[i], 0), np.sort(d.X[i], 0)) and not (s[i] == d.X[i]).all(1).any()

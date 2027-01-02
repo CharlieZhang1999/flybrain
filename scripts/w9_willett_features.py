@@ -97,3 +97,13 @@ def runs(path, fresh_ok=False):
     if len(keep) != len(blocks):
         raise ValueError(f'{path}: keep flag has {len(keep)} bins, recording has {len(blocks)}')
     return split_runs(np.concatenate(nd.x), blocks, keep)
+
+
+def surrogate(X, block, rng):
+    """Each channel rolled by its own random lag within block."""
+    out = np.empty_like(X)
+    for b in np.unique(block):
+        i = np.flatnonzero(block == b)
+        lag = rng.integers(1, len(i), X.shape[1])
+        out[i] = np.take_along_axis(X[i], (np.arange(len(i))[:, None] - lag) % len(i), 0)
+    return out

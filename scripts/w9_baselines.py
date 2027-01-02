@@ -139,16 +139,6 @@ def roll_trials(y, block, trial, rng):
     return out
 
 
-def surrogate(X, block, rng):
-    """Each channel rolled by its own random lag within block."""
-    out = np.empty_like(X)
-    for b in np.unique(block):
-        i = np.flatnonzero(block == b)
-        lag = rng.integers(1, len(i), X.shape[1])
-        out[i] = np.take_along_axis(X[i], (np.arange(len(i))[:, None] - lag) % len(i), 0)
-    return out
-
-
 def windows(group):
     """(n, WIN) row numbers of back-to-back windows inside each run of equal `group`; -1 pads the last one."""
     out = []
@@ -200,7 +190,7 @@ class Data:
         return (roll_trials if self.target == 't2' else roll_labels)(self.y, self.group, self.trial, rng)
 
     def surrogate(self, seed):
-        return surrogate(self.X, self.group, np.random.default_rng([bl.SEED, 2, seed]))
+        return FE.surrogate(self.X, self.group, np.random.default_rng([bl.SEED, 2, seed]))
 
 
 def dev_sentences(target='t1'):
