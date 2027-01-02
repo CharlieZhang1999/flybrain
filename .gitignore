@@ -23,6 +23,9 @@ results/**
 !results/w10/
 !results/w10/folds/
 !results/w10/folds/*.json
+!results/w10/features/
+results/w10/features/*
+!results/w10/features/clipped_share.csv
 !results/w10/labels/
 results/w10/labels/*
 !results/w10/labels/class_counts.csv

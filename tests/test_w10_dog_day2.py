@@ -170,6 +170,25 @@ def test_committed_class_counts():
         assert sum(r[f't2_late_word{w}'] for w in range(1, 6)) == r['t2_late'] <= r['sounds']
         assert r['t3_match_kept'] <= r['t3_match'] and r['t3_mismatch_kept'] <= r['t3_mismatch']
     assert sum(r['t2_late'] for r in rows) == 3279
+    kept = {}
+    for r in rows:
+        a, b = kept.get(r['dog'], (0, 0))
+        kept[r['dog']] = a + r['t3_match_kept'], b + r['t3_mismatch_kept']
+    enough = sorted(d for d, v in kept.items() if min(v) >= N4.MIN_TRIALS)
+    assert enough == [0, 1, 2, 5, 7, 8, 12, 16, 20, 21, 22, 23, 25, 26, 27, 28]
+    brief = (G.ROOT / 'progress' / 'week10' / 'T21_dog_brief_DRAFT.md')
+    if brief.exists():
+        assert f'{len(enough)} of 22 have' in brief.read_text()
+
+
+def test_committed_clipped_share():
+    with open(G.ROOT / 'results' / 'w10' / 'features' / 'clipped_share.csv') as f:
+        rows = {r['dog']: r for r in csv.DictReader(f)}
+    table = FE.dog_table(FE.DOGS)
+    assert set(rows) == set(table)
+    for dog, r in rows.items():
+        assert {c for c in ('F7', 'Fz', 'F8', 'A1', 'Cz') if r[c]} == set(table[dog]['channels'])
+        assert all(0 <= float(r[c]) <= 1 for c in table[dog]['channels'])
 
 
 # ---------------------------------------------------------------- the real pipeline on one real session
@@ -300,6 +319,45 @@ def test_t1_shift_is_at_least_a_whole_trial():
             assert len(set(lag)) == 1 and 50 <= lag[0] <= 1150
 
 
+def test_a_regular_trial_pace_gives_shifts_in_phase():
+    """Trials at a fixed pace (50 bins), one session: most shifts stay predictable from the signal. Irregular pauses cure it."""
+    def one_session(pause):
+        d = t1_data(3, sounds=60)
+        keep = d.ses == 0
+        d = BL.Data(d.X[keep], d.y[keep], d.ses[keep], d.pos[keep], d.group[keep], d.extra[keep], ['21_s1'], d.channels, 't1')
+        n = np.random.default_rng(5).integers(0, pause + 1, 60)
+        i = np.concatenate([np.r_[50 * k:50 * k + 50, np.full(n[k], 50 * k + 49)] for k in range(60)])      # more bins without a class
+        q = BL.replace(d, X=d.X[i], y=d.y[i], ses=d.ses[i], pos=d.pos[i], group=d.group[i], extra=d.extra[i])
+        q.X[q.y == -1] = np.random.default_rng(6).normal(size=(int((q.y == -1).sum()), 5))
+        return q
+    plan = dict(scheme='leave-block-out', folds=[dict(test=[12 * k, 12 * k + 12]) for k in range(5)])
+    d = one_session(0)
+    assert BL.evaluate(d, plan, 'logistic')['bacc'] > 0.9
+    s, lag = [], []
+    for seed in BL.SHIFTS:
+        q = BL.shifted(d, seed)
+        s.append(BL.evaluate(q, plan, 'logistic')['bacc'])
+        lag.append(next(k for k in range(50) if np.array_equal(np.roll(d.y, k), q.y)))
+    s, off = np.array(s), np.minimum(lag, 50 - np.array(lag))      # bins away from being in phase
+    assert (off <= 6).any() and s[off <= 6].min() > 0.75           # in phase: far above chance although the labels are shifted
+    assert np.ptp(s) > 0.2 and abs(s.mean() - 0.5) > 0.03          # one shift, or this dog alone, would mislead
+    r = np.array([BL.evaluate(BL.shifted(one_session(50), k), plan, 'logistic')['bacc'] for k in BL.SHIFTS])
+    assert abs(r.mean() - 0.5) < abs(s.mean() - 0.5)
+
+
+def test_hd1_uses_ten_shifts_and_the_median_over_dogs():
+    def dog(real, shifts):
+        return [dict(model='logistic', control='real', bacc=real), dict(model='f7f8', control='shift', bacc=0.9),
+                *[dict(model='logistic', control='shift', bacc=v) for v in shifts]]
+    flat, odd = [0.49, 0.51] * 5, [0.9, 0.7] * 5
+    r = BL.hd1({1: dog(0.8, flat), 2: dog(0.75, flat), 3: dog(0.72, odd)})
+    assert r['passed'] and r['shift'] == pytest.approx(0.5) and r['dogs'][3]['shift_max'] == 0.9 and r['dogs'][3]['shift_sd'] > 0.1
+    assert not BL.hd1({1: dog(0.8, flat), 2: dog(0.75, odd), 3: dog(0.72, odd)})['control_ok']
+    assert not BL.hd1({1: dog(0.6, flat)})['passed'] and BL.hd1({1: dog(0.6, flat)})['control_ok']
+    with pytest.raises(ValueError, match='9 shifts'):
+        BL.hd1({1: dog(0.8, flat[:9])})
+
+
 def test_t2_baselines_find_a_planted_word_and_the_controls_do_not():
     d = t2_data()
     s = {m: BL.evaluate(d, SESSIONS, m)['bacc'] for m in ('majority', 'length', 'length_nn', 'logistic')}
@@ -363,6 +421,7 @@ def test_run_lists_every_model_and_control(monkeypatch):
     rows = BL.run(t1_data(), SESSIONS, log=lambda m: None)
     got = {(r['model'], r['control'], r['seed']) for r in rows}
     assert {(m, 'real', 0) for m in BL.MODELS['t1']} <= got and {('logistic', c, s) for c in ('shift', 'surrogate') for s in (0, 1, 2)} <= got
+    assert sorted(s for m, c, s in got if (m, c) == ('logistic', 'shift')) == list(range(10))
 
 
 # ---------------------------------------------------------------- lock

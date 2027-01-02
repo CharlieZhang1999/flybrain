@@ -6,7 +6,8 @@ files together; a function is followed separately for every combination of kinds
   - any arithmetic or bit operation, comparison or and/or (this covers off + (-on) and masks (t >= on) & (t < off)),
   - a slice, or any function that is not a plain container (np.diff, np.ediff1d, np.arange, slice, sum, ...).
 Indexing with a time gives data, not a time, so x[:, off - 500:off] is fine. The scan is deliberately strict: it also reports
-things like the gap to the next sound. It cannot see names built at run time (getattr with a computed string, eval)."""
+things like the gap to the next sound. A function under another name (import ... as, f = np.diff, also where a local name
+equals the name of another function) is followed to what it stands for. It cannot see names built at run time (getattr with a computed string, eval)."""
 import ast
 
 SOURCES = {'sound_on': 'on', 'sound_off': 'off'}
@@ -26,7 +27,13 @@ def _name(f):
 class _Scope:
     def __init__(self, file, name, node, params):
         self.file, self.name, self.node, self.params = file, name, node, params
-        self.names, self.returns = {}, set()
+        self.names, self.returns = {'#' + p: {'?'} for p in params}, set()      # a parameter may be any function
+
+
+def _bound(names, name):
+    """What a called name stands for, as bound in this scope or by an import: a set of function names, {'?'} if unknown, or None
+    if it is not bound there."""
+    return names.get('#' + name)
 
 
 class Scan:
@@ -43,8 +50,11 @@ class Scan:
                     self._scope(file, n.name, n)
                 elif isinstance(n, ast.Assign) and isinstance(n.value, ast.Lambda) and isinstance(n.targets[0], ast.Name):
                     self._scope(file, n.targets[0].id, n.value)
-        self.alias = {a.asname: a.name for text in sources.values() for n in ast.walk(ast.parse(text))
-                      if isinstance(n, ast.ImportFrom) for a in n.names if a.asname}
+        for s in list(self.scopes):                     # import x as y, per file
+            if s.name == '<module>':
+                for n in (n for n in ast.walk(s.node) if isinstance(n, ast.ImportFrom)):
+                    for a in (a for a in n.names if a.asname):
+                        self._add(s.names, '#' + a.asname, {a.name})
         while self.grew:
             self.grew = False
             for s in list(self.scopes):
@@ -64,7 +74,7 @@ class Scan:
         key = id(base.node), tuple(sorted((p, tuple(sorted(k))) for p, k in given.items() if k))
         if key not in self.copies:
             s = _Scope(base.file, base.name, base.node, base.params)
-            s.names = {k: set(v) for k, v in base.names.items() if k.startswith('.')} | {p: set(k) for p, k in given.items() if k}
+            s.names = {k: set(v) for k, v in base.names.items() if k[0] in '.#'} | {p: set(k) for p, k in given.items() if k}
             self.copies[key] = s
             self.scopes.append(s)
             self.grew = True
@@ -81,8 +91,7 @@ class Scan:
             return set()
         k = lambda *xs: set().union(*[self.kinds(x, names) for x in xs]) if xs else set()     # noqa: E731
         if isinstance(n, ast.Name):
-            src = SOURCES.get(self.alias.get(n.id, n.id))
-            return names.get(n.id, set()) | ({src} if src else set())
+            return names.get(n.id, set()) | {SOURCES[f] for f in _bound(names, n.id) or {n.id} if f in SOURCES}
         if isinstance(n, ast.Attribute):
             src = SOURCES.get(n.attr)
             return k(n.value) | names.get('.' + n.attr, set()) | ({src} if src else set())
@@ -92,22 +101,8 @@ class Scan:
             field = [FIELDS.get(c.value, set()) for c in ast.walk(n.slice) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
             return k(n.value).union(*field) | (k(n.slice) if _name(n.value) in ('r_', 'c_') else set())
         if isinstance(n, ast.Call):
-            f = _name(n.func)
-            f = self.alias.get(f, f)
             args = [*n.args, *[w.value for w in n.keywords]]
-            if f == '_raw_sound_on':
-                return {'off'} if any(isinstance(a, ast.Constant) and a.value == 3 for a in args) else {'on'}
-            if f == 'getattr' and len(args) > 1 and isinstance(args[1], ast.Constant) and args[1].value in SOURCES:
-                return {SOURCES[args[1].value]}
-            if isinstance(n.func, ast.Call) and _name(n.func.func) == 'getattr':
-                return k(n.func)
-            if f in NO_KIND:
-                return set()
-            if f in SOURCES:
-                return {SOURCES[f]}
-            if f in self.by_name:
-                return set().union(*[s.returns for s in self._called(n, names)])
-            return k(n.func, *args)
+            return set().union(*[self._call_kinds(n, f, args, names, k) for f in self._targets(n, names)])
         if isinstance(n, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
             return k(n.elt)
         if isinstance(n, ast.DictComp):
@@ -118,6 +113,33 @@ class Scan:
             return set()
         return k(*ast.iter_child_nodes(n))
 
+    def _targets(self, n, names):
+        """The function names a call may reach. '?' is unknown and treated strictly."""
+        seen, todo = set(), [_name(n.func)]
+        if not isinstance(n.func, ast.Name):
+            return set(todo)
+        while todo:                                     # an alias of an alias
+            f = todo.pop()
+            if f not in seen:
+                seen.add(f)
+                todo += _bound(names, f) or ()
+        return {f for f in seen if not _bound(names, f) or f in _bound(names, f)}
+
+    def _call_kinds(self, n, f, args, names, k):
+        if f == '_raw_sound_on':
+            return {'off'} if any(isinstance(a, ast.Constant) and a.value == 3 for a in args) else {'on'}
+        if f == 'getattr' and len(args) > 1 and isinstance(args[1], ast.Constant) and args[1].value in SOURCES:
+            return {SOURCES[args[1].value]}
+        if isinstance(n.func, ast.Call) and _name(n.func.func) == 'getattr':
+            return k(n.func)
+        if f in NO_KIND:
+            return set()
+        if f in SOURCES:
+            return {SOURCES[f]}
+        if f in self.by_name:
+            return set().union(*[s.returns for s in self._called(n, names, f)])
+        return k(n.func, *args)
+
     # ---- assignments, calls, returns
     def _bind(self, target, value, names, kind=None):
         if kind is None and isinstance(value, ast.Call) and _name(value.func) == 'zip' and isinstance(target, ast.Tuple):
@@ -127,6 +149,9 @@ class Scan:
             for t, v in zip(target.elts, value.elts):
                 self._bind(t, v, names)
             return
+        if isinstance(target, ast.Name) and not isinstance(value, ast.Lambda):
+            known = isinstance(value, (ast.Name, ast.Attribute)) and kind is None
+            self._add(names, '#' + target.id, {_name(value) if known else '?'})
         kind = self.kinds(value, names) if kind is None else kind
         if isinstance(target, (ast.Tuple, ast.List)):
             for t in target.elts:
@@ -185,13 +210,13 @@ class Scan:
         if f in ('append', 'extend', 'insert', 'add', 'update', 'setdefault') and isinstance(n.func, ast.Attribute):
             for a in [*n.args, *[w.value for w in n.keywords]]:
                 self._bind(n.func.value, None, s.names, self.kinds(a, s.names))
-        self._called(n, s.names)
+        for t in self._targets(n, s.names):
+            self._called(n, s.names, t)
 
-    def _called(self, n, names):
-        """The copies of the local functions that call `n` reaches."""
-        f = _name(n.func)
+    def _called(self, n, names, f):
+        """The copies of the local functions named `f` for the arguments of call `n`."""
         out = []
-        for base in self.by_name.get(self.alias.get(f, f), []):
+        for base in self.by_name.get(f, []):
             a, given = base.node.args, {}
             params = base.params[1:] if base.params[:1] in (['self'], ['cls']) else base.params
 
@@ -221,8 +246,8 @@ class Scan:
         for s in self.scopes:
             for n in self._own(s):
                 if isinstance(n, ast.Call):
-                    f = self.alias.get(_name(n.func), _name(n.func))
-                    hit = f not in CONTAINERS | NO_KIND and f not in self.by_name and f not in SOURCES and f != '_raw_sound_on' \
+                    known = CONTAINERS | NO_KIND | set(self.by_name) | set(SOURCES) | {'_raw_sound_on'}
+                    hit = bool(self._targets(n, s.names) - known) \
                         and set().union(*[self.kinds(a, s.names) for a in [n.func, *n.args, *[w.value for w in n.keywords]]]) == BOTH
                 elif isinstance(n, (ast.BinOp, ast.Compare, ast.BoolOp, ast.Slice)):
                     hit = set().union(*[self.kinds(c, s.names) for c in ast.iter_child_nodes(n)]) == BOTH

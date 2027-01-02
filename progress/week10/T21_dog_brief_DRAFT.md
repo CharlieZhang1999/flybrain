@@ -50,7 +50,8 @@ fits take their rows from `train60` in the feature files, which is False for the
 - **Allowed:** `load_eeg`, its helpers, and the sound onset and offset markers. The label-free T2 run may cut its windows at the offset.
 - **Not allowed:** word, object, match, object time, `markers()`, and the `Trigger` channel.
 - **Never: the length of a sound** (offset minus onset). The onset and offset markers only cut windows of fixed length; they are never
-  features. In the dogs with repeated recordings the length alone names the word. A test scans every `scripts/w10_*.py` for it.
+  features. In the dogs with repeated recordings the length alone names the word. A test scans every `scripts/w10_*.py` for it. Two label-side
+  functions are named exceptions: `hearing_mask` builds the T1 classes, and `sound_seconds` gives baseline (e) its input.
 
 ### Channels
 FCz is dropped for every dog. Any other channel is dropped for a dog when it reaches the amplifier limit (500,000 µV) in more than 5 %
@@ -73,7 +74,8 @@ Fresh dogs get theirs by the same rule on the last day.
 2. **T2: which of 5 words**, within dog, chance 0.20. Supervised ceiling, then label-free cluster purity and AMI, as in Willett
    target 4. Two windows, both fixed now:
    - **main: the last 1.0 s before sound offset.** The sounds appear to be phrases that end with the word ("Zara, look, the ball").
-     The shortest sound lasts 1.07 s, so the window is always inside the sound.
+     The shortest complete sound lasts 1.07 s, so the window is always inside the sound. One incomplete sound, in 26_s1, lasts 0.62 s; T2
+     uses complete trials only.
    - **second: 0 to 1 s after sound onset.**
 3. **T3, a check and not a target:** the match/mismatch (N400) effect at Fz, 206-606 ms after the object. Trials run from -0.2 to 1 s, are
    detrended, and have the mean of -0.2 to 0 s removed. As in the authors' script
@@ -102,7 +104,9 @@ recognised and not the word. Dog 8 is mixed: its first session has 3 lengths per
 - (e) **Sound length alone** for T2: two versions, the same classifier and a nearest-length rule, on the same folds. The only input
   is offset minus onset. Both are reported per dog next to the supervised ceiling, and **HD3 uses the better one**. It is a label-side baseline and never reaches label-free code.
 - Supervised ceiling: L2 logistic regression, same folds and seeds.
-- Shifted labels: the label track moved by at least one whole trial. For T2, word labels permuted within session.
+- Shifted labels: the label track moved by at least one whole trial. For HD1, 10 shifts per dog: the dog's control is their mean, and the
+  verdict is on the median over dogs. The spread within each dog is reported. One shift can land in phase with the trials and score far
+  from 0.50; a test on synthetic data shows this. For T2, word labels permuted within session.
 - Surrogate recording: each channel shifted in time by its own random amount, within recording part.
 
 ## Folds
@@ -124,7 +128,8 @@ Accepted by the Chief Of Staff. No score was computed. Numbers are from `results
 - **T1 bins:** 144,132 silence, 142,581 hearing, 14,148 ambiguous. The silence window is cut short in 439 trials.
 - **T2 features:** 10 means of 100 ms per channel. 3,279 sounds are usable, which is every complete development trial.
 - **T3 trials:** the authors' rule keeps 548 of 1,645 match and 576 of 1,637 mismatch trials. A dog needs 5 kept trials of each kind, which
-  15 of 22 have. Sessions at 100 Hz are left out, because the rule counts samples.
+  16 of 22 have
+  (all but 3, 6, 11, 14, 18 and 24). Sessions at 100 Hz are left out, because the rule counts samples.
 - **Baseline (a)** uses the root mean square over channels, because EEG is signed.
 - **Baseline (e)** is also run as a nearest-length rule. A linear rule on one number cannot name 5 words with 3 lengths each, so
   the logistic version can look weak where the length gives the word away. HD3 uses the better of the two for each dog.
@@ -134,7 +139,7 @@ Accepted by the Chief Of Staff. No score was computed. Numbers are from `results
 ## Hypotheses
 | | statement | threshold |
 |---|---|---|
-| HD1 | Supervised T1 works; shifted labels are at chance | median balanced accuracy over dogs >= 0.70; control within 0.03 of 0.50 |
+| HD1 | Supervised T1 works; shifted labels are at chance | median balanced accuracy over dogs >= 0.70; median over dogs of the shift control (mean of 10 shifts per dog) within 0.03 of 0.50 |
 | HD2 | Label-free T1 beats the floor | >= baseline (a) + 0.05 |
 | HD3 | Supervised T2, main window, is above chance in some dogs, and not only through sound length | in at least a third of dogs with at least 100 real trials (**units wait for the owner**): permutation p < 0.05 **and** balanced accuracy >= baseline (e) + 0.05, where (e) is the better of its two versions in that dog |
 | HD4 | Label-free clusters carry word information, main window | AMI above shuffled by more than one fold SD |
@@ -171,6 +176,6 @@ comparison, fresh dogs, write-up, Verifier.
 1. **HD3 units:** the owner's yes to 100 real trials.
 2. **N400 direction:** from the paper, if it can be obtained.
 3. **Clipping is heavy.** At F7 and F8 most sessions have 20 to 60 % of samples beyond ±110 µV, at Fz 2 to 63 %. In 16_s3 and 18_s3 it is
-   more than half at every channel. No threshold is set for when it becomes a problem.
+   more than half at every channel. Per dog: `results/w10/features/clipped_share.csv`. No threshold is set for when it becomes a problem.
 4. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
    `author_questions_DRAFT.md`; the owner decides whether to send it.

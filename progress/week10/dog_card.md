@@ -46,7 +46,7 @@ say what was changed.
 | step | median | range |
 |---|---|---|
 | trial start to sound on | 1.54 s | |
-| sound on to sound off | 2.60 s | 1.07-4.98 s |
+| sound on to sound off | 2.60 s | 1.07-4.98 s (complete sounds; one incomplete sound in 26_s1 lasts 0.62 s) |
 | sound on to object | 3.65 s | 2.10-6.04 s |
 | sound on to trial end | 5.74 s | 3.94-8.11 s |
 
@@ -138,6 +138,22 @@ Folds for the other 22 dogs are in `results/w10/folds/dogs.json`. No fold has be
 
 - For hearing against silence (T1), 11_s1 and 24_s4 are left out because fewer than 10 sounds have an offset marker. Dog 11 then uses
   blocks there too.
+
+## Two joins checked by hand: 6_s1 and 28_s1
+Both are in the wrong place. The pipeline puts a join at the largest one-sample jump. In these two that jump is weak: 6 and 8 times the
+median step. At the other joins it is 12 to 1,700 times, except the first join of 6_s1 (8). The 50 Hz mains hum gives a second,
+independent sign: its phase breaks where two recordings meet. At the other 29 joins of the 500 Hz files the phase breaks at the
+pipeline's join too; in 12_s1 and 20_s1 the phase is noisy, so there it says little.
+
+| session | the pipeline's join | what is there | real join | evidence |
+|---|---|---|---|---|
+| 6_s1 | 299,215 | mains phase runs on (0.02 rad), no change of level | 298,950 | phase turns by 3.0 rad, F8 drops by about 550 µV and stays there |
+| 28_s1 | 303,042 | mains phase runs on (0.07 rad), no change of level | 304,100 | phase turns by 0.7 rad, all channels but FCz change level |
+
+- **Size of the error:** 0.53 s and 2.1 s. So the last or first piece of one part is filtered and z-scored with the other part.
+- **No scored bin lies between the wrong and the real join,** and no sound. In 6_s1 the silence window of the next sound begins within
+  1 s of the real join (12 bins), so the filter may carry some of the jump into it. In 28_s1 no scored bin is within 5 s.
+- **Not corrected yet.** The pipeline still uses the wrong places; a change of the rule is for the Chief Of Staff to decide.
 
 ## First look at dogs 21 and 0
 - **The examples page filters each session in one go, across blank stretches and joins.** The Day 2 pipeline filters each stretch on its

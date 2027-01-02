@@ -22,6 +22,8 @@ Specification: progress/week10/T21_dog_brief_DRAFT.md. Choices made here, as in 
   biGRU      T9's network, optimiser, grid and early stopping. T1: windows of 80 bins. T2: the 10 bins of a sound, mean log
              probability over them. 3 seeds.
   shift      T1: the label track of each stretch rolled by at least its longest trial. T2: words permuted within session.
+             In many sessions trials come at a nearly regular pace, so a shift can land in phase with them and score far from chance. So the T1
+             logistic gets 10 shifts per dog, and HD1 is judged on the median over dogs of their mean (see hd1). Others: 3.
   surrogate  every channel rolled by its own lag within stretch; for T2 on the 2 ms signal, then windows are cut again.
   perm_p     T2, HD3: words permuted within session, the whole logistic fit including the choice of C repeated.
 """
@@ -46,6 +48,7 @@ BRIEF = ROOT / 'progress' / 'week10' / 'T21_dog_brief.md'      # the locked brie
 OUT = FE.OUT / 'baselines'
 C_GRID = (0.001, 0.01, 0.1, 1.0)                               # T9's grid
 SEED, SEEDS, INNER = 7500, (0, 1, 2), 4
+SHIFTS = tuple(range(10))                                       # HD1: label shifts per dog
 WIN, BATCH = 80, 32
 MODELS = dict(t1=('activity', 'time', 'majority', 'f7f8', 'logistic', 'bigru'),
               t2=('majority', 'length', 'length_nn', 'logistic', 'bigru'))
@@ -392,13 +395,30 @@ def hd3(rows, p):
                 counts=counts_for_hd3(p, s['logistic'], s['length'], s['length_nn']))
 
 
+def hd1(per_dog):
+    """HD1 from {dog: rows of run() on T1}. Control: mean of the 10 shifts of a dog, then the median over dogs, within 0.03 of
+    0.50. The spread within each dog is reported and decides nothing."""
+    score = lambda rows, c: [r['bacc'] for r in rows if r['model'] == 'logistic' and r['control'] == c]      # noqa: E731
+    dogs = {}
+    for dog, rows in per_dog.items():
+        s = np.array(score(rows, 'shift'))
+        if len(s) != len(SHIFTS):
+            raise ValueError(f'dog {dog}: {len(s)} shifts, not {len(SHIFTS)}')
+        dogs[dog] = dict(real=score(rows, 'real')[0], shift_mean=float(s.mean()), shift_sd=float(s.std(ddof=1)), shift_min=float(s.min()),
+                         shift_max=float(s.max()))
+    real, shift = (float(np.median([v[k] for v in dogs.values()])) for k in ('real', 'shift_mean'))
+    return dict(dogs=dogs, real=real, shift=shift, control_ok=bool(abs(shift - 0.5) <= 0.03 + 1e-12),
+                passed=bool(real >= 0.70 and abs(shift - 0.5) <= 0.03 + 1e-12))
+
+
 def run(d, plan, window='late', models=None, log=print):
     rows = []
     for control in CONTROLS:
         for model in models or MODELS[d.target]:
             if control != 'real' and model not in ('logistic', 'bigru', 'f7f8'):
                 continue
-            for seed in SEEDS if control != 'real' or model == 'bigru' else (0,):
+            ten = d.target == 't1' and control == 'shift' and model == 'logistic'
+            for seed in SHIFTS if ten else SEEDS if control != 'real' or model == 'bigru' else (0,):
                 q = d if control == 'real' else shifted(d, seed) if control == 'shift' else surrogate(d, seed, window)
                 t0 = time.time()
                 r = evaluate(q, plan, model, seed)

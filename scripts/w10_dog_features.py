@@ -28,6 +28,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 from scipy.signal import butter, sosfiltfilt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,6 +186,23 @@ def feature_path(stem):
     return OUT / 'features' / f'{stem}.npz'
 
 
+def clipped_table():
+    """One row per dog: share of usable samples beyond the clip for each kept channel (empty: channel not used), over its sessions
+    weighted by their number of bins, and the session where the mean over channels is highest."""
+    by_dog = {}
+    for p in development_files():
+        with np.load(feature_path(p.stem)) as d:
+            by_dog.setdefault(G.session_key(p)[0], []).append((p.stem, len(d['x60']), list(d['channels']), d['clipped']))
+    rows = []
+    for dog, ss in sorted(by_dog.items()):
+        share = np.average([s[3] for s in ss], axis=0, weights=[s[1] for s in ss])
+        worst = max(ss, key=lambda s: s[3].mean())
+        rows.append(dict(dog=dog, sessions=len(ss), bins60=sum(s[1] for s in ss), **{c: np.nan for c in ('F7', 'Fz', 'F8', 'A1', 'Cz')})
+                    | {c: round(float(v), 3) for c, v in zip(ss[0][2], share)}
+                    | dict(mean=round(float(share.mean()), 3), worst_session=worst[0], worst_mean=round(float(worst[3].mean()), 3)))
+    return pd.DataFrame(rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true')
@@ -201,6 +219,7 @@ def main():
                          ' '.join(f'{ch}:{v:.3f}' for ch, v in zip(d['channels'], d['clipped']))))
     (OUT / 'features' / 'summary.csv').write_text('session,bins60,stretches,windows_late,windows_early,clipped_share\n'
                                                   + ''.join(','.join(map(str, r)) + '\n' for r in rows))
+    clipped_table().to_csv(OUT / 'features' / 'clipped_share.csv', index=False)
     print(f'{len(rows)} sessions -> {OUT / "features"}')
 
 
