@@ -16,3 +16,6 @@ t1_block_0of2,150,2831.9,68,2405
 t1_block_1of2,135,2677.6,72,2528
 reference_10_bin_logistic,5,65.7,5510,
 scoring,330,80.0,0,
+t1_session_trial_shuffle_s0,5,413.5,1056,4347
+t1_session_trial_shuffle_s1,5,416.8,1056,4429
+t1_session_trial_shuffle_s2,5,412.4,1056,4445
