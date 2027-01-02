@@ -15,7 +15,8 @@ pipeline. Run on session folds, the brief's primary scheme.
 The CEBRA weights, the front and the cluster centres are kept in results/w9/labelfree/models/ for the later days.
 Memory (the first attempt was killed at 5.9 GB on a machine with 7.5 GB, before any unit was written): the session-fold
 features stay on disk and are read through a memory map, and z-score and PCA, the largest step, run for all units of a part
-in a process of their own that ends before the GPU is used. The numbers are the same.
+in a process of their own that ends before the GPU is used. One process per seed (--seed).
+The numbers are the same.
 Order in the files: bins in the order of the session files, runs in time order.
 """
 import argparse
@@ -181,7 +182,7 @@ def finish(key, z, kept, info, where, t_gpu):
         f'{info["es_stop_it"]}, CEBRA {t_gpu:.1f} s, k-means {meta["kmeans_s"]:.1f} s')
 
 
-def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda', first=None):
+def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda'):
     """All missing units of one data set. One CEBRA fit on the GPU and one clustering on the CPU overlap."""
     CLUSTERS.mkdir(parents=True, exist_ok=True)
     n, waiting = 0, None
@@ -189,7 +190,6 @@ def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda
         for seed in seeds:
             todo = [(f, k) for f in folds for k in [dict(base, fold=f['fold'], seed=seed, control=control)]
                     if not (CLUSTERS / f'{unit_name(k)}.npz').exists()]
-            todo = todo if first is None else todo[:first - n]
             if not todo:
                 continue
             q = d
@@ -235,11 +235,12 @@ def dev_files():
     return [f for f in W.session_files('sentences') if not FE.is_fresh(f)]
 
 
-def run(part, shard, first=None):
+def run(part, shard, seeds=SEEDS):
     import torch
     t0 = time.time()
     torch.cuda.reset_peak_memory_stats()
     tag = part if shard[1] == 1 else f'{part}_{shard[0]}of{shard[1]}'
+    tag += f'_s{seeds[0]}' if len(seeds) == 1 else ''
     log(f'{tag} start, torch {torch.__version__}, {torch.cuda.get_device_name(0)}')
     if part == 't1_block':
         n = 0
@@ -251,7 +252,7 @@ def run(part, shard, first=None):
         n = do_units(load_bins(W.session_files('diagnosticBlocks')), manifest('diagnostic'), dict(target='t2', scheme='day', unit='all'))
     else:
         n = do_units(load_bins(dev_files(), part), manifest('sessions'), dict(target='t1', scheme='session', unit='all'),
-                     control='surrogate' if part.endswith('surrogate') else 'real', first=first)
+                     control='surrogate' if part.endswith('surrogate') else 'real', seeds=seeds)
     row = dict(part=tag, units=n, wall_s=round(time.time() - t0, 1), gpu_reserved_mb=round(torch.cuda.max_memory_reserved() / 2 ** 20),
                cpu_maxrss_mb=round(df.rss_mb()))
     p = OUT / 'resources.csv'
@@ -268,10 +269,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--part', choices=PARTS, required=True)
     ap.add_argument('--shard', default='0/1', help='i/n: this process takes every n-th session of t1_block')
-    ap.add_argument('--first', type=int, help='session-fold parts: stop after this many units')
+    ap.add_argument('--seed', type=int, choices=SEEDS, help='session-fold parts: this seed only, one process per seed to save memory')
     a = ap.parse_args()
     Path('/proc/self/oom_score_adj').write_text('1000')              # if memory runs out, this process goes first
-    run(a.part, tuple(int(q) for q in a.shard.split('/')), a.first)
+    run(a.part, tuple(int(q) for q in a.shard.split('/')), SEEDS if a.seed is None else (a.seed,))
 
 
 if __name__ == '__main__':
