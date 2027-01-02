@@ -72,6 +72,23 @@ def test_clip_is_in_z_and_not_in_uv(monkeypatch):
     assert top > 0.02                                              # many samples sit at the clip
 
 
+def test_saturated_samples_stay_out_of_the_mean_and_sd_only(monkeypatch):
+    p, x, *_ = fake(monkeypatch)
+    x[1, 5000:9000] = 551000                                       # one kept channel at the limit, first stretch
+    sat = np.zeros(60000, bool)
+    sat[5000:9000] = True
+    a, b = FE.clean(p), FE.clean(p, skip_saturated=False)
+    good = np.r_[0:5000, 9000:20000]
+    assert np.allclose(a.z[:, good].mean(1), 0, atol=1e-3) and np.allclose(a.z[:, good].std(1), 1, atol=1e-3)
+    assert np.allclose(b.z[:, :20000].mean(1), 0, atol=1e-3) and not np.allclose(a.z[:, :20000], b.z[:, :20000], atol=1e-2)
+    assert np.isfinite(a.z[:, sat]).all() and not a.bad[sat].any() and np.array_equal(a.bad, b.bad)                # nothing is dropped
+    assert np.array_equal(a.z[:, 20600:], b.z[:, 20600:]) and np.array_equal(a.uv, b.uv, equal_nan=True)
+    x[1, 1000:20000] = 551000                                      # 2 s of other samples left: all are used
+    assert np.array_equal(FE.clean(p).z, FE.clean(p, skip_saturated=False).z, equal_nan=True)
+    x[3, 5000:9000], x[1, 1000:20000] = 551000, 0                   # FCz is not a kept channel
+    assert np.array_equal(FE.clean(p).z, FE.clean(p, skip_saturated=False).z, equal_nan=True)
+
+
 def test_windows_bins_and_surrogate(monkeypatch):
     p, x, on, off = fake(monkeypatch)
     c = FE.clean(p)
@@ -273,8 +290,15 @@ def test_t2_baselines_find_a_planted_word_and_the_controls_do_not():
 
 
 def test_hd3_needs_both_conditions():
-    assert BL.counts_for_hd3(0.01, 0.35, 0.30)
-    assert not BL.counts_for_hd3(0.01, 0.34, 0.30) and not BL.counts_for_hd3(0.05, 0.9, 0.2)
+    assert BL.counts_for_hd3(0.01, 0.35, 0.30, 0.2) and BL.counts_for_hd3(0.01, 0.35, 0.2, 0.30)
+    assert not BL.counts_for_hd3(0.01, 0.34, 0.30, 0.2) and not BL.counts_for_hd3(0.01, 0.34, 0.2, 0.30)          # the better one
+    assert not BL.counts_for_hd3(0.05, 0.9, 0.2, 0.2)
+    row = lambda m, v, c='real': dict(model=m, bacc=v, control=c)  # noqa: E731
+    rows = [row('logistic', 0.5), row('logistic', 0.9, 'shift'), row('bigru', 0.99), row('length', 0.3), row('length_nn', 0.48)]
+    r = BL.hd3(rows, 0.01)
+    assert r['ceiling'] == 0.5 and r['baseline_e'] == 0.48 and not r['counts']
+    rows[-1]['bacc'] = 0.45
+    assert BL.hd3(rows, 0.01)['counts']
 
 
 def test_folds_keep_sounds_whole_and_inner_blocks_are_contiguous():

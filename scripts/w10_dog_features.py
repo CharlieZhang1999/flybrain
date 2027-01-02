@@ -12,7 +12,9 @@ of fixed length. Steps, in the order of progress/week10/T21_dog_brief_DRAFT.md:
   3 filter      0.1-35 Hz on each stretch alone. Butterworth, forward and backward, order 5 (high-pass) and 6 (low-pass): the
                 orders FieldTrip uses for the authors' settings (default 6, and 'reduce' lowers the unstable 0.1 Hz one to 5).
   4 clip        +-110 uV, for T1 and T2 only
-  5 z-score     per channel and stretch, w10_dog.zscore
+  5 z-score     per channel and stretch, w10_dog.zscore. Samples where the raw signal of any kept channel is at the amplifier limit
+                (beyond 500,000 uV) do not enter the mean and SD. They keep their value, so no bin or window is lost.
+                A stretch with under 10 s of other samples uses all of its samples.
   6 bins        60 ms, from the first sample of each stretch, incomplete last bin dropped
 Channels: per dog from results/w10/folds/dogs.json. The N400 check needs all six channels, unclipped and in uV: `uv`.
 Fresh dogs have no entry in dogs.json and w10_dog refuses them, so nothing of them is ever built here.
@@ -38,7 +40,7 @@ CLIP_UV, RAIL = 110.0, 5e5
 MIN_STRETCH_S = 10.0
 BIN_S, FINE_S = 0.06, 0.02                              # T1 features; N400 check
 WIN_S, WIN_BINS = 1.0, 10                               # T2: 1 s as 10 means of 100 ms
-SKIP_SATURATED = False                                  # True: samples at the amplifier limit do not enter the z-score mean and SD
+SKIP_SATURATED = True                                   # samples at the amplifier limit do not enter the z-score mean and SD
 
 
 @dataclass
@@ -114,10 +116,11 @@ def clean(path, skip_saturated=None):
         y = bandpass(rec.x[:, a:b].astype(np.float64), rec.fs)
         uv[:, a:b] = y
         over += (np.abs(y[col]) > CLIP_UV).sum(1)
-        out = blank[a:b] | ((np.abs(rec.x[col, a:b]) > RAIL).any(0) if skip else False)
-        zs = G.zscore(np.clip(y[col], -CLIP_UV, CLIP_UV), out)
-        z[:, a:b] = zs
-        bad[a:b] = out
+        rail = (np.abs(rec.x[col, a:b]) > RAIL).any(0) if skip else None
+        if skip and (~(rail | blank[a:b])).sum() < MIN_STRETCH_S * rec.fs:
+            rail = None                                 # too little signal left for a mean and SD
+        z[:, a:b] = G.zscore(np.clip(y[col], -CLIP_UV, CLIP_UV), blank[a:b], rail)
+        bad[a:b] = blank[a:b]
     usable = sum(b - a for a, b in st)
     return Clean(uv, z, bad, st, list(keep), rec.channels, over / max(usable, 1), rec.fs)
 

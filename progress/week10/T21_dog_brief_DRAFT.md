@@ -23,6 +23,9 @@ Word identity here means telling sounds apart. It does not show that the dog und
   z-scoring mean and SD and of every window and training segment. A window or segment that touches one is not used
   (`w10_dog.clear`). Blanks are found on the raw signal of all six channels, before FCz is dropped. Tests cover this.
 - **Filter at blanks:** each stretch between blanks is filtered on its own, so that the jump to 0 does not leak into the EEG.
+- **Samples at the amplifier limit** (raw signal of any kept channel beyond 500,000 µV) do not enter the z-score mean and SD. They keep
+  their value, so no bin, window or trial is lost. A stretch with under 10 s of other samples uses all of its samples. This concerns one
+  stretch of 2_s9, one of 24_s3 and two of 24_s4. Only 24_s4 has sounds there, and T1, T2 and T3 leave that session out.
 - **Order of steps:** find blanks, filter, clip, z-score within recording part (`w10_dog.zscore`), 60 ms bins.
 - **Latents:** early-stopped CEBRA-Time with the T16/T17 settings, as adapted for recordings of unequal length in T20 Amendment 1 B.
 - **Hard decoder:** k-means with K = 16 on training bins, each cluster named by its majority training label (T18).
@@ -83,8 +86,8 @@ recognised and not the word. Dog 8 is mixed: its first session has 3 lengths per
 - (c) Majority class.
 - (d) **F7 and F8 alone**, same classifier, reported next to the full-channel score for T1. If (d) is within 0.05 of the full score, T1
   is flagged as possibly movement-driven. Dogs 14, 16 and 18 have only one of the two channels. Dog 12 has neither, so it gets no (d).
-- (e) **Sound length alone** for T2: same classifier and folds, the only input is offset minus onset. Reported per dog next to the
-  supervised ceiling. It is a label-side baseline and never reaches label-free code.
+- (e) **Sound length alone** for T2: two versions, the same classifier and a nearest-length rule, on the same folds. The only input
+  is offset minus onset. Both are reported per dog next to the supervised ceiling, and **HD3 uses the better one**. It is a label-side baseline and never reaches label-free code.
 - Supervised ceiling: L2 logistic regression, same folds and seeds.
 - Shifted labels: the label track moved by at least one whole trial. For T2, word labels permuted within session.
 - Surrogate recording: each channel shifted in time by its own random amount, within recording part.
@@ -102,7 +105,7 @@ Fixed per dog, with the rule written out, in `results/w10/folds/dogs.json`. Thre
   5 blocks.
 
 ## Set in Day 2 preparation
-No score was computed. Numbers are from `results/w10/labels/class_counts.csv` and the feature build.
+Accepted by the Chief Of Staff. No score was computed. Numbers are from `results/w10/labels/class_counts.csv` and the feature build.
 - **Joins of concatenated files** also end a stretch. A join is not marked in the data. It is placed at the largest one-sample jump
   between the last sound of one part and the first of the next. The z-score is per stretch. Stretches under 10 s are not used.
 - **T1 bins:** 144,132 silence, 142,581 hearing, 14,148 ambiguous. The silence window is cut short in 439 trials.
@@ -111,7 +114,7 @@ No score was computed. Numbers are from `results/w10/labels/class_counts.csv` an
   15 of 22 have. Sessions at 100 Hz are left out, because the rule counts samples.
 - **Baseline (a)** uses the root mean square over channels, because EEG is signed.
 - **Baseline (e)** is also run as a nearest-length rule. A linear rule on one number cannot name 5 words with 3 lengths each, so
-  the logistic version can look weak where the length gives the word away.
+  the logistic version can look weak where the length gives the word away. HD3 uses the better of the two for each dog.
 - **HD3 permutation test:** words permuted within session 1,000 times, the whole logistic fit repeated, choice of C included.
 - **Supervised biGRU:** a second ceiling, the Week 5 network and search. 3 seeds.
 
@@ -120,7 +123,7 @@ No score was computed. Numbers are from `results/w10/labels/class_counts.csv` an
 |---|---|---|
 | HD1 | Supervised T1 works; shifted labels are at chance | median balanced accuracy over dogs >= 0.70; control within 0.03 of 0.50 |
 | HD2 | Label-free T1 beats the floor | >= baseline (a) + 0.05 |
-| HD3 | Supervised T2, main window, is above chance in some dogs, and not only through sound length | in at least a third of dogs with at least 100 real trials (**units wait for the owner**): permutation p < 0.05 **and** balanced accuracy >= baseline (e) + 0.05 |
+| HD3 | Supervised T2, main window, is above chance in some dogs, and not only through sound length | in at least a third of dogs with at least 100 real trials (**units wait for the owner**): permutation p < 0.05 **and** balanced accuracy >= baseline (e) + 0.05, where (e) is the better of its two versions in that dog |
 | HD4 | Label-free clusters carry word information, main window | AMI above shuffled by more than one fold SD |
 | HD5 | Match and mismatch differ at Fz, 206-606 ms (weaker than planned) | cluster permutation p < 0.05; direction reported, not pre-specified |
 | HD6 | Dog T2 ceiling is reported against the human EEG-like rung | same features, same channel count per dog; a report, no pass mark |
@@ -156,8 +159,5 @@ comparison, fresh dogs, write-up, Verifier.
 2. **N400 direction:** from the paper, if it can be obtained.
 3. **Clipping is heavy.** At F7 and F8 most sessions have 20 to 60 % of samples beyond ±110 µV, at Fz 2 to 63 %. In 16_s3 and 18_s3 it is
    more than half at every channel. No threshold is set for when it becomes a problem.
-4. **Samples at the amplifier limit outside trials** enter the z-score mean and SD: about 48 % of 2_s9 and 19 to 37 % of 0_s4. Leaving them
-   out is one switch (`SKIP_SATURATED`), now off. Recommended: on.
-5. **Which baseline (e) counts for HD3.** Recommended: the better of the two versions per dog.
-6. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
+4. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
    `author_questions_DRAFT.md`; the owner decides whether to send it.

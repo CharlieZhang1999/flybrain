@@ -17,6 +17,7 @@ Specification: progress/week10/T21_dog_brief_DRAFT.md. Choices made here, as in 
   f7f8       (d) logistic on F7 and F8, or the one of them the dog has. T1 only. Dog 12 has neither.
   length     (e) logistic on the sound's length. T2 only. length_nn: the word whose training sounds have the nearest length, a stronger
              reading of the same input, because a linear rule on one number cannot name 5 words with 3 lengths each.
+             HD3 uses the better of the two for each dog.
   logistic   L2, multinomial, minimised with L-BFGS. Deterministic.
   biGRU      T9's network, optimiser, grid and early stopping. T1: windows of 80 bins. T2: the 10 bins of a sound, mean log
              probability over them. 3 seeds.
@@ -379,9 +380,16 @@ def permutation_p(d, plan, n=1000, seed=0):
     return (1 + sum(v >= real - 1e-12 for v in null)) / (1 + n), real, null
 
 
-def counts_for_hd3(p, ceiling, length):
-    """The HD3 rule for one dog: above chance, and at least 0.05 above baseline (e)."""
-    return bool(p < 0.05 and ceiling >= length + 0.05 - 1e-12)
+def counts_for_hd3(p, ceiling, length, length_nn):
+    """The HD3 rule for one dog: above chance, and at least 0.05 above baseline (e), the better of its two versions."""
+    return bool(p < 0.05 and ceiling >= max(length, length_nn) + 0.05 - 1e-12)
+
+
+def hd3(rows, p):
+    """HD3 for one dog from the rows of run() on T2."""
+    s = {r['model']: r['bacc'] for r in rows if r['control'] == 'real' and r['model'] != 'bigru'}
+    return dict(p=p, ceiling=s['logistic'], length=s['length'], length_nn=s['length_nn'], baseline_e=max(s['length'], s['length_nn']),
+                counts=counts_for_hd3(p, s['logistic'], s['length'], s['length_nn']))
 
 
 def run(d, plan, window='late', models=None, log=print):
@@ -419,6 +427,8 @@ def main():
     res = dict(dog=a.dog, rows=run(d, plan, a.window, log=log))
     if a.target == 't2':
         res['perm_p'], res['perm_real'], res['perm_null'] = permutation_p(d, plan, a.permutations)
+        if a.window == 'late':                         # HD3 is about the main window only
+            res['hd3'] = hd3(res['rows'], res['perm_p'])
     name = a.target + (f'_{a.window}' if a.target == 't2' else '')
     (OUT / f'{name}_dog{a.dog}.json').write_text(json.dumps(res, indent=1) + '\n')
 

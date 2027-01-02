@@ -104,10 +104,11 @@ def clear(blank, start, stop):
     return 0 <= start < stop <= len(blank) and not blank[start:stop].any()
 
 
-def zscore(x, blank):
+def zscore(x, blank, leave_out=None):
     """channels x samples, z-scored per channel with the mean and SD of the samples that are not blank; blank samples
-    become NaN. Call it on one recording part at a time."""
-    good = x[:, ~blank].astype(np.float64)
+    become NaN. Samples in `leave_out` do not enter the mean and SD either, but keep a value. Call it on one recording part at
+    a time."""
+    good = x[:, ~blank if leave_out is None else ~(blank | leave_out)].astype(np.float64)
     if not good.shape[1]:
         return np.full(x.shape, np.nan, np.float32)
     sd = good.std(1, keepdims=True)
