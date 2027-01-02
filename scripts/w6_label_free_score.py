@@ -644,6 +644,8 @@ def w9_score_t1(u, conf, K, seed, alpha=CONF_ALPHA):
                 by_session={u['names'][s]: bacc(yte[ses_te == s], pred[ses_te == s], two) for s in np.unique(ses_te)})
     mi = {f'{a}_{w}': mutual_information(x, v) for w, x, q, v in (('train', ctr, ses_tr, ytr), ('test', c['test'], ses_te, yte))
           for a, v in (('state', v), ('session', q))}
+    adj = {f'{a}_{w}': ami(x, v) for w, x, q, v in (('train', ctr, ses_tr, ytr), ('test', c['test'], ses_te, yte))
+           for a, v in (('state', v), ('session', q))}
     Lv, Lt = u['Lv_val'][on['val']].astype(np.float64), u['L_test'][on['test']].astype(np.float64)
     mix_fit = cluster_state_mix(u['cv_fit'][on['fit']].astype(np.int64), y['fit'], K, n_states=2)
     T, nll = fit_temperature([Lv], [mix_fit], [y['val']])
@@ -656,7 +658,7 @@ def w9_score_t1(u, conf, K, seed, alpha=CONF_ALPHA):
                 bacc=bacc(yte, pp, two), brier=brier(p, yte), auroc=auroc(cf, pp == yte), rc=risk_coverage(cf, yte, pp, seed=seed),
                 coverage=float(sets[np.arange(len(yte)), yte].mean()), set_size=float(sets.sum(1).mean()))
     lf = {k: dict(auroc=auroc(v[on['test']], pred == yte), rc=risk_coverage(v[on['test']], yte, pred, seed=seed)) for k, v in conf.items()}
-    return dict(hard=hard, mi=mi, prob=prob, lf=lf)
+    return dict(hard=hard, mi=mi, ami=adj, prob=prob, lf=lf)
 
 
 def w9_score_t2(u, K):

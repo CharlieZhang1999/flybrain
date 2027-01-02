@@ -210,3 +210,28 @@ def test_features_on_disk_give_the_same_front_and_latents(tmp_path, monkeypatch)
     f, (mu, sd, pca) = LF.Front(tmp_path / 'f.npz'), D.fit_front([d['x'][r] for r in runs], 3)
     a = (d['x'][:50] - mu) / sd
     assert np.array_equal(f.mu, mu) and np.array_equal(f.sd, sd) and np.array_equal(f.transform(a), pca.transform(a))
+
+
+# ---------------------------------------------------------------- the 10-bin logistic (reference)
+def test_window_rows_are_cebras_windows():
+    import torch
+    from scripts import w9_window_reference as R
+    d, _ = _bins(n_blocks=2)
+    W = R.window_rows(d['ses'], d['block'], d['index'])
+    x = [d['x'][i] for i in LF.runs_of(d, np.arange(len(d['x'])))]
+    s = D.RunSampler(x, torch.Generator())
+    pad = np.cumsum([0] + [len(r) + 9 for r in x[:-1]])
+    at = torch.from_numpy(np.concatenate([p + np.arange(len(r)) for p, r in zip(pad, x)]))
+    assert np.array_equal(s.windows(at).numpy().transpose(0, 2, 1), d['x'][W])
+
+
+def test_window_logistic_is_sklearns():
+    import torch
+    lm = pytest.importorskip('sklearn.linear_model')
+    from scripts import w9_window_reference as R
+    d, y = _bins(n_blocks=2, d=4)
+    y = y ^ (np.random.default_rng(0).random(len(y)) < 0.2)
+    W, rows = R.window_rows(d['ses'], d['block'], d['index']), np.arange(0, len(y), 2)
+    b = R.logistic(torch.from_numpy(d['x']), torch.from_numpy(W), torch.from_numpy(rows), torch.from_numpy(y[rows]), 0.1).numpy()
+    m = lm.LogisticRegression(C=0.1, class_weight='balanced', tol=1e-9, max_iter=5000).fit(d['x'][W[rows]].reshape(len(rows), -1).astype(float), y[rows])
+    assert np.allclose(b, np.r_[m.coef_[0], m.intercept_], atol=1e-3)

@@ -14,7 +14,9 @@ Rules fixed before the first label-free run:
   H6         verdict at 0.60; secondary bar (a) + 0.05 of Day 3.
   sessions   cluster-follows-session check: mutual information of cluster and session below that of cluster and state, on the
              scored training bins of the session folds.
+             The adjusted mutual information beside it was added after the first numbers and decides nothing.
   ECE        per unit, then averaged like the scores. 0.05 is H5's bound; H5 itself is for the fresh sessions, so no verdict.
+Added after the first label-free numbers, outside every verdict: the 10-bin logistic of scripts/w9_window_reference.py.
 """
 import argparse
 import json
@@ -28,11 +30,13 @@ sys.path.insert(0, str(ROOT))
 from scripts import w9_baselines_summary as S3  # noqa: E402
 
 UNITS = ROOT / 'results' / 'w9' / 'labelfree' / 'units'
+REFERENCE = ROOT / 'results' / 'w9' / 'labelfree' / 'reference'
 RES = ROOT / 'results' / 'w9' / 'labelfree' / 'resources.csv'
 FIG = ROOT / 'results' / 'figures' / 'w9' / 'labelfree'
 LF = ('margin', 'seed', 'stab', 'meanrank')
 CONF = {'prob': 'p(state), km_val', 'margin': 'margin', 'seed': 'seed agreement', 'stab': 'temporal stability', 'meanrank': 'mean rank'}
 H6_MIN = 0.60
+LIMIT = 10000                                                  # CEBRA's iteration limit in the fixed method
 KEY = ['target', 'scheme', 'unit', 'fold', 'model', 'control', 'seed']
 
 
@@ -50,7 +54,7 @@ def collect():
         else:
             h, q = r['hard'], r['prob']
             row.update(bacc=h['bacc'], recall0=h['recall'][0], recall1=h['recall'][1], acc=h['acc'], bacc_train=h['bacc_train'], n_test=h['n_test'],
-                       preparing_clusters=h['map'].count(0), **{f'mi_{k}': v for k, v in r['mi'].items()},
+                       preparing_clusters=h['map'].count(0), **{f'{i}_{k}': v for i in ('mi', 'ami') for k, v in r[i].items()},
                        **{f'prob_{k}': q[k] for k in ('T', 'ece', 'mean_conf', 'acc', 'bacc', 'brier', 'auroc', 'coverage', 'set_size')},
                        by_session=';'.join(f'{k}:{v:.4f}' for k, v in h['by_session'].items()))
             for name, c in dict(r['lf'], prob=q).items():
@@ -63,6 +67,10 @@ def collect():
         rows.append(row)
     if not rows:
         sys.exit(f'no units in {UNITS}')
+    for p in sorted(REFERENCE.glob('f*.json')):
+        r = json.loads(p.read_text())
+        rows.append(dict({k: r[k] for k in KEY}, bacc=r['bacc'], recall0=r['recall0'], recall1=r['recall1'], n_test=r['n0'] + r['n1'],
+                         window_C=r['info']['C'], by_session=';'.join(f'{k}:{v:.4f}' for k, v in r['by_session'].items())))
     for name, t in (('results', pd.DataFrame(rows).sort_values(KEY)), ('reliability', pd.DataFrame(rel)), ('risk_coverage', pd.DataFrame(rc))):
         if name != 'results':                                                         # pooled over units: small files
             by = ['target', 'scheme', 'control'] + (['bin'] if name == 'reliability' else ['conf', 'cov'])
@@ -130,12 +138,15 @@ def scores(df, d3, target, scheme, unit):
         s = per(d3, target, scheme, model=m)
         if len(s):
             rows.append([f'{n} (Day 3)', *msr(s)])
+    s = per(df, target, scheme, model='logistic_window')
+    if len(s):
+        rows.append(['L2 logistic on 10 bins, 0.6 s (added after the first numbers)', *msr(s)])
     return table(rows, ['model', 'balanced accuracy', f'SD over {unit}', 'range'])
 
 
 def folds(df, d3, target, scheme):
     rows = [['label-free', *(f'{v:.3f}' for v in per(df, target, scheme))]]
-    q = df[(df.target == target) & (df.scheme == scheme) & (df.control == 'real')]
+    q = df[(df.target == target) & (df.scheme == scheme) & (df.control == 'real') & (df.model == 'label_free')]
     rows += [[f'label-free, seed {s}', *(f'{v:.3f}' for v in g.sort_values('fold').bacc)] for s, g in q.groupby('seed')]
     if len(per(df, target, scheme, 'surrogate')):
         rows.append(['label-free, surrogate', *(f'{v:.3f}' for v in per(df, target, scheme, 'surrogate'))])
@@ -143,6 +154,9 @@ def folds(df, d3, target, scheme):
         s = per(d3, target, scheme, model=m)
         if len(s):
             rows.append([f'{S3.NAMES[m]} (Day 3)', *(f'{v:.3f}' for v in s)])
+    s = per(df, target, scheme, model='logistic_window')
+    if len(s):
+        rows.append(['L2 logistic on 10 bins (added)', *(f'{v:.3f}' for v in s)])
     return table(rows, ['model', *(f'fold {f}' for f in range(5))])
 
 
@@ -155,6 +169,29 @@ def by_session(df, d3):
                       '(a), session folds': across(d3, 'total_activity'), 'logistic, session folds': across(d3, 'logistic'),
                       'logistic, block folds': per(d3, 't1', 'block', model='logistic')})
     return table([[s[4:], *(f'{v:.3f}' for v in r)] for s, r in zip(t.index, t.values)], ['session', *t])
+
+
+def follows(df):
+    g = lambda k: per(df, 't1', 'session', col=k).mean()  # noqa: E731
+    return table([[n, *(f'{g(f"{i}_{k}_{w}"):.3f}' for i in ('mi', 'ami') for w in ('train', 'test'))]
+                  for n, k in (('cluster and session', 'session'), ('cluster and state', 'state'))],
+                 ['', 'MI, training bins (the rule), nats', 'MI, test bins, nats', 'adjusted MI, training bins', 'adjusted MI, test bins'])
+
+
+def iterations(df):
+    q = df[df.model == 'label_free']
+    out = []
+    for (t, s, c), g in q.groupby(['target', 'scheme', 'control']):
+        b = g.es_best_it
+        out.append([f'target {t[1]}, {S3.SCHEMES[s]}{", surrogate" if c != "real" else ""}', str(len(g)), str(int((g.es_stop_it < LIMIT).sum())),
+                    f'{b.min():.0f}', f'{b.median():.0f}', f'{b.max():.0f}', str(int((b == LIMIT).sum()))])
+    return table(out, ['units', 'number', 'stopped early', 'lowest best iteration', 'median', 'highest', f'best at the limit of {LIMIT:,}'])
+
+
+def best_per_unit(df):
+    q = df[(df.model == 'label_free') & (df.scheme != 'block')]
+    return table([[f'target {t[1]}, {S3.SCHEMES[s]}{", surrogate" if c != "real" else ""}, seed {k}', *(f'{v:.0f}' for v in g.sort_values('fold').es_best_it)]
+                  for (t, s, c, k), g in q.groupby(['target', 'scheme', 'control', 'seed'])], ['best iteration', *(f'fold {f}' for f in range(5))])
 
 
 def confidence(df, scheme, control='real'):
@@ -190,15 +227,88 @@ def summary(df, d3, res):
             ['secondary: (a) + 0.05, set after Day 3', f'>= {g6["second"]:.3f}', f'{g6["got"]:.3f}', 'reached' if g6['secondary'] else 'not reached'],
             ['check: clusters do not follow the session', 'MI(cluster, session) < MI(cluster, state)', f'{mi["session"]:.3f} vs {mi["state"]:.3f} nats', word(mi['holds'])]]
     out += table(rows, ['hypothesis', 'bar', 'measured', 'verdict'])
-    out += ['', '## Target 1: preparing vs speaking', '', '### Session folds', '', *scores(df, d3, 't1', 'session', 'folds'), '', *folds(df, d3, 't1', 'session'), '',
+    out += ['', '![recovery](recovery.png)', '', '### Cluster-follows-session check', '', 'The verdict above uses the rule as the brief words it. The adjusted values were added after the first numbers '
+            'and decide nothing; whether they replace the rule is for the owner. Two states allow at most 0.69 nats; 15 or 16 training sessions allow up to 2.7.',
+            '', *follows(df), '', '## Target 1: preparing vs speaking', '', '### Session folds', '', *scores(df, d3, 't1', 'session', 'folds'), '', *folds(df, d3, 't1', 'session'), '',
             '### Block folds', '', *scores(df, d3, 't1', 'block', 'sessions'), '', '### Per session', '', *by_session(df, d3), '',
             '## Target 2: rest vs word, diagnostic day folds', '', *scores(df, d3, 't2', 'day', 'folds'), '', *folds(df, d3, 't2', 'day'), '',
-            '## Confidence, target 1', '', 'p(state) grades its own best guess, with temperature and conformal threshold from the validation blocks (`km_val`). The other four '
+            '## Confidence, target 1', '', '![confidence](confidence.png)', '', 'p(state) grades its own best guess, with temperature and conformal threshold from the validation blocks (`km_val`). The other four '
             'use no label and grade the named clusters.', '', *calibration(df), '', '### Session folds', '', *confidence(df, 'session'), '', '### Block folds', '',
-            *confidence(df, 'block'), '', '## Resources', '',
+            *confidence(df, 'block'), '', '## Early stopping', '', 'The brief says "early-stopped". The fixed method checks the validation loss every 250 iterations, stops after '
+            f'2,000 without improvement, and ends at {LIMIT:,} in any case. The network with the best validation loss is used. Best iterations of the block-fold units are in '
+            '`results.csv` (`es_best_it`).', '', *iterations(df), '', *best_per_unit(df), '', '## Resources', '',
             *table([[r.part, str(r.units), f'{r.wall_s / 60:.1f}', S3.mb(r.gpu_reserved_mb), S3.mb(r.cpu_maxrss_mb)] for r in res.itertuples()]
                    + [['**sum of processes**', str(res.units.sum()), f'{res.wall_s.sum() / 60:.1f}', '', '']], ['part', 'units', 'wall, min', 'GPU reserved, MB', 'CPU peak, MB']), '']
     return '\n'.join(out)
+
+
+# ---------------------------------------------------------------- figures
+INK, INK2, GRID = '#191919', '#666666', '#e4e4e4'
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA = '#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'
+
+
+def _axes(ax):
+    for s in ('top', 'right', 'left'):
+        ax.spines[s].set_visible(False)
+    ax.spines['bottom'].set_color(GRID)
+    ax.tick_params(length=0, colors=INK2, labelsize=9)
+    ax.set_axisbelow(True)
+
+
+def figure_recovery(df, d3):
+    """One dot per fold (per session on block folds), the mean as a bar and number; the bars of H2 and H6 as dashed lines."""
+    import matplotlib.pyplot as plt
+    panels = [('t1', 'session', 'Preparing vs speaking, session folds', 'H2 bar', h2(df, d3, 'session')['bar']['gru_bi'], 'fold'),
+              ('t1', 'block', 'Preparing vs speaking, block folds', 'H2 bar', h2(df, d3, 'block')['bar']['gru_bi'], 'session'),
+              ('t2', 'day', 'Rest vs word, diagnostic day folds', 'H6 bar', H6_MIN, 'fold')]
+    want = [(df, 'label_free', 'real', 'label-free', BLUE), (df, 'label_free', 'surrogate', 'label-free, surrogate', ORANGE),
+            (d3, 'total_activity', 'real', '(a) total activity', '#8a8a8a'), (d3, 'logistic', 'real', 'logistic, 1 bin', '#8a8a8a'),
+            (df, 'logistic_window', 'real', 'logistic, 10 bins*', '#8a8a8a'), (d3, 'gru_bi', 'real', 'biGRU', '#8a8a8a')]
+    rows = [[(n, c, s) for t, m, k, n, c in want if len(s := per(t, a, b, k, model=m))] for a, b, *_ in panels]
+    fig, axs = plt.subplots(3, 1, figsize=(8, 7.6), sharex=True, gridspec_kw=dict(height_ratios=[len(r) + 1 for r in rows], hspace=0.42))
+    for ax, (_, _, title, bar, at, dot), r in zip(axs, panels, rows):
+        _axes(ax)
+        ax.grid(axis='x', color=GRID, lw=1)
+        for i, (n, c, s) in enumerate(r):
+            ax.scatter(s, [i] * len(s), s=46, color=c, alpha=0.55, edgecolor='white', lw=1.2, zorder=3)
+            ax.plot([s.mean()] * 2, [i - 0.3, i + 0.3], color=INK, lw=2, zorder=4)
+            ax.text(1.03, i, f'{s.mean():.3f}', va='center', fontsize=9.5, color=INK, fontweight='bold' if i == 0 else 'normal')
+        ax.axvline(at, color=INK2, lw=1.5, ls=(0, (6, 4)), zorder=2)
+        ax.text(at, -0.72, f'{bar} {at:.3f}'.rstrip('0'), ha='center', fontsize=8.5, color=INK2)
+        ax.set_yticks(range(len(r)), [n for n, *_ in r], color=INK)
+        ax.set_ylim(len(r) - 0.5, -0.95)
+        ax.set_title(f'{title} (one dot per {dot})', loc='left', fontsize=10.5, color=INK, pad=6)
+    axs[0].set_xlim(0.44, 1.02)
+    axs[-1].set_xlabel('balanced accuracy on held-out bins (black line and number: mean; chance 0.5)', color=INK2, fontsize=9)
+    fig.text(0.01, 0.005, '* added after the first label-free numbers; outside every verdict', fontsize=8, color=INK2)
+    fig.savefig(FIG / 'recovery.png', dpi=160, bbox_inches='tight', facecolor='white')
+
+
+def figure_confidence(rel, rc):
+    import matplotlib.pyplot as plt
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4.4), gridspec_kw=dict(wspace=0.25))
+    for ax in (a, b):
+        _axes(ax)
+        ax.grid(color=GRID, lw=1)
+    a.plot([0.5, 1], [0.5, 1], color=INK2, lw=1.5, ls=(0, (6, 4)))
+    a.text(0.63, 0.60, 'perfect calibration', fontsize=8.5, color=INK2)
+    for scheme, control, c, n in (('session', 'real', BLUE, 'session folds'), ('block', 'real', AQUA, 'block folds'), ('session', 'surrogate', ORANGE, 'surrogate, session folds')):
+        q = rel[(rel.scheme == scheme) & (rel.control == control)]
+        if len(q):
+            a.plot(q.conf / q.n, q.correct / q.n, '-o', color=c, lw=2, ms=7, mec='white', mew=1.2, label=n)
+    a.set_xlabel('confidence p(state), bins pooled over units', color=INK2, fontsize=9)
+    a.set_ylabel('share of right guesses', color=INK2, fontsize=9)
+    a.set_title('Calibration', loc='left', fontsize=10.5, color=INK)
+    a.legend(frameon=False, fontsize=9, loc='upper left')
+    for (k, n), c in zip(CONF.items(), (BLUE, ORANGE, AQUA, YELLOW, MAGENTA)):
+        q = rc[(rc.scheme == 'session') & (rc.control == 'real') & (rc.conf == k)]
+        b.plot(100 * q['cov'], q.acc, color=c, lw=2, label=n)
+    b.set_xlim(100, 5)
+    b.set_xlabel('most confident share of bins kept, %', color=INK2, fontsize=9)
+    b.set_ylabel('accuracy', color=INK2, fontsize=9)
+    b.set_title('Dropping unsure bins, session folds', loc='left', fontsize=10.5, color=INK)
+    b.legend(frameon=False, fontsize=9, loc='lower right')
+    fig.savefig(FIG / 'confidence.png', dpi=160, bbox_inches='tight', facecolor='white')
 
 
 def main():
@@ -210,6 +320,8 @@ def main():
         collect()
     df, d3 = load()
     (FIG / 'summary.md').write_text(summary(df, d3, pd.read_csv(RES)))
+    figure_recovery(df, d3)
+    figure_confidence(pd.read_csv(FIG / 'reliability.csv'), pd.read_csv(FIG / 'risk_coverage.csv'))
     print(FIG / 'summary.md')
 
 
