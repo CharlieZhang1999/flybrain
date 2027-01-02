@@ -139,21 +139,33 @@ Folds for the other 22 dogs are in `results/w10/folds/dogs.json`. No fold has be
 - For hearing against silence (T1), 11_s1 and 24_s4 are left out because fewer than 10 sounds have an offset marker. Dog 11 then uses
   blocks there too.
 
-## Two joins checked by hand: 6_s1 and 28_s1
-Both are in the wrong place. The pipeline puts a join at the largest one-sample jump. In these two that jump is weak: 6 and 8 times the
+## Two joins placed by hand: 6_s1 and 28_s1
+The rule puts both in the wrong place. It puts a join at the largest one-sample jump. In these two that jump is weak: 6 and 8 times the
 median step. At the other joins it is 12 to 1,700 times, except the first join of 6_s1 (8). The 50 Hz mains hum gives a second,
 independent sign: its phase breaks where two recordings meet. At the other 29 joins of the 500 Hz files the phase breaks at the
-pipeline's join too; in 12_s1 and 20_s1 the phase is noisy, so there it says little.
+rule's join too; in 12_s1 and 20_s1 the phase is noisy, so there it says little.
 
-| session | the pipeline's join | what is there | real join | evidence |
+| session | the rule's join | what is there | real join | evidence |
 |---|---|---|---|---|
 | 6_s1 | 299,215 | mains phase runs on (0.02 rad), no change of level | 298,950 | phase turns by 3.0 rad, F8 drops by about 550 µV and stays there |
-| 28_s1 | 303,042 | mains phase runs on (0.07 rad), no change of level | 304,100 | phase turns by 0.7 rad, all channels but FCz change level |
+| 28_s1 | 303,042 | mains phase runs on (0.07 rad), no change of level | 304,100 | phase turns by 0.7 rad, level steps of 290 to 1,290 µV in every channel but FCz |
 
-- **Size of the error:** 0.53 s and 2.1 s. So the last or first piece of one part is filtered and z-scored with the other part.
-- **No scored bin lies between the wrong and the real join,** and no sound. In 6_s1 the silence window of the next sound begins within
-  1 s of the real join (12 bins), so the filter may carry some of the jump into it. In 28_s1 no scored bin is within 5 s.
-- **Not corrected yet.** The pipeline still uses the wrong places; a change of the rule is for the Chief Of Staff to decide.
+- **Corrected.** The real joins are named in the code (`JOIN_AT` in `scripts/w10_dog_features.py`). Features and labels were rebuilt. The
+  other 59 sessions did not change.
+- **Size of the error:** 0.53 s and 2.1 s. No sound and no scored bin lay between the wrong and the real join. The nearest scored bin is
+  0.8 s from the real join in 6_s1 and 19 s in 28_s1.
+- **Counts.** A new stretch starts its 60 ms bins at another sample, so a few bins at class edges change class:
+
+| | silence | hearing | ambiguous | no class | all bins |
+|---|---|---|---|---|---|
+| 6_s1, before | 4,454 | 4,269 | 505 | 10,089 | 19,317 |
+| 6_s1, after | 4,451 | 4,268 | 507 | 10,091 | 19,317 |
+| 28_s1, before | 5,055 | 5,076 | 510 | 9,515 | 20,156 |
+| 28_s1, after | 5,054 | 5,073 | 522 | 9,507 | 20,156 |
+| all 61 sessions, before | 144,132 | 142,581 | 14,148 | 595,288 | 896,149 |
+| all 61 sessions, after | 144,128 | 142,577 | 14,162 | 595,282 | 896,149 |
+
+The numbers of T2 windows, kept T3 trials and shortened silence windows did not change.
 
 ## First look at dogs 21 and 0
 - **The examples page filters each session in one go, across blank stretches and joins.** The Day 2 pipeline filters each stretch on its

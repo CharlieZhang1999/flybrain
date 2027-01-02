@@ -30,6 +30,34 @@ def test_a_join_is_put_at_the_jump():
     assert FE.joins(x, [1000, 17000], [15000, 38000], 500) == [16000]                                    # no room: halfway
 
 
+def test_real_named_joins_are_used():
+    for stem, want in (('6_s1', [(0, 162550), (162550, 298950), (298950, 432450), (432450, 579550)]),
+                       ('28_s1', [(0, 304100), (304100, 604700)])):
+        p = G.DATA / f'{stem}.vhdr'
+        if not p.exists():
+            pytest.skip('dog data not downloaded')
+        assert FE.clean(p).stretches == want
+        x = G.load_eeg(p).x.astype(float)
+        for at in FE.JOIN_AT[stem].values():                       # the mains phase breaks here and not at the largest jump
+            turn = lambda s: abs(np.angle(np.sum(mains(x[:, s:s + 150], s) * np.conj(mains(x[:, s - 150:s], s - 150)))))      # noqa: E731
+            assert turn(at) > 0.6 and turn({298950: 299215, 304100: 303042}[at]) < 0.15
+
+
+def mains(x, start):
+    """50 Hz component of each channel, phase counted from the start of the file."""
+    return np.diff(x, axis=1) @ np.exp(-2j * np.pi * 50 * np.arange(start + 1, start + x.shape[1]) / 500)
+
+
+def test_a_named_join_must_lie_between_its_parts(monkeypatch):
+    p, _, on, _ = fake(monkeypatch)
+    monkeypatch.setattr(G, '_raw_sound_on', lambda p, *a: np.where(np.arange(len(on)) < 10, on, on - 50))
+    monkeypatch.setattr(FE, 'JOIN_AT', {p.stem: {1: int(on[9]) + 1700}})
+    assert (int(on[9]) + 1700) in [a for a, _ in FE.clean(p).stretches]
+    monkeypatch.setattr(FE, 'JOIN_AT', {p.stem: {1: int(on[10]) + 1}})
+    with pytest.raises(ValueError, match='named join'):
+        FE.clean(p)
+
+
 def test_filter_band():
     t = np.arange(60 * 500) / 500
     g = lambda f: np.abs(FE.bandpass(np.sin(2 * np.pi * f * t)[None], 500)[0, 10000:20000]).max()        # noqa: E731
@@ -170,6 +198,7 @@ def test_committed_class_counts():
         assert sum(r[f't2_late_word{w}'] for w in range(1, 6)) == r['t2_late'] <= r['sounds']
         assert r['t3_match_kept'] <= r['t3_match'] and r['t3_mismatch_kept'] <= r['t3_mismatch']
     assert sum(r['t2_late'] for r in rows) == 3279
+    assert [sum(r[k] for r in rows) for k in ('t1_silence', 't1_hearing', 't1_ambiguous')] == [144128, 142577, 14162]
     kept = {}
     for r in rows:
         a, b = kept.get(r['dog'], (0, 0))

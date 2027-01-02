@@ -8,7 +8,7 @@ of fixed length. Steps, in the order of progress/week10/T21_dog_brief_DRAFT.md:
   1 blanks      w10_dog.blank_samples on all six raw channels
   2 stretches   the recording is cut at blanks and at the joins of concatenated files. A stretch under 10 s is not used.
                 A join is not marked in the data. It is taken at the largest one-sample jump between the last sound of one part
-                and the first of the next, where no trial is running.
+                and the first of the next, where no trial is running. Two joins are named by hand instead: JOIN_AT.
   3 filter      0.1-35 Hz on each stretch alone. Butterworth, forward and backward, order 5 (high-pass) and 6 (low-pass): the
                 orders FieldTrip uses for the authors' settings (default 6, and 'reduce' lowers the unstable 0.1 Hz one to 5).
   4 clip        +-110 uV, for T1 and T2 only
@@ -43,6 +43,10 @@ MIN_STRETCH_S = 10.0
 BIN_S, FINE_S = 0.06, 0.02                              # T1 features; N400 check
 WIN_S, WIN_BINS = 1.0, 10                               # T2: 1 s as 10 means of 100 ms
 SKIP_SATURATED = True                                   # samples at the amplifier limit do not enter the z-score mean and SD
+
+# {session: {part that begins there: sample}}. The largest jump misses these two; the mains phase and the signal level break here.
+# Evidence: progress/week10/dog_card.md, "Two joins placed by hand".
+JOIN_AT = {'6_s1': {2: 298950}, '28_s1': {1: 304100}}
 
 
 @dataclass
@@ -110,6 +114,10 @@ def clean(path, skip_saturated=None):
     part = np.r_[0, np.cumsum(np.diff(starts - raw) > 4)] if len(starts) else np.zeros(0, int)
     k = range(int(part[-1]) + 1) if len(part) else ()
     cuts = joins(rec.x, [starts[part == i][0] for i in k], [starts[part == i][-1] for i in k], rec.fs)
+    for i, at in JOIN_AT.get(Path(path).stem, {}).items():
+        if not starts[part == i - 1][-1] < at < starts[part == i][0]:
+            raise ValueError(f'{path}: the named join {at} is not between parts {i - 1} and {i}')
+        cuts[i - 1] = at
     st = find_stretches(blank, cuts, rec.fs)
     col = [rec.channels.index(c) for c in keep]
     uv = np.full(rec.x.shape, np.nan, np.float32)

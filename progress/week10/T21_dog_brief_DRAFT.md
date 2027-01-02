@@ -124,8 +124,10 @@ Fixed per dog, with the rule written out, in `results/w10/folds/dogs.json`. Thre
 ## Set in Day 2 preparation
 Accepted by the Chief Of Staff. No score was computed. Numbers are from `results/w10/labels/class_counts.csv` and the feature build.
 - **Joins of concatenated files** also end a stretch. A join is not marked in the data. It is placed at the largest one-sample jump
-  between the last sound of one part and the first of the next. The z-score is per stretch. Stretches under 10 s are not used.
-- **T1 bins:** 144,132 silence, 142,581 hearing, 14,148 ambiguous. The silence window is cut short in 439 trials.
+  between the last sound of one part and the first of the next. Two joins are placed by hand (6_s1 at 298,950, 28_s1
+  at 304,100; evidence in the card). The z-score is per stretch. Stretches under 10 s are not used.
+- **T1 bins:** 144,128 silence, 142,577 hearing, 14,162 ambiguous (144,132, 142,581 and 14,148 before the two joins were
+  corrected). The silence window is cut short in 439 trials.
 - **T2 features:** 10 means of 100 ms per channel. 3,279 sounds are usable, which is every complete development trial.
 - **T3 trials:** the authors' rule keeps 548 of 1,645 match and 576 of 1,637 mismatch trials. A dog needs 5 kept trials of each kind, which
   16 of 22 have
