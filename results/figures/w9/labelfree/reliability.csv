@@ -1,0 +1,12 @@
+target,scheme,control,bin,n,conf,correct
+t1,block,real,5,23931,13149.8,14599
+t1,block,real,6,32385,21201.8,24362
+t1,block,real,7,53089,40051,45945
+t1,block,real,8,129762,111430,122929
+t1,block,real,9,3348152,3.32347e+06,3.32485e+06
+t1,session,real,5,43621,24259.6,22263
+t1,session,real,6,66321,43392.7,41507
+t1,session,real,7,126128,95910.2,94232
+t1,session,real,8,213291,181989,188254
+t1,session,real,9,3137958,3.07253e+06,3.03682e+06
+t1,session,surrogate,5,3587319,1.93449e+06,1.93222e+06

@@ -238,7 +238,7 @@ def summary(df, d3, res):
             f'2,000 without improvement, and ends at {LIMIT:,} in any case. The network with the best validation loss is used. Best iterations of the block-fold units are in '
             '`results.csv` (`es_best_it`).', '', *iterations(df), '', *best_per_unit(df), '', '## Resources', '',
             *table([[r.part, str(r.units), f'{r.wall_s / 60:.1f}', S3.mb(r.gpu_reserved_mb), S3.mb(r.cpu_maxrss_mb)] for r in res.itertuples()]
-                   + [['**sum of processes**', str(res.units.sum()), f'{res.wall_s.sum() / 60:.1f}', '', '']], ['part', 'units', 'wall, min', 'GPU reserved, MB', 'CPU peak, MB']), '']
+                   + [['**sum of processes**', '', f'{res.wall_s.sum() / 60:.1f}', '', '']], ['part', 'units', 'wall, min', 'GPU reserved, MB', 'CPU peak, MB']), '']
     return '\n'.join(out)
 
 
@@ -273,10 +273,10 @@ def figure_recovery(df, d3):
             ax.scatter(s, [i] * len(s), s=46, color=c, alpha=0.55, edgecolor='white', lw=1.2, zorder=3)
             ax.plot([s.mean()] * 2, [i - 0.3, i + 0.3], color=INK, lw=2, zorder=4)
             ax.text(1.03, i, f'{s.mean():.3f}', va='center', fontsize=9.5, color=INK, fontweight='bold' if i == 0 else 'normal')
-        ax.axvline(at, color=INK2, lw=1.5, ls=(0, (6, 4)), zorder=2)
-        ax.text(at, -0.72, f'{bar} {at:.3f}'.rstrip('0'), ha='center', fontsize=8.5, color=INK2)
+        ax.plot([at, at], [-0.5, len(r) - 0.5], color=INK2, lw=1.5, ls=(0, (6, 4)), zorder=2)
+        ax.text(at, -0.62, f'{bar} {at:.3f}' if at != H6_MIN else f'{bar} {at:.2f}', ha='center', va='bottom', fontsize=8.5, color=INK2)
         ax.set_yticks(range(len(r)), [n for n, *_ in r], color=INK)
-        ax.set_ylim(len(r) - 0.5, -0.95)
+        ax.set_ylim(len(r) - 0.5, -1.15)
         ax.set_title(f'{title} (one dot per {dot})', loc='left', fontsize=10.5, color=INK, pad=6)
     axs[0].set_xlim(0.44, 1.02)
     axs[-1].set_xlabel('balanced accuracy on held-out bins (black line and number: mean; chance 0.5)', color=INK2, fontsize=9)
@@ -291,7 +291,7 @@ def figure_confidence(rel, rc):
         _axes(ax)
         ax.grid(color=GRID, lw=1)
     a.plot([0.5, 1], [0.5, 1], color=INK2, lw=1.5, ls=(0, (6, 4)))
-    a.text(0.63, 0.60, 'perfect calibration', fontsize=8.5, color=INK2)
+    a.text(0.99, 0.52, 'dashed: perfect calibration', fontsize=8.5, color=INK2, ha='right')
     for scheme, control, c, n in (('session', 'real', BLUE, 'session folds'), ('block', 'real', AQUA, 'block folds'), ('session', 'surrogate', ORANGE, 'surrogate, session folds')):
         q = rel[(rel.scheme == scheme) & (rel.control == control)]
         if len(q):
