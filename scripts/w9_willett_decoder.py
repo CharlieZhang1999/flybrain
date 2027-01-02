@@ -42,8 +42,9 @@ def rng_seed(seed, fold):
 def fit_front(train, seed):
     """z-score and PCA fitted on the training bins. In place, because the session folds hold a million bins."""
     from sklearn.decomposition import PCA
-    a = np.concatenate(train).astype(np.float64)
-    mu, sd = a.mean(0), a.std(0)
+    a = np.concatenate(train, dtype=np.float64)
+    mu = a.mean(0)
+    sd = np.concatenate([a[:, j:j + 16].std(0) for j in range(0, a.shape[1], 16)])      # std copies its input
     sd[sd == 0] = 1.0
     a -= mu
     a /= sd

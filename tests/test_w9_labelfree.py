@@ -195,3 +195,18 @@ def test_summary_regenerates_from_the_committed_csv():
     if not (S.FIG / 'results.csv').exists():
         pytest.skip('Day 4 results not there yet')
     assert S.summary(*S.load(), pd.read_csv(S.RES)) == (S.FIG / 'summary.md').read_text()
+
+
+def test_features_on_disk_give_the_same_front_and_latents(tmp_path, monkeypatch):
+    """The memory-saving route of the session folds: memory-mapped features, z-score and PCA in a child process."""
+    pytest.importorskip('sklearn')
+    monkeypatch.setattr(LF, 'TMP', tmp_path)
+    d, _ = _bins()
+    q = dict(d, x=LF.on_disk(d['x'], 'x'))
+    rows = {k: LF.pick(d, b) for k, b in LF.roles(FOLD).items()}
+    runs = LF.runs_of(d, rows['fit']) + LF.runs_of(d, rows['val'])
+    assert all(np.array_equal(s, d['x'][r]) for s, r in zip(LF.slices(q, runs), runs))
+    LF.write_fronts(q['x'].filename, [(runs, 3, tmp_path / 'f.npz')])
+    f, (mu, sd, pca) = LF.Front(tmp_path / 'f.npz'), D.fit_front([d['x'][r] for r in runs], 3)
+    a = (d['x'][:50] - mu) / sd
+    assert np.array_equal(f.mu, mu) and np.array_equal(f.sd, sd) and np.array_equal(f.transform(a), pca.transform(a))

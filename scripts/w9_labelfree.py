@@ -13,11 +13,15 @@ only and gives its distances on the val blocks. Random state bl.SEED + 1000 seed
 Surrogate: the same recording as on Day 3 (every channel rolled by its own lag within block, same generator), then the same
 pipeline. Run on session folds, the brief's primary scheme.
 The CEBRA weights, the front and the cluster centres are kept in results/w9/labelfree/models/ for the later days.
+Memory (the first attempt was killed at 5.9 GB on a machine with 7.5 GB, before any unit was written): the session-fold
+features stay on disk and are read through a memory map, and z-score and PCA, the largest step, run for all units of a part
+in a process of their own that ends before the GPU is used. The numbers are the same.
 Order in the files: bins in the order of the session files, runs in time order.
 """
 import argparse
 import csv
 import json
+import multiprocessing as mp
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -37,6 +41,7 @@ OUT = FE.OUT / 'labelfree'
 CLUSTERS, MODELS = OUT / 'clusters', OUT / 'models'
 CACHE, FOLDS = FE.OUT / 'baselines' / 'cache', FE.OUT / 'folds'
 SEEDS = (0, 1, 2)
+TMP = OUT / 'tmp'
 PARTS = ('t1_session', 't1_session_surrogate', 't2_day', 't1_block')
 
 
@@ -45,9 +50,17 @@ def log(m):
 
 
 # ---------------------------------------------------------------- bins
-def load_bins(files):
-    """dict(x, ses, block, index, names): features of several files side by side, from the Day 3 cache or the recordings."""
-    col = {k: [] for k in ('x', 'ses', 'block', 'index')}
+def on_disk(x, name):
+    """The same array as a read-only memory map."""
+    TMP.mkdir(parents=True, exist_ok=True)
+    np.save(TMP / f'{name}.npy', x)
+    return np.load(TMP / f'{name}.npy', mmap_mode='r')
+
+
+def load_bins(files, name=None):
+    """dict(x, ses, block, index, names): features of several files side by side, from the Day 3 cache or the recordings.
+    With a name they are written to one file and memory mapped."""
+    col, parts = {k: [] for k in ('ses', 'block', 'index')}, []
     for s, f in enumerate(files):
         if FE.is_fresh(f):
             raise PermissionError(f'{f.stem} is in the fresh set, untouched until Day 6')
@@ -59,9 +72,19 @@ def load_bins(files):
             r = FE.runs(f)
             x, index = np.concatenate([q.x for q in r]), np.concatenate([q.index for q in r])
             block = np.concatenate([np.full(len(q.x), q.block) for q in r])
-        for k, v in dict(x=x, ses=np.full(len(x), s), block=block, index=index).items():
+        for k, v in dict(ses=np.full(len(x), s), block=block, index=index).items():
             col[k].append(v)
-    return dict({k: np.concatenate(v) for k, v in col.items()}, names=[FE.session_of(f) for f in files])
+        parts.append(x if name is None else on_disk(x, f'{name}_{s}'))
+    d = dict({k: np.concatenate(v) for k, v in col.items()}, names=[FE.session_of(f) for f in files])
+    if name is None:
+        return dict(d, x=np.concatenate(parts))
+    out = np.lib.format.open_memmap(TMP / f'{name}.npy', 'w+', np.float32, (len(d['ses']), parts[0].shape[1]))
+    np.concatenate(parts, out=out)
+    out.flush()
+    del out, parts
+    for s in range(len(files)):
+        (TMP / f'{name}_{s}.npy').unlink()
+    return dict(d, x=np.load(TMP / f'{name}.npy', mmap_mode='r'))
 
 
 def cut_runs(ses, block, index):
@@ -87,19 +110,41 @@ def runs_of(d, rows):
     return np.split(rows, cut_runs(d['ses'][rows], d['block'][rows], d['index'][rows]))
 
 
-def encode(d, rows, seed, device):
+def slices(d, runs):
+    """The activity of each run; its rows are consecutive, so nothing is copied."""
+    return [d['x'][i[0]:i[-1] + 1] for i in runs]
+
+
+def write_fronts(path, jobs):
+    """Child process: z-score and PCA of every job (rows of fit, rows of val, seed, file) on the memory-mapped features."""
+    d = dict(x=np.load(path, mmap_mode='r'))
+    for runs, seed, out in jobs:
+        mu, sd, pca = D.fit_front(slices(d, runs), seed)
+        np.savez(out, mu=mu, sd=sd, pca_mean=pca.mean_, pca_components=pca.components_)
+
+
+class Front:
+    """A stored front with PCA's transform."""
+
+    def __init__(self, path):
+        with np.load(path) as f:
+            self.mu, self.sd, self.mean_, self.components_ = (f[k] for k in ('mu', 'sd', 'pca_mean', 'pca_components'))
+
+    def transform(self, a):
+        return a @ self.components_.T - self.mean_[None] @ self.components_.T       # sklearn's order of operations
+
+
+def encode(d, rows, seed, device, front=None):
     """CEBRA part of a unit. Returns the latents per role and what is needed to apply the model again."""
-    runs = {k: runs_of(d, r) for k, r in rows.items()}
-    xs = {k: [d['x'][i] for i in v] for k, v in runs.items()}
+    xs = {k: slices(d, runs_of(d, r)) for k, r in rows.items()}
     train = xs['fit'] + xs['val']
-    front = D.fit_front(train, seed)
-    tr, te = D.prepare(train, xs['test'], seed, front)
+    mu, sd, pca = D.fit_front(train, seed) if front is None else (front.mu, front.sd, front)
+    tr, te = D.prepare(train, xs['test'], seed, (mu, sd, pca))
     n = len(xs['fit'])
     model, info = D.fit_cebra(tr[:n], tr[n:], seed, device=device)
     z = {k: np.concatenate(D.embed(model, v, device)) for k, v in (('fit', tr[:n]), ('val', tr[n:]), ('test', te))}
     if not all(np.isfinite(v).all() for v in z.values()):
         raise RuntimeError('latents are not finite')
-    mu, sd, pca = front
     kept = dict(mu=mu, sd=sd, pca_mean=pca.mean_, pca_components=pca.components_,
                 **{f'net.{k}': v.cpu().numpy() for k, v in model.state_dict().items()})
     return z, kept, info
@@ -108,11 +153,12 @@ def encode(d, rows, seed, device):
 def assign(z, seed):
     """k-means part of a unit: hard clusters, distances on the test bins, and the km_val pair."""
     km = D.kmeans([z['fit'], z['val']], seed)
-    f8 = {k: v.astype(np.float64) for k, v in z.items()}
-    hard = {f'c_{k}': km.predict(v).astype(np.uint8) for k, v in f8.items()}
+    f8 = lambda k: z[k].astype(np.float64)  # noqa: E731
+    hard = {f'c_{k}': km.predict(f8(k)).astype(np.uint8) for k in z}
+    L = (-km.transform(f8('test')) ** 2).astype(np.float32)
     on_fit = D.kmeans([z['fit']], seed)
-    return dict(hard, L_test=(-km.transform(f8['test']) ** 2).astype(np.float32), cv_fit=on_fit.predict(f8['fit']).astype(np.uint8),
-                Lv_val=(-on_fit.transform(f8['val']) ** 2).astype(np.float32)), km.cluster_centers_
+    return dict(hard, L_test=L, cv_fit=on_fit.predict(f8('fit')).astype(np.uint8),
+                Lv_val=(-on_fit.transform(f8('val')) ** 2).astype(np.float32)), km.cluster_centers_
 
 
 def unit_name(k):
@@ -135,7 +181,7 @@ def finish(key, z, kept, info, where, t_gpu):
         f'{info["es_stop_it"]}, CEBRA {t_gpu:.1f} s, k-means {meta["kmeans_s"]:.1f} s')
 
 
-def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda'):
+def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda', first=None):
     """All missing units of one data set. One CEBRA fit on the GPU and one clustering on the CPU overlap."""
     CLUSTERS.mkdir(parents=True, exist_ok=True)
     n, waiting = 0, None
@@ -143,16 +189,32 @@ def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda
         for seed in seeds:
             todo = [(f, k) for f in folds for k in [dict(base, fold=f['fold'], seed=seed, control=control)]
                     if not (CLUSTERS / f'{unit_name(k)}.npz').exists()]
+            todo = todo if first is None else todo[:first - n]
             if not todo:
                 continue
             q = d
             if control == 'surrogate':
                 rng = np.random.default_rng([bl.SEED, 2, seed])           # as in Day 3
-                q = dict(d, x=FE.surrogate(d['x'], d['ses'] * 1000 + d['block'], rng))
+                q = dict(d, x=FE.surrogate(np.asarray(d['x']), d['ses'] * 1000 + d['block'], rng))
+                if isinstance(d['x'], np.memmap):
+                    q['x'] = on_disk(q['x'], 'surrogate')
+            fronts = {}
+            if isinstance(q['x'], np.memmap):
+                if waiting is not None:
+                    waiting.result()
+                fronts = {k['fold']: TMP / f'front_{unit_name(k)}.npz' for _, k in todo}
+                jobs = [([r for part in ('fit', 'val') for r in runs_of(q, pick(q, roles(f, one)[part]))], D.rng_seed(seed, f['fold']), fronts[k['fold']])
+                        for f, k in todo]
+                child = mp.get_context('spawn').Process(target=write_fronts, args=(q['x'].filename, jobs))
+                child.start()
+                child.join()
+                if child.exitcode != 0:
+                    raise RuntimeError(f'the z-score and PCA process ended with code {child.exitcode}')
             for f, key in todo:
                 t = time.time()
                 rows = {k: pick(q, b) for k, b in roles(f, one).items()}
-                z, kept, info = encode(q, rows, D.rng_seed(seed, f['fold']), device)
+                front = Front(fronts[f['fold']]) if fronts else None
+                z, kept, info = encode(q, rows, D.rng_seed(seed, f['fold']), device, front)
                 where = {f'{c}_{k}': q[c][r] for k, r in rows.items() for c in ('ses', 'block', 'index')}
                 if waiting is not None:
                     waiting.result()                                     # at most one clustering behind
@@ -173,7 +235,7 @@ def dev_files():
     return [f for f in W.session_files('sentences') if not FE.is_fresh(f)]
 
 
-def run(part, shard):
+def run(part, shard, first=None):
     import torch
     t0 = time.time()
     torch.cuda.reset_peak_memory_stats()
@@ -188,8 +250,8 @@ def run(part, shard):
     elif part == 't2_day':
         n = do_units(load_bins(W.session_files('diagnosticBlocks')), manifest('diagnostic'), dict(target='t2', scheme='day', unit='all'))
     else:
-        n = do_units(load_bins(dev_files()), manifest('sessions'), dict(target='t1', scheme='session', unit='all'),
-                     control='surrogate' if part.endswith('surrogate') else 'real')
+        n = do_units(load_bins(dev_files(), part), manifest('sessions'), dict(target='t1', scheme='session', unit='all'),
+                     control='surrogate' if part.endswith('surrogate') else 'real', first=first)
     row = dict(part=tag, units=n, wall_s=round(time.time() - t0, 1), gpu_reserved_mb=round(torch.cuda.max_memory_reserved() / 2 ** 20),
                cpu_maxrss_mb=round(df.rss_mb()))
     p = OUT / 'resources.csv'
@@ -206,8 +268,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--part', choices=PARTS, required=True)
     ap.add_argument('--shard', default='0/1', help='i/n: this process takes every n-th session of t1_block')
+    ap.add_argument('--first', type=int, help='session-fold parts: stop after this many units')
     a = ap.parse_args()
-    run(a.part, tuple(int(q) for q in a.shard.split('/')))
+    Path('/proc/self/oom_score_adj').write_text('1000')              # if memory runs out, this process goes first
+    run(a.part, tuple(int(q) for q in a.shard.split('/')), a.first)
 
 
 if __name__ == '__main__':
