@@ -236,12 +236,10 @@ def dev_files():
 
 
 def run(part, shard, seeds=SEEDS):
-    import torch
     t0 = time.time()
-    torch.cuda.reset_peak_memory_stats()
     tag = part if shard[1] == 1 else f'{part}_{shard[0]}of{shard[1]}'
     tag += f'_s{seeds[0]}' if len(seeds) == 1 else ''
-    log(f'{tag} start, torch {torch.__version__}, {torch.cuda.get_device_name(0)}')
+    log(f'{tag} start')                                             # torch is loaded only after the z-score and PCA process
     if part == 't1_block':
         n = 0
         for i, f in enumerate(dev_files()):
@@ -253,6 +251,8 @@ def run(part, shard, seeds=SEEDS):
     else:
         n = do_units(load_bins(dev_files(), part), manifest('sessions'), dict(target='t1', scheme='session', unit='all'),
                      control='surrogate' if part.endswith('surrogate') else 'real', seeds=seeds)
+    import torch
+    log(f'{tag} torch {torch.__version__}, {torch.cuda.get_device_name(0)}')
     row = dict(part=tag, units=n, wall_s=round(time.time() - t0, 1), gpu_reserved_mb=round(torch.cuda.max_memory_reserved() / 2 ** 20),
                cpu_maxrss_mb=round(df.rss_mb()))
     p = OUT / 'resources.csv'
