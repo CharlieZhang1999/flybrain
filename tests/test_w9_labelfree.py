@@ -79,7 +79,6 @@ def test_a_unit_end_to_end_recovers_the_state(tmp_path, monkeypatch):
     pytest.importorskip('cebra')
     for k in ('OUT', 'CLUSTERS', 'MODELS'):
         monkeypatch.setattr(LF, k, tmp_path / k.lower())
-    monkeypatch.setattr(LS, 'UNITS', tmp_path / 'units')
     fit = D.fit_cebra
     monkeypatch.setattr(D, 'fit_cebra', lambda *a, **k: fit(*a, **k, iters=150, every=50))
     d, y = _bins()

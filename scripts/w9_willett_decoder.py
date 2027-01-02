@@ -61,9 +61,9 @@ def prepare(train, others, seed, front=None):
 class RunSampler:
     """(reference, positive, negative) windows of shape (B, d, 10) from runs of any length, replicate-padded per run."""
 
-    def __init__(self, xs, gen, device='cpu'):
+    def __init__(self, xs, gen, device='cpu', arch=ARCH):
         import torch
-        L, R_, off = ARCH['left'], ARCH['right'], ARCH['offset']
+        L, R_, off = arch['left'], arch['right'], arch['offset']
         self.g, self.off, self.dev = gen, off, device
         pad, valid, at = [], [], 0
         for x in xs:
@@ -87,10 +87,10 @@ class RunSampler:
         return tuple(self.windows(i) for i in self.starts(B))
 
 
-def val_loss(model, crit, xs, device):
+def val_loss(model, crit, xs, device, arch=ARCH):
     """Validation InfoNCE on the same fixed draws at every check."""
     import torch
-    s = RunSampler(xs, torch.Generator(device).manual_seed(12345), device)
+    s = RunSampler(xs, torch.Generator(device).manual_seed(12345), device, arch)
     model.eval()
     with torch.no_grad():
         v = [float(crit(*(model(w) for w in s.batch(HP['batch'])))[0]) for _ in range(df.VAL_BATCHES)]
@@ -98,15 +98,15 @@ def val_loss(model, crit, xs, device):
     return float(np.mean(v))
 
 
-def fit_cebra(fit, val, seed, device='cuda', iters=SPEC['iters'], patience=SPEC['early_stop'], every=df.ES_EVERY):
-    """df.cebra_fit's loop on runs. Returns the network with the lowest validation loss and a fit record."""
+def fit_cebra(fit, val, seed, device='cuda', iters=SPEC['iters'], patience=SPEC['early_stop'], every=df.ES_EVERY, arch=ARCH):
+    """df.cebra_fit's loop on runs. arch: network, time offset and window (df.CEBRA_ARCH_1 on the blood-flow rung). Returns the network with the lowest validation loss and a fit record."""
     import cebra
     import torch
     torch.manual_seed(seed)
-    model = cebra.models.init(ARCH['model'], num_neurons=fit[0].shape[1], num_units=HP['units'], num_output=DIM).to(device)
+    model = cebra.models.init(arch['model'], num_neurons=fit[0].shape[1], num_units=HP['units'], num_output=DIM).to(device)
     crit = cebra.models.criterions.FixedCosineInfoNCE(temperature=HP['temperature'])
     opt = torch.optim.Adam(model.parameters(), lr=HP['lr'])
-    smp = RunSampler(fit, torch.Generator(device).manual_seed(seed), device)
+    smp = RunSampler(fit, torch.Generator(device).manual_seed(seed), device, arch)
     best, curve = (np.inf, None, 0), []
     model.train()
     for it in range(1, iters + 1):
@@ -114,7 +114,7 @@ def fit_cebra(fit, val, seed, device='cuda', iters=SPEC['iters'], patience=SPEC[
         crit(*(model(w) for w in smp.batch(HP['batch'])))[0].backward()
         opt.step()
         if it % every == 0:
-            v = val_loss(model, crit, val, device)
+            v = val_loss(model, crit, val, device, arch)
             curve.append(dict(it=it, val=v))
             if v < best[0]:
                 best = (v, copy.deepcopy(model.state_dict()), it)
@@ -125,14 +125,17 @@ def fit_cebra(fit, val, seed, device='cuda', iters=SPEC['iters'], patience=SPEC[
     return model, dict(es_best_it=best[2], es_stop_it=it, es_curve=curve, val_infonce=best[0])
 
 
-def embed(model, xs, device='cuda'):
+def embed(model, xs, device='cuda', arch=ARCH):
     """Latents of every bin of every run, replicate-padded per run as in training."""
     import torch
-    L, R_ = ARCH['left'], ARCH['right'] - 1
+    L, R_ = arch['left'], arch['right'] - 1
     model.eval()
     out = []
     with torch.no_grad():
         for x in xs:
+            if (L, R_) == (0, 0):                                  # receptive field 1: every sample on its own, as df.cebra_transform
+                out.append(model(torch.from_numpy(x[:, :, None]).to(device)).reshape(len(x), DIM).cpu().numpy().astype(np.float32))
+                continue
             p = np.concatenate([np.repeat(x[:1], L, 0), x, np.repeat(x[-1:], R_, 0)])
             z = model(torch.from_numpy(p).to(device).T[None])
             out.append(z.reshape(DIM, len(x)).T.cpu().numpy().astype(np.float32))

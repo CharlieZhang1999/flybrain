@@ -178,7 +178,7 @@ def trial_shuffle(X, y, block, trial, rng):
     return out, n
 
 
-def windows(group):
+def windows(group, WIN=WIN):
     """(n, WIN) row numbers of back-to-back windows inside each run of equal `group`; -1 pads the last one."""
     out = []
     for i in np.split(np.arange(len(group)), np.flatnonzero(np.diff(group)) + 1):
@@ -365,7 +365,7 @@ def run_gru(Xg, d, y, parts, scored, seed, fold, batch):
 
     def wins(m):
         rows = np.flatnonzero(m)
-        w = windows(d.group[rows])
+        w = windows(d.group[rows], getattr(d, 'win', WIN))
         return torch.from_numpy(np.where(w >= 0, rows[w], len(m))).to(dev)
 
     def setup(train_mask):

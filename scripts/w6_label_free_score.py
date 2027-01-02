@@ -603,8 +603,9 @@ def score_rest_word(c_tr, c_te, lab_tr, lab_te, K):
 
 
 # ---------------------------------------------------------------- Day 4: label-free units (scripts/w9_labelfree.py)
-def w9_bin_labels(names, ses, block, index, target):
-    """Labels of bins given by (number of the session in names, block, position on the session's 60 ms grid)."""
+def w9_bin_labels(names, ses, block, index, target, step=1):
+    """Labels of bins given by (number of the session in names, block, position on the session's 60 ms grid). step > 1: a sample
+    covers the bins index to index + step - 1 and gets their majority class (T17's rule for the blood-flow rung)."""
     out = {}
     for s in np.unique(ses):
         i = ses == s
@@ -612,7 +613,8 @@ def w9_bin_labels(names, ses, block, index, target):
         if not np.array_equal(lab['block'][index[i]], block[i]):
             raise ValueError(f'{names[s]}: clusters and labels are on different grids')
         for k in ('y', 'phase') if target == 't2' else ('y',):
-            out.setdefault(k, np.zeros(len(ses), np.int64))[i] = lab[k][index[i]]
+            v = lab[k][index[i]] if step == 1 else window_majority(lab[k][index[i][:, None] + np.arange(step)], step)[:, 0]
+            out.setdefault(k, np.zeros(len(ses), np.int64))[i] = v
     return out
 
 
@@ -630,7 +632,7 @@ def w9_score_t1(u, conf, K, seed, alpha=CONF_ALPHA):
     training blocks; test labels enter the metrics only."""
     y, on = {}, {}
     for r in ('fit', 'val', 'test'):
-        y[r] = w9_bin_labels(u['names'], *(u[f'{k}_{r}'] for k in ('ses', 'block', 'index')), 't1')['y']
+        y[r] = w9_bin_labels(u['names'], *(u[f'{k}_{r}'] for k in ('ses', 'block', 'index')), 't1', u.get('step', 1))['y']
         on[r] = np.isin(y[r], (0, 1))
         y[r] = y[r][on[r]]
     c = {r: u[f'c_{r}'][on[r]].astype(np.int64) for r in on}

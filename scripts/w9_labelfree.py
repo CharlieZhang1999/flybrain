@@ -49,6 +49,12 @@ TMP, SHUFFLED = OUT / 'tmp', OUT / 'trial_shuffle'
 PARTS = ('t1_session', 't1_session_surrogate', 't1_session_trial_shuffle', 't2_day', 't1_block')
 
 
+def use(out):
+    """Write to another folder under results/w9/ (the ladder of Day 5)."""
+    global OUT, CLUSTERS, MODELS, TMP
+    OUT, CLUSTERS, MODELS, TMP = out, out / 'clusters', out / 'models', out / 'tmp'
+
+
 def log(m):
     df.log_to(OUT / 'run_log.txt', m)
 
@@ -91,9 +97,9 @@ def load_bins(files, name=None):
     return dict(d, x=np.load(TMP / f'{name}.npy', mmap_mode='r'))
 
 
-def cut_runs(ses, block, index):
-    """First bin of every run after the first: a new file, a new block or a gap in the grid."""
-    return np.flatnonzero((np.diff(ses) != 0) | (np.diff(block) != 0) | (np.diff(index) != 1)) + 1
+def cut_runs(ses, block, index, step=1):
+    """First bin of every run after the first: a new file, a new block or a gap in the grid. step: grid bins per sample."""
+    return np.flatnonzero((np.diff(ses) != 0) | (np.diff(block) != 0) | (np.diff(index) != step)) + 1
 
 
 def pick(d, blocks):
@@ -111,7 +117,7 @@ def roles(fold, one=None):
 
 # ---------------------------------------------------------------- one unit
 def runs_of(d, rows):
-    return np.split(rows, cut_runs(d['ses'][rows], d['block'][rows], d['index'][rows]))
+    return np.split(rows, cut_runs(d['ses'][rows], d['block'][rows], d['index'][rows], d.get('step', 1)))
 
 
 def slices(d, runs):
@@ -144,9 +150,9 @@ def encode(d, rows, seed, device, front=None):
     train = xs['fit'] + xs['val']
     mu, sd, pca = D.fit_front(train, seed) if front is None else (front.mu, front.sd, front)
     tr, te = D.prepare(train, xs['test'], seed, (mu, sd, pca))
-    n = len(xs['fit'])
-    model, info = D.fit_cebra(tr[:n], tr[n:], seed, device=device)
-    z = {k: np.concatenate(D.embed(model, v, device)) for k, v in (('fit', tr[:n]), ('val', tr[n:]), ('test', te))}
+    n, arch = len(xs['fit']), d.get('arch', D.ARCH)
+    model, info = D.fit_cebra(tr[:n], tr[n:], seed, device=device, arch=arch)
+    z = {k: np.concatenate(D.embed(model, v, device, arch)) for k, v in (('fit', tr[:n]), ('val', tr[n:]), ('test', te))}
     if not all(np.isfinite(v).all() for v in z.values()):
         raise RuntimeError('latents are not finite')
     kept = dict(mu=mu, sd=sd, pca_mean=pca.mean_, pca_components=pca.components_,
@@ -185,8 +191,8 @@ def finish(key, z, kept, info, where, t_gpu):
         f'{info["es_stop_it"]}, CEBRA {t_gpu:.1f} s, k-means {meta["kmeans_s"]:.1f} s')
 
 
-def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda'):
-    """All missing units of one data set. One CEBRA fit on the GPU and one clustering on the CPU overlap."""
+def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda', source=None):
+    """All missing units of one data set. source: seed -> the recording itself, control included, instead of d (the ladder). One CEBRA fit on the GPU and one clustering on the CPU overlap."""
     CLUSTERS.mkdir(parents=True, exist_ok=True)
     n, waiting = 0, None
     with ThreadPoolExecutor(1) as pool:
@@ -195,8 +201,10 @@ def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda
                     if not (CLUSTERS / f'{unit_name(k)}.npz').exists()]
             if not todo:
                 continue
-            q = d
-            if control == 'surrogate':
+            q = d if source is None else source(seed)
+            if source is not None:
+                todo = [(f, dict(k, step=q.get('step', 1))) for f, k in todo]                # goes to the scorer
+            elif control == 'surrogate':
                 rng = np.random.default_rng([bl.SEED, 2, seed])           # as in Day 3
                 q = dict(d, x=FE.surrogate(np.asarray(d['x']), d['ses'] * 1000 + d['block'], rng))
                 if isinstance(d['x'], np.memmap):
