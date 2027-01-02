@@ -34,5 +34,3 @@ data/willett/
 
 # Dog EEG recordings (W10, Boros 2024, about 1 GB, re-fetch with scripts/w10_dog_fetch.py)
 data/dog_boros2024/
-# Its examples page shows raw traces: keep it out of this public repository until the licence is confirmed
-progress/week10/dog_examples.html

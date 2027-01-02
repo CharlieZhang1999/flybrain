@@ -14,7 +14,7 @@ from scripts import w10_dog_fetch as F
 from scripts import w10_dog_folds as FO
 
 CH = ['F7', 'Fz', 'F8', 'FCz', 'A1', 'Cz', 'Trigger']
-LABEL_FREE = [G.load_eeg, G.sound_on, G.count_sound_on, G.onset_shifts, G._raw_sound_on, G._sound_pulses]
+LABEL_FREE = [G.load_eeg, G.sound_on, G.sound_off, G.count_sound_on, G.onset_shifts, G._raw_sound_on, G._sound_pulses]
 
 
 def trial(t, code, sound=1300):
@@ -112,6 +112,15 @@ def test_shifted_second_part_is_moved_back(tmp_path):
     assert (e['end_sample'] - e['object_on_sample'] == 1040).all() and e['complete'].all()
 
 
+def test_sound_off_follows_its_onset(tmp_path):
+    m = marks()
+    del m[6 + 2]                                        # trial 2 loses its offset: not borrowed from trial 3
+    p, _ = write(tmp_path, '3_s1', m, moved=(17, 2500))
+    want = [1770 + 5000 * i + 1000 + 100 * i for i in range(6)]
+    want[1] = G.MISSING
+    assert G.sound_off(p).tolist() == want == G.events(p)['sound_off_sample'].tolist()
+
+
 def test_one_missing_pulse_does_not_move_the_rest():
     at = 1000 * np.arange(1, 30)
     assert not G.onset_shifts(at, np.delete(at, 7)).any()
@@ -127,7 +136,7 @@ def test_corrupt_codes_give_onsets_but_no_labels(tmp_path):
 def test_fresh_dogs_are_refused(tmp_path):
     d = min(G.fresh_dogs())
     p, _ = write(tmp_path, f'{d}_s1', marks())
-    for f in (G.load_eeg, G.sound_on, G.events):
+    for f in (G.load_eeg, G.sound_on, G.sound_off, G.events):
         with pytest.raises(PermissionError, match='last day'):
             f(p)
         f(p, allow_fresh=True)
@@ -145,7 +154,7 @@ def _code_only(fn):
 
 def test_label_free_code_has_no_label_access():
     for fn in LABEL_FREE:
-        for bad in ('events', 'markers', 'is_object', 'word', 'object', 'match(w', 'sound_off', 'stimtype', 'FIELDS', 'ORDER'):
+        for bad in ('events', 'markers', 'is_object', 'word', 'object', 'match(w', 'stimtype', 'FIELDS', 'ORDER'):
             assert bad not in _code_only(fn).replace('marker_file', ''), (fn.__name__, bad)
 
 
@@ -156,13 +165,14 @@ def test_load_eeg_never_opens_the_marker_file(session):
         G.events(session[0])
 
 
-def test_changing_labels_and_offsets_leaves_the_label_free_side_unchanged(tmp_path):
+def test_changing_labels_leaves_the_label_free_side_unchanged(tmp_path):
     (tmp_path / 'a').mkdir()
     (tmp_path / 'b').mkdir()
     p, _ = write(tmp_path / 'a', '3_s1', marks())
-    other = [m for i, c in enumerate(CODES[::-1]) for m in trial(1000 + 5000 * i, c, 1600 - 50 * i)]
+    other = [m for i, c in enumerate(CODES[::-1]) for m in trial(1000 + 5000 * i, c, 1000 + 100 * i)]
     q, _ = write(tmp_path / 'b', '3_s1', other)
     assert np.array_equal(G.sound_on(p), G.sound_on(q)) and np.array_equal(G.load_eeg(p).x, G.load_eeg(q).x)
+    assert np.array_equal(G.sound_off(p), G.sound_off(q))
     assert G.events(p)['word'].tolist() != G.events(q)['word'].tolist()
 
 
@@ -197,6 +207,19 @@ def test_committed_manifest():
 
 
 # ---------------------------------------------------------------- folds
+def test_plan_by_case():
+    s = FO.plan(['a', 'b'], dict(a=[30], b=[30, 30]))
+    assert s['scheme'] == 'leave-session-out' and s['folds'][0] == dict(test='a', train=['b'])
+    p = FO.plan(['a'], dict(a=[30, 30, 3]))
+    assert p['scheme'] == 'leave-part-out' and [f['test'] for f in p['folds']] == [[0, 30], [30, 63]] and 'joined' in p['rule']
+    b = FO.plan(['a'], dict(a=[30]))
+    assert b['scheme'] == 'leave-block-out' and len(b['folds']) == 5 and b['n_trials'] == 30
+
+
+def test_distinct_lengths():
+    assert FO.n_lengths(np.array([2000., 2004, 2500, 2498, 3000])) == 3 and FO.n_lengths(np.array([])) == 0
+
+
 def test_committed_folds():
     f = json.loads((FO.OUT / 'fresh.json').read_text())
     onsets = {int(k): v for k, v in f['onsets_per_dog'].items()}
@@ -207,12 +230,15 @@ def test_committed_folds():
     dogs = json.loads((FO.OUT / 'dogs.json').read_text())['dogs']
     assert set(map(int, dogs)) == set(onsets) - set(fresh)
     for d in dogs.values():
+        assert 'FCz' not in d['channels'] and len(d['channels']) == d['n_channels'] >= 1
+        assert all(d['saturated_trials'][c] <= 0.05 for c in d['channels'])
         for plan, n in ((d['T1'], d['onsets']), (d['T2'], d['labelled_trials'])):
             if plan['scheme'] == 'leave-session-out':
                 assert len(plan['folds']) >= 2 and all(k['test'] not in k['train'] for k in plan['folds'])
             else:
                 e = [k['test'] for k in plan['folds']]
-                assert len(e) == 5 and e[0][0] == 0 and e[-1][1] == n[plan['session']] == plan['n_trials']
+                assert len(e) == 5 if plan['scheme'] == 'leave-block-out' else len(e) >= 2
+                assert e[0][0] == 0 and e[-1][1] == n[plan['session']] == plan['n_trials']
                 assert all(a[1] == b[0] and a[1] > a[0] for a, b in zip(e, e[1:]))
 
 

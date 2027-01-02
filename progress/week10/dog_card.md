@@ -1,8 +1,7 @@
 # W10 Day 1: dog EEG dataset card (Boros, Magyari et al. 2024)
 
 Counts come from the files on disk (`dog_sessions.csv`, built by `scripts/w10_dog_survey.py`). Examples, for the owner:
-`dog_examples.html`, which is not committed: this repository is public and the licence is not confirmed. Build it with
-`scripts/w10_dog_page.py`. Nothing has been decoded.
+`dog_examples.html`. Nothing has been decoded.
 
 ## Read this first: what differs from the plan
 1. **There are 4,232 sound trials, not 8,468.** The marker files write each marker on two lines (`trigger` and `stimtype`), and the
@@ -25,12 +24,11 @@ Counts come from the files on disk (`dog_sessions.csv`, built by `scripts/w10_do
 | files | 236, 1.107 GB. We keep 233 (0.977 GB) and skip the 3 videos |
 | check | size and md5 as Figshare lists them; sha-256 in `data/manifests/dog_boros2024.sha256` |
 | content | 27 dogs (numbers 0 to 28, without 4 and 17), 76 sessions, 19.9 h |
-| also there | trigger codes, three MATLAB scripts, one trial-count table (.xls, not read) |
+| also there | trigger codes, three MATLAB scripts, one trial-count table (.xls) |
 
-**Licence: probably CC BY 4.0, not fully confirmed.** The DOI record at DataCite says "Creative Commons Attribution 4.0
-International". The licence field of the Figshare API is empty. The Figshare page and the paper both refused our requests
-(HTTP 403), so the paper's data statement is unread. Until the Chief Of Staff confirms it, no figure of the recordings goes
-anywhere except the examples page.
+**Licence: CC BY 4.0.** Source: the DataCite record of the DOI (`rightsIdentifier` cc-by-4.0), accepted by the Chief Of Staff on
+2027-01-01. The licence field of the Figshare API is empty. Any figure must credit Boros, Magyari et al. 2024, link the licence and
+say what was changed.
 
 ## Recording
 - **Channels:** F7, Fz, F8, FCz, A1, Cz, in that order in the file, plus `Trigger`. 500 Hz except the two sessions above. 32-bit float, µV.
@@ -49,6 +47,9 @@ anywhere except the examples page.
 
 From 4,177 complete trials, which have every marker from sound on to trial end. The start marker is often lost at the beginning
 of a file, so it is not required.
+
+**Check against the authors' table.** Their .xls lists match and mismatch trials for 67 sessions. Our counts agree in all 67. The
+table leaves out dogs 3, 11 and 18 and sessions 0_s1 to 0_s3.
 
 ## Dogs
 | dog | sessions | sounds | complete | words 1-5 | match / mismatch | minutes | |
@@ -89,8 +90,8 @@ Every dog has five words. Word numbers mean different words in different dogs. T
 - **Recordings are reused in some dogs.** In 11 of the 22 development dogs (1, 3, 5, 6, 7, 11, 12, 14, 16, 18 and 20) each
   word has only 2 or 3 distinct sound lengths over all trials, so the same 2 or 3 recordings were probably played again and again.
   In the other dogs nearly every trial has its own length.
-- **Sound length gives the word away** in the dogs with reused recordings. Sound offset is therefore a label, and label-free code
-  gets only the onset.
+- **Sound length gives the word away** in the dogs with reused recordings. Label-free code may use sound offset to
+  cut a window of fixed length, but never the length itself.
 - **Trial order comes from a small set of lists.** The 89 recordings inside the development files use 36 orders, and ten orders
   are shared between recordings. Dogs 16 and 22 each got one order twice. A decoder that sees trial position could learn it.
 
@@ -120,7 +121,10 @@ sound lengths. Their EEG was downloaded and checksummed, not opened. The loader 
 
 Folds for the other 22 dogs are in `results/w10/folds/dogs.json`. No fold has been run.
 - Two or more usable sessions: leave one session out.
+- One usable session with two or more recording parts (dogs 5, 6, 7, 27): leave one part out. The last part of dog 7 has only 3
+  trials and is joined to the one before.
 - Otherwise: 5 contiguous blocks of trials.
+- The same file gives each dog's usable channels (3 to 5, FCz never) and its kind of stimuli.
 - For words (T2), 11_s1, 24_s4 and 26_s2 are left out because they have no complete trial. Dogs 11 and 26 then have one session
   and use blocks.
 

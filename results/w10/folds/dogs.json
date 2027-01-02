@@ -1,5 +1,7 @@
 {
  "note": "Plan only, no fold has been run. T1 folds are over sound onsets, T2 folds over complete labelled trials.",
+ "channel_rule": "FCz dropped for every dog; any other channel dropped for a dog when it exceeds 500000 uV in more than 5% of its trials, 1.6 s before to 6.0 s after sound onset",
+ "stimuli_rule": "repeated recordings: no word has more than 3 distinct sound lengths over all complete trials of the dog (lengths within 8 ms of a neighbour count as one); otherwise many recordings",
  "dogs": {
   "0": {
    "sessions": [
@@ -35,8 +37,33 @@
     "0_s8": 60,
     "0_s9": 60
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.351,
+    "A1": 0.003,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    45,
+    39,
+    47,
+    45,
+    36
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "9 usable sessions",
     "folds": [
      {
       "test": "0_s1",
@@ -159,6 +186,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "9 usable sessions",
     "folds": [
      {
       "test": "0_s1",
@@ -294,8 +322,33 @@
     "1_s1": 90,
     "1_s2": 120
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "1_s1",
@@ -313,6 +366,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "1_s1",
@@ -346,8 +400,33 @@
     "2_s10": 90,
     "2_s11": 120
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.013,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    41,
+    31,
+    38,
+    54,
+    38
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "2_s9",
@@ -374,6 +453,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "2_s9",
@@ -410,8 +490,33 @@
    "labelled_trials": {
     "3_s1": 30
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.033,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
    "T1": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "3_s1",
     "n_trials": 30,
     "folds": [
@@ -449,6 +554,7 @@
    },
    "T2": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "3_s1",
     "n_trials": 30,
     "folds": [
@@ -496,75 +602,65 @@
    "labelled_trials": {
     "5_s1": 59
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
    "T1": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 2 recording parts",
     "session": "5_s1",
     "n_trials": 59,
     "folds": [
      {
       "test": [
        0,
-       12
+       30
       ]
      },
      {
       "test": [
-       12,
-       24
-      ]
-     },
-     {
-      "test": [
-       24,
-       35
-      ]
-     },
-     {
-      "test": [
-       35,
-       47
-      ]
-     },
-     {
-      "test": [
-       47,
+       30,
        59
       ]
      }
     ]
    },
    "T2": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 2 recording parts",
     "session": "5_s1",
     "n_trials": 59,
     "folds": [
      {
       "test": [
        0,
-       12
+       30
       ]
      },
      {
       "test": [
-       12,
-       24
-      ]
-     },
-     {
-      "test": [
-       24,
-       35
-      ]
-     },
-     {
-      "test": [
-       35,
-       47
-      ]
-     },
-     {
-      "test": [
-       47,
+       30,
        59
       ]
      }
@@ -582,75 +678,89 @@
    "labelled_trials": {
     "6_s1": 118
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
    "T1": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 4 recording parts",
     "session": "6_s1",
     "n_trials": 118,
     "folds": [
      {
       "test": [
        0,
-       24
+       28
       ]
      },
      {
       "test": [
-       24,
-       47
+       28,
+       58
       ]
      },
      {
       "test": [
-       47,
-       71
+       58,
+       88
       ]
      },
      {
       "test": [
-       71,
-       94
-      ]
-     },
-     {
-      "test": [
-       94,
+       88,
        118
       ]
      }
     ]
    },
    "T2": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 4 recording parts",
     "session": "6_s1",
     "n_trials": 118,
     "folds": [
      {
       "test": [
        0,
-       24
+       28
       ]
      },
      {
       "test": [
-       24,
-       47
+       28,
+       58
       ]
      },
      {
       "test": [
-       47,
-       71
+       58,
+       88
       ]
      },
      {
       "test": [
-       71,
-       94
-      ]
-     },
-     {
-      "test": [
-       94,
+       88,
        118
       ]
      }
@@ -668,75 +778,65 @@
    "labelled_trials": {
     "7_s1": 63
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
    "T1": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 2 recording parts (a part with fewer than 10 trials was joined to its neighbour)",
     "session": "7_s1",
     "n_trials": 63,
     "folds": [
      {
       "test": [
        0,
-       13
+       30
       ]
      },
      {
       "test": [
-       13,
-       25
-      ]
-     },
-     {
-      "test": [
-       25,
-       38
-      ]
-     },
-     {
-      "test": [
-       38,
-       50
-      ]
-     },
-     {
-      "test": [
-       50,
+       30,
        63
       ]
      }
     ]
    },
    "T2": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 2 recording parts (a part with fewer than 10 trials was joined to its neighbour)",
     "session": "7_s1",
     "n_trials": 63,
     "folds": [
      {
       "test": [
        0,
-       13
+       30
       ]
      },
      {
       "test": [
-       13,
-       25
-      ]
-     },
-     {
-      "test": [
-       25,
-       38
-      ]
-     },
-     {
-      "test": [
-       38,
-       50
-      ]
-     },
-     {
-      "test": [
-       50,
+       30,
        63
       ]
      }
@@ -757,8 +857,33 @@
     "8_s1": 60,
     "8_s2": 120
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.333,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    25,
+    25,
+    23,
+    22,
+    26
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "8_s1",
@@ -776,6 +901,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "8_s1",
@@ -806,8 +932,33 @@
     "11_s1": 0,
     "11_s2": 30
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "11_s1",
@@ -825,6 +976,7 @@
    },
    "T2": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "11_s2",
     "n_trials": 30,
     "folds": [
@@ -880,8 +1032,31 @@
     "12_s2": 60,
     "12_s3": 60
    },
+   "channels": [
+    "Fz",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 3,
+   "saturated_trials": {
+    "F7": 0.333,
+    "Fz": 0.0,
+    "F8": 0.667,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    2,
+    3,
+    3,
+    3,
+    2
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "12_s1",
@@ -908,6 +1083,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "12_s1",
@@ -944,8 +1120,32 @@
    "labelled_trials": {
     "14_s1": 30
    },
+   "channels": [
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 4,
+   "saturated_trials": {
+    "F7": 0.233,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    2,
+    3
+   ],
    "T1": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "14_s1",
     "n_trials": 30,
     "folds": [
@@ -983,6 +1183,7 @@
    },
    "T2": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "14_s1",
     "n_trials": 30,
     "folds": [
@@ -1039,8 +1240,32 @@
     "16_s3": 30,
     "16_s4": 60
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 4,
+   "saturated_trials": {
+    "F7": 0.032,
+    "Fz": 0.013,
+    "F8": 0.239,
+    "FCz": 0.013,
+    "A1": 0.013,
+    "Cz": 0.013
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "4 usable sessions",
     "folds": [
      {
       "test": "16_s1",
@@ -1078,6 +1303,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "4 usable sessions",
     "folds": [
      {
       "test": "16_s1",
@@ -1131,8 +1357,32 @@
     "18_s2": 60,
     "18_s3": 30
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 4,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.667,
+    "FCz": 0.992,
+    "A1": 0.017,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    2,
+    3,
+    3,
+    3
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "18_s1",
@@ -1159,6 +1409,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "18_s1",
@@ -1198,8 +1449,33 @@
     "20_s1": 60,
     "20_s2": 60
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.008,
+    "F8": 0.0,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "repeated recordings",
+   "sound_lengths_per_word": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "20_s1",
@@ -1217,6 +1493,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "20_s1",
@@ -1256,8 +1533,33 @@
     "21_s4": 108,
     "21_s5": 90
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.5,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    36,
+    55,
+    41,
+    45,
+    38
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "5 usable sessions",
     "folds": [
      {
       "test": "21_s1",
@@ -1308,6 +1610,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "5 usable sessions",
     "folds": [
      {
       "test": "21_s1",
@@ -1380,8 +1683,33 @@
     "22_s4": 60,
     "22_s5": 60
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.019,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    45,
+    43,
+    37,
+    40,
+    39
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "5 usable sessions",
     "folds": [
      {
       "test": "22_s1",
@@ -1432,6 +1760,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "5 usable sessions",
     "folds": [
      {
       "test": "22_s1",
@@ -1501,8 +1830,33 @@
     "23_s3": 30,
     "23_s4": 60
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    32,
+    30,
+    33,
+    28,
+    32
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "4 usable sessions",
     "folds": [
      {
       "test": "23_s1",
@@ -1540,6 +1894,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "4 usable sessions",
     "folds": [
      {
       "test": "23_s1",
@@ -1599,8 +1954,33 @@
     "24_s4": 0,
     "24_s5": 45
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.021,
+    "Fz": 0.0,
+    "F8": 0.014,
+    "FCz": 0.357,
+    "A1": 0.036,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    23,
+    21,
+    24,
+    23,
+    21
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "5 usable sessions",
     "folds": [
      {
       "test": "24_s1",
@@ -1651,6 +2031,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "4 usable sessions",
     "folds": [
      {
       "test": "24_s1",
@@ -1700,8 +2081,33 @@
    "labelled_trials": {
     "25_s1": 30
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.967,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    6,
+    6,
+    5,
+    5,
+    6
+   ],
    "T1": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "25_s1",
     "n_trials": 30,
     "folds": [
@@ -1739,6 +2145,7 @@
    },
    "T2": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "25_s1",
     "n_trials": 30,
     "folds": [
@@ -1789,8 +2196,33 @@
     "26_s1": 26,
     "26_s2": 0
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    5,
+    4,
+    6,
+    6,
+    5
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "2 usable sessions",
     "folds": [
      {
       "test": "26_s1",
@@ -1808,6 +2240,7 @@
    },
    "T2": {
     "scheme": "leave-block-out",
+    "rule": "one usable session, one recording part: 5 contiguous blocks",
     "session": "26_s1",
     "n_trials": 26,
     "folds": [
@@ -1857,75 +2290,65 @@
    "labelled_trials": {
     "27_s1": 60
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 0.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    11,
+    11,
+    11,
+    12,
+    11
+   ],
    "T1": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 2 recording parts",
     "session": "27_s1",
     "n_trials": 60,
     "folds": [
      {
       "test": [
        0,
-       12
+       30
       ]
      },
      {
       "test": [
-       12,
-       24
-      ]
-     },
-     {
-      "test": [
-       24,
-       36
-      ]
-     },
-     {
-      "test": [
-       36,
-       48
-      ]
-     },
-     {
-      "test": [
-       48,
+       30,
        60
       ]
      }
     ]
    },
    "T2": {
-    "scheme": "leave-block-out",
+    "scheme": "leave-part-out",
+    "rule": "one usable session, 2 recording parts",
     "session": "27_s1",
     "n_trials": 60,
     "folds": [
      {
       "test": [
        0,
-       12
+       30
       ]
      },
      {
       "test": [
-       12,
-       24
-      ]
-     },
-     {
-      "test": [
-       24,
-       36
-      ]
-     },
-     {
-      "test": [
-       36,
-       48
-      ]
-     },
-     {
-      "test": [
-       48,
+       30,
        60
       ]
      }
@@ -1949,8 +2372,33 @@
     "28_s3": 30,
     "28_s4": 90
    },
+   "channels": [
+    "F7",
+    "Fz",
+    "F8",
+    "A1",
+    "Cz"
+   ],
+   "n_channels": 5,
+   "saturated_trials": {
+    "F7": 0.0,
+    "Fz": 0.0,
+    "F8": 0.0,
+    "FCz": 1.0,
+    "A1": 0.0,
+    "Cz": 0.0
+   },
+   "stimuli": "many recordings",
+   "sound_lengths_per_word": [
+    27,
+    38,
+    38,
+    33,
+    30
+   ],
    "T1": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "28_s1",
@@ -1977,6 +2425,7 @@
    },
    "T2": {
     "scheme": "leave-session-out",
+    "rule": "3 usable sessions",
     "folds": [
      {
       "test": "28_s1",

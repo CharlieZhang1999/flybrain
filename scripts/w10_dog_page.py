@@ -169,8 +169,10 @@ def main():
     parts = ['<h1>Dog EEG (Boros et al. 2024): what the recordings look like</h1>'
              '<p>Each dog hears a recorded phrase with one of its five object words, then sees an object that fits the word or '
              'does not. Dogs 21 and 0 have the most trials.</p>'
-             '<p class="s">This page is for the project owner. Do not publish it until the licence is confirmed. '
-             'Data: Boros, Magyari et al. 2024, doi 10.6084/m9.figshare.24499297.</p>'
+             '<p class="s">This page is for the project owner. Data: Boros, Magyari et al. 2024, '
+             '<a href="https://doi.org/10.6084/m9.figshare.24499297">doi 10.6084/m9.figshare.24499297</a>, licence '
+             '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: channel medians removed, and for the '
+             'averages filtered, cut into trials and averaged.</p>'
              '<h2>Ten seconds of one trial, unfiltered</h2>']
     for d in DOGS:
         s, i, b = trace(d)

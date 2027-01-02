@@ -1,14 +1,15 @@
 """W10 dog EEG loader (Boros, Magyari et al. 2024, Figshare 24499297).
 
 Two sides, kept apart:
-  label-free     load_eeg(path), sound_on(path), count_sound_on(path)
-  labels         events(path): word, object, match, and every trial time except sound onset
+  label-free     load_eeg(path), sound_on(path), sound_off(path), count_sound_on(path)
+  labels         events(path): word, object, match, and the other trial times
 
-Label-free code may import only those. Three things would leak the word without looking like a label:
+Label-free code may import only the first group. Three things would leak the word without looking like a label:
   - the seventh recorded channel, `Trigger`, holds the marker codes, so load_eeg never returns it (sound_on looks only for code 2 in it);
-  - sound offset gives the length of the recording that was played, and that length depends on the word;
+  - offset minus onset is the length of the recording that was played, and in some dogs that length names the word. The
+    offset may be used to cut a window of fixed length, never to compute a length that a model or clustering sees;
   - the code of the object marker holds both word and object.
-So offset and object times come only from events(), and sound_on() skips every line that is not code 2.
+So object times come only from events(), and sound_on() and sound_off() skip every line that is not code 2 or 3.
 
 Do not take positions from a .vmrk yourself: in concatenated sessions they are wrong by seconds (see onset_shifts).
 
@@ -28,6 +29,7 @@ FRESH = ROOT / 'results' / 'w10' / 'folds' / 'fresh.json'
 TRIGGER = 'Trigger'
 DTYPES = {'IEEE_FLOAT_32': '<f4', 'INT_16': '<i2'}
 MISSING = -1
+MAX_STEP_S = 5.2                # longest step inside a complete trial: 4.98 s, the sound itself
 
 
 @dataclass
@@ -133,10 +135,11 @@ def onset_shifts(at, pulses, tol=4, look=10):
     return out
 
 
-def _raw_sound_on(path):
-    """Positions of the code-2 lines as the marker file gives them, 0-based. Other lines are skipped unparsed."""
+def _raw_sound_on(path, code=2):
+    """Positions of the code-2 lines (code 3 for sound off) as the marker file gives them, 0-based. Other lines are
+    skipped unparsed."""
     with open(marker_file(path), encoding='utf-8', errors='replace') as f:
-        hit = (re.match(r'Mk\d+=trigger,2,(\d+),', line) for line in f)
+        hit = (re.match(rf'Mk\d+=trigger,{code},(\d+),', line) for line in f)
         return np.array([int(m[1]) - 1 for m in hit if m], np.int64)
 
 
@@ -152,10 +155,23 @@ def sound_on(path, allow_fresh=False):
     return at + onset_shifts(at, _sound_pulses(path))
 
 
+def sound_off(path, allow_fresh=False):
+    """(n,) samples at which each sound of sound_on() ends, MISSING where that marker was lost. For cutting windows of
+    fixed length only: see the top of this file."""
+    _check_fresh(path, allow_fresh)
+    on, off = _raw_sound_on(path), _raw_sound_on(path, 3)
+    shift = onset_shifts(on, _sound_pulses(path))
+    if not len(on) or not len(off):
+        return np.full(len(on), MISSING, np.int64)
+    k = np.searchsorted(off, on, 'right')
+    hit = off[np.minimum(k, len(off) - 1)]
+    limit = np.minimum(on + MAX_STEP_S * read_header(path)['fs'], np.r_[on[1:], np.iinfo(np.int64).max])
+    return np.where((k < len(off)) & (hit < limit), hit + shift, MISSING)
+
+
 # ---------------------------------------------------------------- labels (scorer and supervised baselines only)
 ORDER = {1: 0, 2: 1, 3: 2, 4: 3, 5: 5}                  # place in a trial; an object marker has place 4
 FIELDS = ('start', 'sound_on', 'sound_off', 'window_close', 'object_on', 'end')
-MAX_STEP_S = 5.2                                        # longest step inside a complete trial: 4.98 s, the sound itself
 CORRUPT = {'11_s1'}                                     # marker codes damaged: only the sound onsets are usable
 TRIAL_DTYPE = [('trial', 'i8'), *[(f + '_sample', 'i8') for f in FIELDS],
                ('word', 'i8'), ('object', 'i8'), ('match', 'i8'), ('complete', '?'), ('part', 'i8')]
