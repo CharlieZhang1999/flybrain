@@ -251,7 +251,9 @@ def test_only_the_scorer_reads_the_label_files_and_nobody_names_the_authors_deco
         src = f.read_text()
         assert not re.search('decoderOutput|ngram', src), f.name
         if f.name != 'w9_willett_labels.py':
-            assert not _label_access(src, label_free=False), f.name
+            # the supervised baselines are fitted on labels, which they ask from the scorer; nothing else may
+            allowed = {'w9_labels'} if f.name == 'w9_baselines.py' else set()
+            assert _label_access(src, label_free=False) <= allowed, f.name
 
 
 def _two_label_versions(folder):
