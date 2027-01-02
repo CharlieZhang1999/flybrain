@@ -4,6 +4,7 @@ import ast
 import hashlib
 import inspect
 import json
+import re
 import textwrap
 
 import numpy as np
@@ -11,11 +12,15 @@ import pytest
 
 from scripts import w10_dog as G
 from scripts import w10_dog_fetch as F
+from scripts import w10_dog_features as FE
 from scripts import w10_dog_folds as FO
+from sound_length_scan import Scan
 
 CH = ['F7', 'Fz', 'F8', 'FCz', 'A1', 'Cz', 'Trigger']
 LABEL_FREE = [G.load_eeg, G.sound_on, G.sound_off, G.count_sound_on, G.onset_shifts, G._raw_sound_on, G._sound_pulses,
-              G.blank_samples, G.clear, G.zscore, G.read_header, G.marker_file, G._check_fresh]
+              G.blank_samples, G.clear, G.zscore, G.read_header, G.marker_file, G._check_fresh,
+              *[f for f in vars(FE).values() if inspect.isfunction(f) and f.__module__ == FE.__name__]]
+
 
 
 def trial(t, code, sound=1300):
@@ -178,82 +183,144 @@ def _code_only(fn):
 def test_label_free_code_has_no_label_access():
     for fn in LABEL_FREE:
         for bad in ('events', 'markers', 'is_object', 'word', 'object', 'match(w', 'stimtype', 'FIELDS', 'ORDER'):
-            assert bad not in _code_only(fn).replace('marker_file', ''), (fn.__name__, bad)
+            code = re.sub('marker_file|[HL]P_ORDER', '', _code_only(fn))      # the filter orders are not the marker ORDER
+            assert bad not in code, (fn.__name__, bad)
 
 
-# Functions that may use the length of a sound: they belong to the label side, or describe the data.
-LENGTH_ALLOWED = {('w10_dog', 'events'), ('w10_dog_folds', 'stimuli'), ('w10_dog_survey', 'steps_ms')}
+# Where onset and offset may meet, with the reason. Everything else in scripts/w10_*.py is reported.
+LENGTH_ALLOWED = {
+    ('w10_dog', 'sound_off'): 'orders the onset and offset pulses to pair them; returns the offset alone',
+    ('w10_dog', 'events'): 'label side',
+    ('w10_dog_labels', 'hearing_mask'): 'label side: the T1 hearing-against-silence mask',
+    ('w10_dog_labels', 'sound_seconds'): 'label side: input of baseline (e)',
+}
+DESCRIPTIVE = {'w10_dog_folds', 'w10_dog_page', 'w10_dog_survey'}                    # no features, no scores
+LABEL_SIDE = DESCRIPTIVE | {'w10_dog_labels', 'w10_dog_baselines', 'w10_dog_n400'}
 
 
-def sound_length_uses(source):
-    """{function: lines} where code subtracts sound onset from offset (-, np.diff, np.subtract, np.ptp) or slices from one
-    to the other. A name counts as onset or offset when it was assigned from sound_on, sound_off or the fields of
-    events(), directly or through other names."""
-    def kinds(node, names):
-        out = set()
-        for n in ast.walk(node):
-            if isinstance(n, ast.Name):
-                out |= names.get(n.id, set())
-            if isinstance(n, ast.Call):
-                f = getattr(n.func, 'attr', getattr(n.func, 'id', ''))
-                code3 = any(isinstance(a, ast.Constant) and a.value == 3 for a in [*n.args, *[k.value for k in n.keywords]])
-                out |= {'sound_on': {'on'}, 'sound_off': {'off'}, '_raw_sound_on': {'off' if code3 else 'on'}}.get(f, set())
-            if isinstance(n, ast.Constant) and isinstance(n.value, str):
-                out |= {k for k in ('on', 'off') if n.value == f'sound_{k}_sample'}
-        return out
-
-    def bind(target, value, names):
-        if isinstance(value, ast.Call) and getattr(value.func, 'id', '') == 'zip' and isinstance(target, ast.Tuple):
-            value = ast.Tuple(value.args)
-        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
-            return any([bind(t, v, names) for t, v in zip(target.elts, value.elts)])
-        new, grew = kinds(value, names), False
-        for n in ast.walk(target):
-            if isinstance(n, ast.Name) and not new <= names.get(n.id, set()):
-                names[n.id], grew = names.get(n.id, set()) | new, True
-        return grew
-    found = {}
-    for fn in (f for f in ast.walk(ast.parse(source)) if isinstance(f, ast.FunctionDef)):
-        names, grew = {}, True
-        while grew:
-            grew = False
-            for n in ast.walk(fn):
-                if isinstance(n, ast.Assign):
-                    grew |= any([bind(t, n.value, names) for t in n.targets])
-                elif isinstance(n, (ast.For, ast.comprehension)):
-                    grew |= bind(n.target, n.iter, names)
-                elif isinstance(n, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)) and n.value is not None:
-                    grew |= bind(n.target, n.value, names)
-        for n in ast.walk(fn):
-            call = getattr(getattr(n, 'func', None), 'attr', '') in ('diff', 'subtract', 'ptp')
-            minus = isinstance(n, (ast.BinOp, ast.AugAssign)) and isinstance(n.op, ast.Sub)
-            cut = isinstance(n, ast.Slice) and n.lower is not None and n.upper is not None
-            if (call or minus or cut) and kinds(n, names) == {'on', 'off'}:
-                found.setdefault(fn.name, []).append(n.lineno)
-    return found
+def w10_sources():
+    return {p.stem: p.read_text() for p in sorted((G.ROOT / 'scripts').glob('w10_*.py'))}
 
 
 def test_no_label_free_path_derives_the_sound_length():
-    files = sorted((G.ROOT / 'scripts').glob('w10_*.py'))
-    assert len(files) >= 5
-    for p in files:
-        bad = {f: v for f, v in sound_length_uses(p.read_text()).items() if (p.stem, f) not in LENGTH_ALLOWED}
-        assert not bad, (p.name, bad)
-    assert not {('w10_dog', f.__name__) for f in LABEL_FREE} & LENGTH_ALLOWED
-    assert 'stimuli' in sound_length_uses((G.ROOT / 'scripts' / 'w10_dog_folds.py').read_text())      # the scan does see one
+    src = w10_sources()
+    assert len(src) >= 9
+    found = Scan(src).uses()
+    assert not {k: v for k, v in found.items() if k not in LENGTH_ALLOWED and k[0] not in DESCRIPTIVE}
+    assert set(LENGTH_ALLOWED) <= set(found)                       # each exception is still needed
+    assert ('w10_dog_folds', 'stimuli') in found
 
 
-@pytest.mark.parametrize('body, leak', [
-    ('return G.sound_off(p) - G.sound_on(p)', True),
-    ('a, b = G.sound_on(p), G.sound_off(p)\n    c = b / 500\n    return c - a / 500', True),
-    ('return np.diff(np.stack([G.sound_on(p), G.sound_off(p)]), axis=0)', True),
-    ('return [x[:, i:j] for i, j in zip(G.sound_on(p), G.sound_off(p))]', True),
-    ('off = G.sound_off(p)\n    off -= G.sound_on(p)\n    return off', True),
-    ('return [x[:, j - 500:j] for j in G.sound_off(p)]', False),
-    ('return [(x[:, i - 800:i], x[:, j - 500:j]) for i, j in zip(G.sound_on(p), G.sound_off(p))]', False),
-])
-def test_the_sound_length_scan(body, leak):
-    assert bool(sound_length_uses(f'def f(p, x):\n    {body}\n')) == leak
+def test_length_names_stay_on_the_label_side():
+    for stem, text in w10_sources().items():
+        names = {getattr(n, 'attr', getattr(n, 'id', getattr(n, 'name', getattr(n, 'value', None)))) for n in ast.walk(ast.parse(text))}
+        if stem not in LABEL_SIDE:
+            bad = {n for n in names if isinstance(n, str)} & {'hearing_mask', 'sound_seconds', 'sound_s', 'w10_dog_labels'}
+            assert not bad, (stem, bad)
+
+
+ON_OFF = 'on, off = G.sound_on(p), G.sound_off(p)\n    '
+LEAKS = {
+    'minus': 'return G.sound_off(p) - G.sound_on(p)',
+    'scaled': 'a, b = G.sound_on(p), G.sound_off(p)\n    c = b / 500\n    return c - a / 500',
+    'np.diff': 'return np.diff(np.stack([G.sound_on(p), G.sound_off(p)]), axis=0)',
+    'np.ediff1d': ON_OFF + 'return [np.ediff1d(np.array([i, j])) for i, j in zip(on, off)]',
+    'colon slice': 'return [x[:, i:j] for i, j in zip(G.sound_on(p), G.sound_off(p))]',
+    'slice()': ON_OFF + 'return [x[:, slice(i, j)] for i, j in zip(on, off)]',
+    'np.arange': ON_OFF + 'return [x[:, np.arange(i, j)].mean() for i, j in zip(on, off)]',
+    'range': ON_OFF + 'return [len(range(i, j)) for i, j in zip(on, off)]',
+    'mask': ON_OFF + 't = np.arange(x.shape[1])\n    return [x[:, (t >= i) & (t < j)] for i, j in zip(on, off)]',
+    'mask in steps': ON_OFF + 't = np.arange(9)\n    a = t >= on[0]\n    b = t < off[0]\n    a &= b\n    return a',
+    'chained mask': ON_OFF + 't = np.arange(9)\n    return on[0] <= t < off[0]',
+    'plus minus': ON_OFF + 'return off + (-on)',
+    'append': 'v = []\n    v.append(G.sound_on(p))\n    v.append(G.sound_off(p))\n    return np.diff(v, axis=0)',
+    'append, two lists': ON_OFF + 'a, b = [], []\n    a.append(on[0])\n    b.append(off[0])\n    return b[0] - a[0]',
+    'in place': 'off = G.sound_off(p)\n    off -= G.sound_on(p)\n    return off',
+    'events fields': "e = G.events(p)\n    return e['sound_off_sample'] - e['sound_on_sample']",
+    'helper arguments': 'return gap(G.sound_on(p), G.sound_off(p))',
+    'helper keywords': 'return gap(b=G.sound_on(p), a=G.sound_off(p))',
+    'helper results': 'return last(p) - first(p)',
+    'lambda': 'h = lambda u, v: v - u\n    return h(G.sound_on(p), G.sound_off(p))',
+    'functions as f and g': 'f, g = G.sound_on, G.sound_off\n    return g(p) - f(p)',
+    'one at a time': 'f = G.sound_on\n    g = G.sound_off\n    i = f(p)\n    return g(p) - i',
+    'alias of an alias': 'u = G.sound_on\n    f = u\n    g = G.sound_off\n    return g(p) - f(p)',
+    'diff as f': ON_OFF + 'f = np.diff\n    return f([on, off])',
+    'helper as g': 'g = gap\n    return g(G.sound_off(p), G.sound_on(p))',
+    'function as argument': 'return call(G.sound_off, p) - call(G.sound_on, p)',
+    'attribute': ON_OFF + 'x.a, x.b = on, off\n    return x.b - x.a',
+}
+FINE = {
+    'before offset': 'return [x[:, j - 500:j] for j in G.sound_off(p)]',
+    'both windows': 'return [(x[:, i - 800:i], x[:, j - 500:j]) for i, j in zip(G.sound_on(p), G.sound_off(p))]',
+    'same helper twice': 'return gap(G.sound_on(p), 500), gap(G.sound_off(p), 500)',
+    'next onset': 'on = G.sound_on(p)\n    return np.diff(on)',
+}
+HELPERS = 'def call(f, p):\n    return f(p)\ndef g(x):\n    return 0\ndef gap(a, b):\n    return a - b\ndef first(p):\n    return G.sound_on(p)\ndef last(p):\n    return G.sound_off(p)\n'
+
+
+@pytest.mark.parametrize('name', [*LEAKS, *FINE])
+def test_the_sound_length_scan(name):
+    body = {**LEAKS, **FINE}[name]
+    assert bool(Scan({'m': f'{HELPERS}def f(p, x):\n    {body}\n'}).uses()) == (name in LEAKS)
+
+
+def test_the_scan_sees_module_code_and_other_files():
+    assert ('m', '<module>') in Scan({'m': 'on = G.sound_on(p)\noff = G.sound_off(p)\nlength = off - on\n'}).uses()
+    two = {'m': 'def gap(a, b):\n    return a - b\n', 'n': 'from m import gap\nv = gap(G.sound_off(p), G.sound_on(p))\n'}
+    assert ('m', 'gap') in Scan(two).uses()
+
+
+def test_the_scan_follows_module_and_import_aliases():
+    minus = "['sound_off_sample'] - {0}(p)['sound_on_sample']\n"
+    for head, name in (('LEAK = G.events\n', 'LEAK'), ('from scripts.w10_dog import events as ev\n', 'ev')):
+        assert ('m', 'h') in Scan({'m': f'{head}def h(p):\n    return {name}(p)' + minus.format(name)}).uses()
+    for head in ('A, B = G.sound_on, G.sound_off\n', 'from scripts.w10_dog import sound_on as A, sound_off as B\n'):
+        assert ('m', 'h') in Scan({'m': f'{head}def h(p):\n    return B(p) - A(p)\n'}).uses()
+
+
+# Every way into the labels. `events`, `markers` and `is_object` may be named in their own bodies in w10_dog.py and nowhere else there.
+LABEL_NAMES = {'events', 'markers', 'is_object', 'w10_dog_labels', 'w10_dog_baselines', 'w10_dog_n400', 'Trigger'}
+RUN_TIME = {'eval', 'exec', 'globals', 'locals', 'vars', '__dict__', 'import_module', '__import__', '*'}
+
+
+def label_access(text, own=()):
+    """Lines of a label-free file that name a label function, anywhere: module level, import, alias, string, or a name built at run
+    time. `own`: functions whose bodies are label side."""
+    tree = ast.parse(text)
+    skip = {id(n) for f in tree.body if isinstance(f, ast.FunctionDef) and f.name in own for n in ast.walk(f)}
+    hit = []
+    for n in (n for n in ast.walk(tree) if id(n) not in skip):
+        names = {getattr(n, a, None) for a in ('id', 'attr', 'value')} if not isinstance(n, ast.alias) else set(n.name.split('.'))
+        names = {v for v in names if isinstance(v, str)}
+        computed = isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'getattr' and not isinstance(n.args[1], ast.Constant)
+        if names & (LABEL_NAMES | RUN_TIME) or computed:
+            hit.append(n.lineno)
+    return hit
+
+
+def test_label_free_files_never_name_a_label_function():
+    src = w10_sources()
+    assert set(src) - LABEL_SIDE == {'w10_dog', 'w10_dog_fetch', 'w10_dog_features'}                        # a new file must be sorted
+    assert label_access(src['w10_dog_features']) == [] and label_access(src['w10_dog_fetch']) == []
+    trigger = [i for i, t in enumerate(src['w10_dog'].split('\n'), 1) if "'Trigger'" in t]
+    assert set(label_access(src['w10_dog'], ('events', 'markers', 'is_object'))) <= set(trigger)            # load_eeg drops the channel
+
+
+@pytest.mark.parametrize('plant', ['LEAK = G.events', 'from scripts.w10_dog import events as ev', 'from scripts.w10_dog import *',
+                                   "LEAK = getattr(G, 'events')", "LEAK = getattr(G, 'eve' + 'nts')", "LEAK = vars(G)['events']",
+                                   'from scripts import w10_dog_labels as q', 'def h(p):\n    return G.markers(p)'])
+def test_label_plants_are_seen(plant):
+    text = w10_sources()['w10_dog_features'] + '\n\n' + plant + '\n'
+    assert label_access(text)
+    if 'G.events' in plant:
+        assert label_access(w10_sources()['w10_dog'] + '\n\nLEAK = events\n', ('events', 'markers', 'is_object'))
+
+
+def test_the_scan_finds_a_plant_in_every_real_file():
+    src = w10_sources()
+    for stem in set(src) - DESCRIPTIVE:
+        planted = {**src, stem: src[stem] + '\n\ndef planted(p):\n    return G.sound_off(p) + (-G.sound_on(p))\n'}
+        assert (stem, 'planted') in Scan(planted).uses(), stem
 
 
 def test_load_eeg_never_opens_the_marker_file(session):
