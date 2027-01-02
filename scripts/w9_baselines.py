@@ -4,6 +4,8 @@
   python scripts/w9_baselines.py cache                     60 ms features of every development file -> baselines/cache/
   python scripts/w9_baselines.py run --part t1_session     one part; finished units are skipped
   python scripts/w9_baselines.py run --part t1_block_gru --shard 0/3
+  python scripts/w9_baselines.py trial-shuffle             shuffled recordings for the Day 4 trial-shuffle control (label-free
+                                                           units); needs the trial timing, so it is made here
 Parts: t1_session, t1_session_gru, t2, t3_session, t1_block, t1_block_gru, t3_block, t4.
 
 SUPERVISED: every model here is fitted on labels, which come only from the scorer (w6_label_free_score.w9_labels). The
@@ -49,6 +51,7 @@ from scripts import w9_willett_features as FE  # noqa: E402
 
 OUT = FE.OUT / 'baselines'
 UNITS, CACHE, FOLDS = OUT / 'units', OUT / 'cache', FE.OUT / 'folds'
+SHUFFLED = FE.OUT / 'labelfree' / 'trial_shuffle'
 SEEDS = (0, 1, 2)
 WIN = bl.NB                                                    # 80 bins, T9's episode length
 BATCH = dict(session=128, block=32)
@@ -139,6 +142,42 @@ def roll_trials(y, block, trial, rng):
     return out
 
 
+def trial_shuffle(X, y, block, trial, rng):
+    """Every channel of every trial takes its activity from another trial of the same block, at the same time within the trial.
+    The time is counted from the start of the trial during the delay and from the go cue afterwards, so that the trial timing of
+    the labels is kept although the delays differ in length. Returns (shuffled X, counts of bins by how they were filled).
+    One donor per trial and channel, drawn at random. Where its delay or go period is too short, the next donor in the random
+    order that is long enough takes over ('next'). Where no other trial of the block is long enough (only in the longest one),
+    the last stretch of the longest other trial is repeated ('repeat'). y: target 1 classes; 0, preparing, is the delay."""
+    out, n = np.empty_like(X), dict(first=0, next=0, repeat=0)
+    ch = np.arange(X.shape[1])
+    for b in np.unique(block):
+        rows = np.flatnonzero(block == b)
+        per = [rows[trial[rows] == t] for t in np.unique(trial[rows])]
+        cue = [np.flatnonzero(y[r] == 0)[-1] + 1 for r in per]
+        order = [rng.permuted(np.tile(np.delete(np.arange(len(per)), i)[:, None], X.shape[1]), axis=0) for i in range(len(per))]
+        for phase in ([r[:c] for r, c in zip(per, cue)], [r[c:] for r, c in zip(per, cue)]):
+            size = np.array([len(r) for r in phase])
+            at = np.zeros((len(phase), max(size.max(), 1)), np.int64)
+            for i, r in enumerate(phase):
+                at[i, :len(r)] = r
+            for i, r in enumerate(phase):
+                if not len(r):
+                    continue
+                t, longest = np.arange(len(r)), np.delete(size, i).max()
+                over = t >= longest
+                if over.any():
+                    w = min(longest, over.sum())
+                    t[over] = longest - w + (t[over] - longest) % w
+                reach = np.maximum.accumulate(size[order[i]], 0)              # longest donor so far, per channel
+                k = (reach[None] <= t[:, None, None]).sum(1)                   # first donor that has this time
+                out[r] = X[at[order[i][k, ch], t[:, None]], ch]
+                n['repeat'] += int(over.sum()) * len(ch)
+                n['next'] += int((k[~over] > 0).sum())
+                n['first'] += int((k[~over] == 0).sum())
+    return out, n
+
+
 def windows(group):
     """(n, WIN) row numbers of back-to-back windows inside each run of equal `group`; -1 pads the last one."""
     out = []
@@ -217,6 +256,27 @@ def cache():
             np.savez(CACHE / f'{f.stem}.npz', x=np.concatenate([q.x for q in r]), index=np.concatenate([q.index for q in r]),
                      block=np.concatenate([np.full(len(q.x), q.block) for q in r]))
     print(f'{len(files)} files -> {CACHE}')
+
+
+def write_trial_shuffles():
+    """One file of all development sentence sessions per seed, in the order of the label-free runner, and its bin positions."""
+    SHUFFLED.mkdir(parents=True, exist_ok=True)
+    for seed in SEEDS:
+        rng, xs, at, n = np.random.default_rng([bl.SEED, 3, seed]), [], [], {}
+        for s, stem in enumerate(dev_sentences()):
+            d = Data([stem], 't1')
+            x, m = trial_shuffle(d.X, d.y, d.block, d.trial, rng)
+            xs.append(x)
+            at.append(np.c_[np.full(len(x), s), d.block, d.index])
+            n = {k: n.get(k, 0) + v for k, v in m.items()}
+        at = np.concatenate(at)
+        out = np.lib.format.open_memmap(SHUFFLED / f's{seed}.npy', 'w+', np.float32, (len(at), xs[0].shape[1]))
+        np.concatenate(xs, out=out)
+        out.flush()
+        np.save(SHUFFLED / f's{seed}_bins.npy', at)
+        total = sum(n.values())
+        df.log_to(FE.OUT / 'labelfree' / 'run_log.txt', f'trial-shuffle recording, seed {seed}: {len(at)} bins; from the first donor '
+                  f'{n["first"] / total:.4f}, from the next one long enough {n["next"] / total:.4f}, repeated stretch {n["repeat"] / total:.4f}')
 
 
 def manifest(name):
@@ -502,12 +562,14 @@ def run(part, shard):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('command', choices=['cache', 'run'])
+    ap.add_argument('command', choices=['cache', 'run', 'trial-shuffle'])
     ap.add_argument('--part', choices=PARTS)
     ap.add_argument('--shard', default='0/1', help='i/n: this process takes every n-th fold or session')
     a = ap.parse_args()
     if a.command == 'cache':
         return cache()
+    if a.command == 'trial-shuffle':
+        return write_trial_shuffles()
     if a.part is None:
         ap.error('run needs --part')
     run(a.part, tuple(int(q) for q in a.shard.split('/')))

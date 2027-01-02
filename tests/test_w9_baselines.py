@@ -165,3 +165,42 @@ def test_summary_regenerates_from_the_committed_csv():
         pytest.skip('Day 3 results not there yet')
     df = pd.read_csv(S.FIG / 'results.csv', keep_default_na=False, na_values={'bacc': ['']})
     assert S.summary(df, pd.read_csv(S.RES)) == (S.FIG / 'summary.md').read_text()
+
+
+# ---------------------------------------------------------------- trial-shuffle control (Day 4)
+def _trials(seed=0, n_trials=12, d=6):
+    """Two blocks of trials with delays and go periods of different length. y: 0 delay, 2 ambiguous after the cue, 1 speaking."""
+    rng = np.random.default_rng(seed)
+    y, block, trial, time, phase = [], [], [], [], []
+    for t in range(2 * n_trials):
+        a, g = rng.integers(20, 30), rng.integers(30, 60)
+        y += [np.r_[np.zeros(a), np.full(10, 2), np.ones(g - 10)]]
+        block, trial = block + [np.full(a + g, t // n_trials)], trial + [np.full(a + g, t)]
+        time, phase = time + [np.r_[np.arange(a), np.arange(g)]], phase + [np.r_[np.zeros(a), np.ones(g)]]
+    return [np.concatenate(v).astype(int) for v in (y, block, trial, time, phase)]
+
+
+def test_trial_shuffle_takes_the_same_time_of_another_trial_of_the_block():
+    y, block, trial, time, phase = _trials()
+    code = np.repeat((trial * 10000 + phase * 1000 + time)[:, None], 6, 1).astype(np.float32)
+    s, n = B.trial_shuffle(code, y, block, trial, np.random.default_rng(1))
+    s = s.astype(int)
+    donor, p, t = s // 10000, s % 10000 // 1000, s % 1000
+    assert (donor != trial[:, None]).all() and (donor // 12 == block[:, None]).all() and (p == phase[:, None]).all()
+    moved = t != time[:, None]
+    longest = [int(time[(block == b) & (phase == q) & (trial != k)].max()) for b, q, k in zip(block, phase, trial)]
+    assert np.array_equal(moved.any(1), time > longest) and moved.sum() == n['repeat'] and sum(n.values()) == s.size
+    assert len(np.unique(donor[trial == 3][0])) > 1                                     # channels have different donors
+    one = [len(np.unique(donor[(trial == k) & (phase == 0), 0])) for k in range(24)]
+    assert np.mean(one) < 2.5                                                           # one donor serves most of a period
+
+
+def test_trial_shuffle_keeps_the_response_and_breaks_shared_noise():
+    y, block, trial, *_ = _trials(n_trials=60)
+    rng = np.random.default_rng(2)
+    shared = rng.normal(size=(len(y), 1))
+    x = ((y == 1)[:, None] * 2 + shared + 0.3 * rng.normal(size=(len(y), 6))).astype(np.float32)
+    s, _ = B.trial_shuffle(x, y, block, trial, rng)
+    late = y == 1
+    assert np.corrcoef(x[late].T)[0, 1] > 0.8 and abs(np.corrcoef(s[y == 0].T)[0, 1]) < 0.1
+    assert s[y == 0].mean() == pytest.approx(0, abs=0.1) and s[late].mean() == pytest.approx(2, abs=0.25)

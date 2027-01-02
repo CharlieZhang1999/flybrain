@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """W9 T20 Day 4, label-free part: early-stopped CEBRA-Time and k-means K 16 on the Willett recordings.
 
-  python scripts/w9_labelfree.py --part t1_session | t1_session_surrogate | t2_day | t1_block [--shard 0/2]
+  python scripts/w9_labelfree.py --part t1_session | t1_session_surrogate | t1_session_trial_shuffle | t2_day | t1_block [--shard 0/2]
 
 NO LABEL IS READ HERE and this module imports nothing that reads one. Each unit (data set x fold x seed) writes its clusters
 to results/w9/labelfree/clusters/<unit>.npz; scripts/w9_labelfree_score.py hands them to the scorer afterwards. Specification:
@@ -12,6 +12,8 @@ of all bins, k-means 16 on fit + val (the hard decoder). For the T19 km_val cali
 only and gives its distances on the val blocks. Random state bl.SEED + 1000 seed + fold throughout.
 Surrogate: the same recording as on Day 3 (every channel rolled by its own lag within block, same generator), then the same
 pipeline. Run on session folds, the brief's primary scheme.
+Trial shuffle (added after the Day 4 results, outside every verdict): a recording made by scripts/w9_baselines.py trial-shuffle, where
+every channel takes its activity from another trial at the same time within the trial. Only the finished recording is read here.
 The CEBRA weights, the front and the cluster centres are kept in results/w9/labelfree/models/ for the later days.
 Memory (the first attempt was killed at 5.9 GB on a machine with 7.5 GB, before any unit was written): the session-fold
 features stay on disk and are read through a memory map, and z-score and PCA, the largest step, run for all units of a part
@@ -23,6 +25,7 @@ import argparse
 import csv
 import json
 import multiprocessing as mp
+import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -42,8 +45,8 @@ OUT = FE.OUT / 'labelfree'
 CLUSTERS, MODELS = OUT / 'clusters', OUT / 'models'
 CACHE, FOLDS = FE.OUT / 'baselines' / 'cache', FE.OUT / 'folds'
 SEEDS = (0, 1, 2)
-TMP = OUT / 'tmp'
-PARTS = ('t1_session', 't1_session_surrogate', 't2_day', 't1_block')
+TMP, SHUFFLED = OUT / 'tmp', OUT / 'trial_shuffle'
+PARTS = ('t1_session', 't1_session_surrogate', 't1_session_trial_shuffle', 't2_day', 't1_block')
 
 
 def log(m):
@@ -198,6 +201,10 @@ def do_units(d, folds, base, one=None, control='real', seeds=SEEDS, device='cuda
                 q = dict(d, x=FE.surrogate(np.asarray(d['x']), d['ses'] * 1000 + d['block'], rng))
                 if isinstance(d['x'], np.memmap):
                     q['x'] = on_disk(q['x'], 'surrogate')
+            elif control == 'trial_shuffle':
+                if not np.array_equal(np.load(SHUFFLED / f's{seed}_bins.npy'), np.c_[d['ses'], d['block'], d['index']]):
+                    raise ValueError('the shuffled recording covers other bins')
+                q = dict(d, x=np.load(SHUFFLED / f's{seed}.npy', mmap_mode='r'))
             fronts = {}
             if isinstance(q['x'], np.memmap):
                 if waiting is not None:
@@ -235,11 +242,17 @@ def dev_files():
     return [f for f in W.session_files('sentences') if not FE.is_fresh(f)]
 
 
+def commit():
+    """The commit the code runs from; '+' when a script differs from it."""
+    git = lambda *a: subprocess.run(['git', '-C', str(ROOT), *a], capture_output=True, text=True).stdout.strip()  # noqa: E731
+    return git('rev-parse', '--short', 'HEAD') + ('+' if git('status', '--porcelain', '--', 'scripts') else '')
+
+
 def run(part, shard, seeds=SEEDS):
     t0 = time.time()
     tag = part if shard[1] == 1 else f'{part}_{shard[0]}of{shard[1]}'
     tag += f'_s{seeds[0]}' if len(seeds) == 1 else ''
-    log(f'{tag} start')                                             # torch is loaded only after the z-score and PCA process
+    log(f'{tag} start, commit {commit()}')                                             # torch is loaded only after the z-score and PCA process
     if part == 't1_block':
         n = 0
         for i, f in enumerate(dev_files()):
@@ -250,7 +263,7 @@ def run(part, shard, seeds=SEEDS):
         n = do_units(load_bins(W.session_files('diagnosticBlocks')), manifest('diagnostic'), dict(target='t2', scheme='day', unit='all'))
     else:
         n = do_units(load_bins(dev_files(), part), manifest('sessions'), dict(target='t1', scheme='session', unit='all'),
-                     control='surrogate' if part.endswith('surrogate') else 'real', seeds=seeds)
+                     control=part.removeprefix('t1_session').strip('_') or 'real', seeds=seeds)
     import torch
     log(f'{tag} torch {torch.__version__}, {torch.cuda.get_device_name(0)}')
     row = dict(part=tag, units=n, wall_s=round(time.time() - t0, 1), gpu_reserved_mb=round(torch.cuda.max_memory_reserved() / 2 ** 20),

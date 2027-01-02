@@ -16,7 +16,8 @@ Rules fixed before the first label-free run:
              scored training bins of the session folds.
              The adjusted mutual information beside it was added after the first numbers and decides nothing.
   ECE        per unit, then averaged like the scores. 0.05 is H5's bound; H5 itself is for the fresh sessions, so no verdict.
-Added after the first label-free numbers, outside every verdict: the 10-bin logistic of scripts/w9_window_reference.py.
+Added after the first label-free numbers, outside every verdict: the 10-bin logistic of scripts/w9_window_reference.py and the
+trial-shuffle control (each channel from another trial at the same time within the trial).
 """
 import argparse
 import json
@@ -36,7 +37,9 @@ FIG = ROOT / 'results' / 'figures' / 'w9' / 'labelfree'
 LF = ('margin', 'seed', 'stab', 'meanrank')
 CONF = {'prob': 'p(state), km_val', 'margin': 'margin', 'seed': 'seed agreement', 'stab': 'temporal stability', 'meanrank': 'mean rank'}
 H6_MIN = 0.60
+K = 16
 LIMIT = 10000                                                  # CEBRA's iteration limit in the fixed method
+CONTROL = {'real': '', 'surrogate': ', surrogate', 'trial_shuffle': ', trial shuffle'}
 KEY = ['target', 'scheme', 'unit', 'fold', 'model', 'control', 'seed']
 
 
@@ -134,6 +137,8 @@ def scores(df, d3, target, scheme, unit):
     rows = [['**label-free, CEBRA + k-means 16**', *msr(per(df, target, scheme))]]
     if len(per(df, target, scheme, 'surrogate')):
         rows.append(['label-free, surrogate recording', *msr(per(df, target, scheme, 'surrogate'))])
+    if len(per(df, target, scheme, 'trial_shuffle')):
+        rows.append(['label-free, trial shuffle (added after the first numbers)', *msr(per(df, target, scheme, 'trial_shuffle'))])
     for m, n in S3.NAMES.items():
         s = per(d3, target, scheme, model=m)
         if len(s):
@@ -150,6 +155,8 @@ def folds(df, d3, target, scheme):
     rows += [[f'label-free, seed {s}', *(f'{v:.3f}' for v in g.sort_values('fold').bacc)] for s, g in q.groupby('seed')]
     if len(per(df, target, scheme, 'surrogate')):
         rows.append(['label-free, surrogate', *(f'{v:.3f}' for v in per(df, target, scheme, 'surrogate'))])
+    if len(per(df, target, scheme, 'trial_shuffle')):
+        rows.append(['label-free, trial shuffle (added)', *(f'{v:.3f}' for v in per(df, target, scheme, 'trial_shuffle'))])
     for m in ('total_activity', *S3.CEILINGS):
         s = per(d3, target, scheme, model=m)
         if len(s):
@@ -183,14 +190,14 @@ def iterations(df):
     out = []
     for (t, s, c), g in q.groupby(['target', 'scheme', 'control']):
         b = g.es_best_it
-        out.append([f'target {t[1]}, {S3.SCHEMES[s]}{", surrogate" if c != "real" else ""}', str(len(g)), str(int((g.es_stop_it < LIMIT).sum())),
+        out.append([f'target {t[1]}, {S3.SCHEMES[s]}{CONTROL[c]}', str(len(g)), str(int((g.es_stop_it < LIMIT).sum())),
                     f'{b.min():.0f}', f'{b.median():.0f}', f'{b.max():.0f}', str(int((b == LIMIT).sum()))])
     return table(out, ['units', 'number', 'stopped early', 'lowest best iteration', 'median', 'highest', f'best at the limit of {LIMIT:,}'])
 
 
 def best_per_unit(df):
     q = df[(df.model == 'label_free') & (df.scheme != 'block')]
-    return table([[f'target {t[1]}, {S3.SCHEMES[s]}{", surrogate" if c != "real" else ""}, seed {k}', *(f'{v:.0f}' for v in g.sort_values('fold').es_best_it)]
+    return table([[f'target {t[1]}, {S3.SCHEMES[s]}{CONTROL[c]}, seed {k}', *(f'{v:.0f}' for v in g.sort_values('fold').es_best_it)]
                   for (t, s, c, k), g in q.groupby(['target', 'scheme', 'control', 'seed'])], ['best iteration', *(f'fold {f}' for f in range(5))])
 
 
@@ -213,6 +220,36 @@ def calibration(df):
     return table(rows, ['folds', 'ECE', 'mean confidence', 'accuracy', 'confidence - accuracy', 'Brier', 'conformal coverage (target 0.90)', 'set size'])
 
 
+def one_name(df):
+    """Number of surrogate units in which all clusters carry the same name, and of all surrogate units."""
+    q = df[(df.target == 't1') & (df.control == 'surrogate')].preparing_clusters
+    return int(q.isin((0, K)).sum()), len(q)
+
+
+def h3_notes(df):
+    n, of = one_name(df)
+    out = [f'**What H3 shows.** The surrogate breaks the cross-channel structure, but also the alignment between activity and labels. In {n} of {of} '
+           f'surrogate units all {K} clusters get the same name, which forces a score of 0.500. H3 therefore rules out that the pipeline itself produces the '
+           'score; it does not show that the cross-channel structure is needed.']
+    s = per(df, 't1', 'session', 'trial_shuffle')
+    if len(s):
+        r = per(df, 't1', 'session')
+        out += ['', f'**Trial-shuffle control, outside the H3 verdict** (added after the first numbers). Each channel takes its activity from a different trial of '
+                'the same block at the same time within the trial, counted from the trial start during the delay and from the go cue afterwards. This keeps the '
+                'trial timing and the average response of every channel, and breaks what the channels share within a single trial. Label-free score: '
+                f'{s.mean():.3f} (SD {s.std(ddof=1):.3f}) against {r.mean():.3f} on the real recording; real - shuffled {(r - s).mean():+.3f} on average, '
+                f'{(r - s).min():+.3f} to {(r - s).max():+.3f} over folds.']
+    return out
+
+
+def never_stopped(df):
+    q = df[(df.model == 'label_free') & (df.scheme == 'session') & df.control.isin(('real', 'surrogate'))]
+    if (q.es_stop_it < LIMIT).any():
+        raise ValueError('a session-fold unit stopped early; reword the sentence')
+    return (f'No session-fold unit stopped early: all {len(q)} (real and surrogate) ran to {LIMIT:,} iterations, with the best iteration at '
+            f'{q.es_best_it.min():,.0f} or later. This deviates from the brief\'s word "early-stopped".')
+
+
 def summary(df, d3, res):
     s2, b2, g3, g6, mi = h2(df, d3, 'session'), h2(df, d3, 'block'), h3(df), h6(df, d3), sessions_check(df)
     out = ['# W9 Day 4: label-free recovery and calibration on the Willett recordings', '',
@@ -222,12 +259,12 @@ def summary(df, d3, res):
             ['H2, block folds', f'>= {b2["bar"][b2["main"]]:.3f} (biGRU ceiling)', f'{b2["got"]:.3f}', word(b2['holds'])],
             ['secondary: logistic bar, session folds', f'>= {s2["bar"]["logistic"]:.3f}', f'{s2["got"]:.3f}', 'reached' if s2['secondary'] else 'not reached'],
             ['secondary: logistic bar, block folds', f'>= {b2["bar"]["logistic"]:.3f}', f'{b2["got"]:.3f}', 'reached' if b2['secondary'] else 'not reached'],
-            ['H3, 128-channel rung only', f'real - surrogate > 1 fold SD ({g3["sd"]:.3f})', f'{g3["real"]:.3f} - {g3["surrogate"]:.3f} = {g3["gap"]:.3f}', word(g3['holds'])],
+            ['H3, 128-channel rung only', f'real - surrogate > 1 fold SD ({g3["sd"]:.3f})', f'{g3["real"]:.3f} - {g3["surrogate"]:.3f} = {g3["gap"]:.3f}', word(g3['holds']) + ' (artefact check only, see below)'],
             ['H6, rest vs word, day folds', f'>= {H6_MIN:.2f}', f'{g6["got"]:.3f}', word(g6['holds'])],
             ['secondary: (a) + 0.05, set after Day 3', f'>= {g6["second"]:.3f}', f'{g6["got"]:.3f}', 'reached' if g6['secondary'] else 'not reached'],
             ['check: clusters do not follow the session', 'MI(cluster, session) < MI(cluster, state)', f'{mi["session"]:.3f} vs {mi["state"]:.3f} nats', word(mi['holds'])]]
     out += table(rows, ['hypothesis', 'bar', 'measured', 'verdict'])
-    out += ['', '![recovery](recovery.png)', '', '### Cluster-follows-session check', '', 'The verdict above uses the rule as the brief words it. The adjusted values were added after the first numbers '
+    out += ['', *h3_notes(df), '', '![recovery](recovery.png)', '', '### Cluster-follows-session check', '', 'The verdict above uses the rule as the brief words it. The adjusted values were added after the first numbers '
             'and decide nothing; whether they replace the rule is for the owner. Two states allow at most 0.69 nats; 15 or 16 training sessions allow up to 2.7.',
             '', *follows(df), '', '## Target 1: preparing vs speaking', '', '### Session folds', '', *scores(df, d3, 't1', 'session', 'folds'), '', *folds(df, d3, 't1', 'session'), '',
             '### Block folds', '', *scores(df, d3, 't1', 'block', 'sessions'), '', '### Per session', '', *by_session(df, d3), '',
@@ -236,7 +273,7 @@ def summary(df, d3, res):
             'use no label and grade the named clusters.', '', *calibration(df), '', '### Session folds', '', *confidence(df, 'session'), '', '### Block folds', '',
             *confidence(df, 'block'), '', '## Early stopping', '', 'The brief says "early-stopped". The fixed method checks the validation loss every 250 iterations, stops after '
             f'2,000 without improvement, and ends at {LIMIT:,} in any case. The network with the best validation loss is used. Best iterations of the block-fold units are in '
-            '`results.csv` (`es_best_it`).', '', *iterations(df), '', *best_per_unit(df), '', '## Resources', '',
+            '`results.csv` (`es_best_it`).', '', never_stopped(df), '', *iterations(df), '', *best_per_unit(df), '', '## Resources', '',
             *table([[r.part, str(r.units), f'{r.wall_s / 60:.1f}', S3.mb(r.gpu_reserved_mb), S3.mb(r.cpu_maxrss_mb)] for r in res.itertuples()]
                    + [['**sum of processes**', '', f'{res.wall_s.sum() / 60:.1f}', '', '']], ['part', 'units', 'wall, min', 'GPU reserved, MB', 'CPU peak, MB']), '']
     return '\n'.join(out)
@@ -262,6 +299,7 @@ def figure_recovery(df, d3):
               ('t1', 'block', 'Preparing vs speaking, block folds', 'H2 bar', h2(df, d3, 'block')['bar']['gru_bi'], 'session'),
               ('t2', 'day', 'Rest vs word, diagnostic day folds', 'H6 bar', H6_MIN, 'fold')]
     want = [(df, 'label_free', 'real', 'label-free', BLUE), (df, 'label_free', 'surrogate', 'label-free, surrogate', ORANGE),
+            (df, 'label_free', 'trial_shuffle', 'label-free, trial shuffle*', AQUA),
             (d3, 'total_activity', 'real', '(a) total activity', '#8a8a8a'), (d3, 'logistic', 'real', 'logistic, 1 bin', '#8a8a8a'),
             (df, 'logistic_window', 'real', 'logistic, 10 bins*', '#8a8a8a'), (d3, 'gru_bi', 'real', 'biGRU', '#8a8a8a')]
     rows = [[(n, c, s) for t, m, k, n, c in want if len(s := per(t, a, b, k, model=m))] for a, b, *_ in panels]
