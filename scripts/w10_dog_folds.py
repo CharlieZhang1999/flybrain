@@ -17,6 +17,7 @@ MIN_ONSETS, N_FRESH, N_BLOCKS = 100, 5, 5
 SHOWN = (0, 21)                                         # opened by the examples page, so they cannot be fresh
 MIN_LABELLED = 10                                       # fewer labelled trials cannot hold two per word: no T2 fold
 NO_LABELS = 'fewer than 10 complete labelled trials'
+NO_OFFSETS = 'fewer than 10 sounds with an offset marker, so hardly any T1 bin'
 MIN_PART = 10                                           # a shorter recording part joins the part before it
 RAIL, RAIL_TRIALS, SPAN_S = 5e5, 0.05, (1.6, 6.0)       # uV; share of trials; seconds before and after sound onset
 DROPPED = 'FCz'                                         # left out for every dog: saturated in 25 of 61 development sessions
@@ -130,10 +131,13 @@ def main():
         share = saturated_share(mine)
         keep = [c for c, v in share.items() if c != DROPPED and v <= RAIL_TRIALS]
         kind, k = stimuli(mine)
+        offsets = {p.stem: int((G.sound_off(p) != G.MISSING).sum()) for p in mine}
+        t1 = [s for s in ss if offsets[s] >= MIN_LABELLED]
         t2 = [s for s in ss if labelled[s] >= MIN_LABELLED]
         out[d] = dict(sessions=ss, onsets={s: onsets[s] for s in ss}, labelled_trials={s: labelled[s] for s in ss},
                       channels=keep, n_channels=len(keep), saturated_trials=share,
-                      stimuli=kind, sound_lengths_per_word=k, T1=plan(ss, on_parts), T2=plan(t2, t_parts),
+                      stimuli=kind, sound_lengths_per_word=k, T1=plan(t1, on_parts), T2=plan(t2, t_parts),
+                      T1_left_out={s: NO_OFFSETS for s in ss if s not in t1},
                       T2_left_out={s: NO_LABELS for s in ss if s not in t2})
     (OUT / 'dogs.json').write_text(json.dumps(dict(
         note='Plan only, no fold has been run. T1 folds are over sound onsets, T2 folds over complete labelled trials.',

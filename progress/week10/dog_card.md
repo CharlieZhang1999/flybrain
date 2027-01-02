@@ -136,7 +136,13 @@ Folds for the other 22 dogs are in `results/w10/folds/dogs.json`. No fold has be
 - For words (T2), 11_s1, 24_s4 and 26_s2 are left out because they have no complete trial. Dogs 11 and 26 then have one session
   and use blocks.
 
+- For hearing against silence (T1), 11_s1 and 24_s4 are left out because fewer than 10 sounds have an offset marker. Dog 11 then uses
+  blocks there too.
+
 ## First look at dogs 21 and 0
+- **The examples page filters each session in one go, across blank stretches and joins.** The Day 2 pipeline filters each stretch on its
+  own, with a steeper high-pass (order 5, not 2). So the jump into and out of a blank can leak into the EEG next to it on the page.
+  No trial touches a blank. The averages on the page are for looking only, and no result uses them.
 - **Sound onset:** Cz shows a small positive peak near 0.3 s in both dogs.
 - **Match against mismatch at Fz, 200-600 ms:** mismatch is lower by 5.1 µV (standard error 4.4) in dog 21 and by 1.7 µV (2.6) in
   dog 0. Neither is clear on its own.

@@ -1,9 +1,9 @@
 # T21 brief, DRAFT: which word did the dog hear? (Weeks 10 and 11)
 
-**DRAFT, 2027-01-01. Not locked.** The Chief Of Staff locks it before Day 2, as the first commit of the Day 2 PR. No dog recording
+**DRAFT, 2027-01-01. Not locked.** The Chief Of Staff locks it before any run that gives a score. The scripts refuse to run until then. No dog recording
 has been decoded. The Chief Of Staff answered the nine open questions of the first draft, and four follow-up
 choices, on 2027-01-01. The answers are built in.
-What is still open is at the end.
+What is still open is at the end. Day 2 preparation filled in details of the method; they are listed under "Set in Day 2 preparation".
 
 Basis: the plan approved on 2027-01-01, the Willett brief (T20), and the Day 1 card (`progress/week10/dog_card.md`).
 
@@ -15,7 +15,8 @@ Word identity here means telling sounds apart. It does not show that the dog und
 
 ## Fixed method (no tuning on the dogs)
 - **Times:** only from `w10_dog.sound_on`, `sound_off` and `events`, which correct the marker shift. Never from a `.vmrk` directly.
-- **Filter:** 0.1-35 Hz, as the authors use, for all targets.
+- **Filter:** 0.1-35 Hz, as the authors use, for all targets. Butterworth, forward and backward, order 5 for the high-pass and 6 for the
+  low-pass: what FieldTrip 20200409 does with the authors' settings.
 - **Artefacts, T1 and T2:** clip the filtered signal at ±110 µV. No trial is dropped. The clipped fraction is reported per dog.
 - **Artefacts, T3:** the authors' drop rule exactly (see T3).
 - **Blank samples** (the amplifier's test signal, all channels at 0 or all at 100 µV; `w10_dog.blank_samples`) are left out of the
@@ -50,8 +51,9 @@ The human EEG-like rung uses the same channel count as the dog it is compared wi
 Fresh dogs get theirs by the same rule on the last day.
 
 ## Targets, ranked
-1. **T1: hearing against the silence before the sound**, per bin, chance 0.50. Hearing is sound on to sound off. Silence is trial
-   start to sound on, 1.54 s at the median.
+1. **T1: hearing against the silence before the sound**, per 60 ms bin, chance 0.50. Hearing is sound on to sound off. Silence is a
+   window as long as the sound, ending 0.1 s before its onset. Bins that touch the 0.1 s either side of onset are ambiguous and not
+   scored. Where the previous trial has not ended, the silence window is cut short.
 2. **T2: which of 5 words**, within dog, chance 0.20. Supervised ceiling, then label-free cluster purity and AMI, as in Willett
    target 4. Two windows, both fixed now:
    - **main: the last 1.0 s before sound offset.** The sounds appear to be phrases that end with the word ("Zara, look, the ball").
@@ -77,8 +79,7 @@ recognised and not the word. Dog 8 is mixed: its first session has 3 lengths per
 
 ## Baselines and controls, run before any label-free run
 - (a) Threshold on total activity per bin, fitted on training folds: the label-free floor.
-- (b) Time since trial start only: a reference. For T1 it will be close to perfect, because silence always comes first and lasts
-  about 1.5 s.
+- (b) Time since trial start only: a reference. For T1 it will be close to perfect, because silence always comes first.
 - (c) Majority class.
 - (d) **F7 and F8 alone**, same classifier, reported next to the full-channel score for T1. If (d) is within 0.05 of the full score, T1
   is flagged as possibly movement-driven. Dogs 14, 16 and 18 have only one of the two channels. Dog 12 has neither, so it gets no (d).
@@ -96,6 +97,23 @@ Fixed per dog, with the rule written out, in `results/w10/folds/dogs.json`. Thre
 - **One session, one part** (dogs 3, 14, 25, and dogs 11 and 26 for T2): 5 contiguous blocks.
 
 **Fresh dogs 9, 10, 13, 15, 19** stay closed until the last day.
+
+- **T1** leaves out sessions with fewer than 10 sounds that have an offset marker: 11_s1 and 24_s4. Dog 11 then has one session and gets
+  5 blocks.
+
+## Set in Day 2 preparation
+No score was computed. Numbers are from `results/w10/labels/class_counts.csv` and the feature build.
+- **Joins of concatenated files** also end a stretch. A join is not marked in the data. It is placed at the largest one-sample jump
+  between the last sound of one part and the first of the next. The z-score is per stretch. Stretches under 10 s are not used.
+- **T1 bins:** 144,132 silence, 142,581 hearing, 14,148 ambiguous. The silence window is cut short in 439 trials.
+- **T2 features:** 10 means of 100 ms per channel. 3,279 sounds are usable, which is every complete development trial.
+- **T3 trials:** the authors' rule keeps 548 of 1,645 match and 576 of 1,637 mismatch trials. A dog needs 5 kept trials of each kind, which
+  15 of 22 have. Sessions at 100 Hz are left out, because the rule counts samples.
+- **Baseline (a)** uses the root mean square over channels, because EEG is signed.
+- **Baseline (e)** is also run as a nearest-length rule. A linear rule on one number cannot name 5 words with 3 lengths each, so
+  the logistic version can look weak where the length gives the word away.
+- **HD3 permutation test:** words permuted within session 1,000 times, the whole logistic fit repeated, choice of C included.
+- **Supervised biGRU:** a second ceiling, the Week 5 network and search. 3 seeds.
 
 ## Hypotheses
 | | statement | threshold |
@@ -136,7 +154,10 @@ comparison, fresh dogs, write-up, Verifier.
 ## Still open before the lock
 1. **HD3 units:** the owner's yes to 100 real trials.
 2. **N400 direction:** from the paper, if it can be obtained.
-3. **Clipping may be heavy.** On the examples page, 72 % of dog 21's sound-onset trials go beyond 110 µV at Fz. The clipped fraction per
-   dog will show it. No threshold is set for when it becomes a problem.
-4. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
+3. **Clipping is heavy.** At F7 and F8 most sessions have 20 to 60 % of samples beyond ±110 µV, at Fz 2 to 63 %. In 16_s3 and 18_s3 it is
+   more than half at every channel. No threshold is set for when it becomes a problem.
+4. **Samples at the amplifier limit outside trials** enter the z-score mean and SD: about 48 % of 2_s9 and 19 to 37 % of 0_s4. Leaving them
+   out is one switch (`SKIP_SATURATED`), now off. Recommended: on.
+5. **Which baseline (e) counts for HD3.** Recommended: the better of the two versions per dog.
+6. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
    `author_questions_DRAFT.md`; the owner decides whether to send it.
