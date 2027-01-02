@@ -10,3 +10,8 @@ t1,session,real,7,126128,95910.2,94232
 t1,session,real,8,213291,181989,188254
 t1,session,real,9,3137958,3.07253e+06,3.03682e+06
 t1,session,surrogate,5,3587319,1.93449e+06,1.93222e+06
+t1,session,trial_shuffle,5,97102,53496.8,58942
+t1,session,trial_shuffle,6,80610,52437,49653
+t1,session,trial_shuffle,7,97369,73099.1,69233
+t1,session,trial_shuffle,8,198877,170834,172513
+t1,session,trial_shuffle,9,3113361,3.05984e+06,3.02895e+06

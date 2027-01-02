@@ -383,3 +383,33 @@
 2027-01-01 19:38:57 t1_block_1of2 done {"part": "t1_block_1of2", "units": 135, "wall_s": 2677.6, "gpu_reserved_mb": 72, "cpu_maxrss_mb": 2528}
 2027-01-01 19:38:58 scoring start: 95 folds
 2027-01-01 19:39:06 scoring done: 95 folds in 7 s
+2027-01-01 19:52:39 trial-shuffle control added in commit 0a23957, before its first run
+2027-01-01 19:52:46 trial-shuffle recording, seed 0: 1441158 bins; from the first donor 0.8898, from the next one long enough 0.1076, repeated stretch 0.0027
+2027-01-01 19:52:53 trial-shuffle recording, seed 1: 1441158 bins; from the first donor 0.8898, from the next one long enough 0.1075, repeated stretch 0.0027
+2027-01-01 19:52:59 trial-shuffle recording, seed 2: 1441158 bins; from the first donor 0.8898, from the next one long enough 0.1076, repeated stretch 0.0027
+2027-01-01 19:53:03 t1_session_trial_shuffle_s0 start, commit 0a23957
+2027-01-01 19:55:54   t1_session_all_f0_trial_shuffle_s0: 1076011 training and 365147 test bins, best iteration 9750 of 10000, CEBRA 47.3 s, k-means 60.4 s
+2027-01-01 19:56:58   t1_session_all_f1_trial_shuffle_s0: 1118389 training and 322769 test bins, best iteration 10000 of 10000, CEBRA 60.4 s, k-means 64.1 s
+2027-01-01 19:58:06   t1_session_all_f2_trial_shuffle_s0: 1155003 training and 286155 test bins, best iteration 10000 of 10000, CEBRA 64.1 s, k-means 67.6 s
+2027-01-01 19:59:15   t1_session_all_f3_trial_shuffle_s0: 1159793 training and 281365 test bins, best iteration 9500 of 10000, CEBRA 67.7 s, k-means 69.1 s
+2027-01-01 19:59:57   t1_session_all_f4_trial_shuffle_s0: 1255436 training and 185722 test bins, best iteration 9500 of 10000, CEBRA 69.2 s, k-means 41.4 s
+2027-01-01 19:59:57 t1_session_trial_shuffle_s0 torch 2.11.0+cu128, NVIDIA GeForce RTX 5060 Ti
+2027-01-01 19:59:57 t1_session_trial_shuffle_s0 done {"part": "t1_session_trial_shuffle_s0", "units": 5, "wall_s": 413.5, "gpu_reserved_mb": 1056, "cpu_maxrss_mb": 4347}
+2027-01-01 19:59:58 t1_session_trial_shuffle_s1 start, commit 0a23957
+2027-01-01 20:02:52   t1_session_all_f0_trial_shuffle_s1: 1076011 training and 365147 test bins, best iteration 10000 of 10000, CEBRA 46.7 s, k-means 63.5 s
+2027-01-01 20:03:55   t1_session_all_f1_trial_shuffle_s1: 1118389 training and 322769 test bins, best iteration 10000 of 10000, CEBRA 63.6 s, k-means 63.1 s
+2027-01-01 20:05:06   t1_session_all_f2_trial_shuffle_s1: 1155003 training and 286155 test bins, best iteration 9750 of 10000, CEBRA 63.1 s, k-means 70.4 s
+2027-01-01 20:06:12   t1_session_all_f3_trial_shuffle_s1: 1159793 training and 281365 test bins, best iteration 9000 of 10000, CEBRA 70.5 s, k-means 66.1 s
+2027-01-01 20:06:55   t1_session_all_f4_trial_shuffle_s1: 1255436 training and 185722 test bins, best iteration 9750 of 10000, CEBRA 66.1 s, k-means 42.8 s
+2027-01-01 20:06:55 t1_session_trial_shuffle_s1 torch 2.11.0+cu128, NVIDIA GeForce RTX 5060 Ti
+2027-01-01 20:06:55 t1_session_trial_shuffle_s1 done {"part": "t1_session_trial_shuffle_s1", "units": 5, "wall_s": 416.8, "gpu_reserved_mb": 1056, "cpu_maxrss_mb": 4429}
+2027-01-01 20:06:57 t1_session_trial_shuffle_s2 start, commit 0a23957
+2027-01-01 20:09:50   t1_session_all_f0_trial_shuffle_s2: 1076011 training and 365147 test bins, best iteration 9500 of 10000, CEBRA 45.5 s, k-means 64.1 s
+2027-01-01 20:10:55   t1_session_all_f1_trial_shuffle_s2: 1118389 training and 322769 test bins, best iteration 9250 of 10000, CEBRA 64.2 s, k-means 64.9 s
+2027-01-01 20:12:00   t1_session_all_f2_trial_shuffle_s2: 1155003 training and 286155 test bins, best iteration 10000 of 10000, CEBRA 65.0 s, k-means 65.0 s
+2027-01-01 20:13:11   t1_session_all_f3_trial_shuffle_s2: 1159793 training and 281365 test bins, best iteration 9750 of 10000, CEBRA 65.0 s, k-means 71.0 s
+2027-01-01 20:13:49   t1_session_all_f4_trial_shuffle_s2: 1255436 training and 185722 test bins, best iteration 9250 of 10000, CEBRA 71.1 s, k-means 37.8 s
+2027-01-01 20:13:49 t1_session_trial_shuffle_s2 torch 2.11.0+cu128, NVIDIA GeForce RTX 5060 Ti
+2027-01-01 20:13:49 t1_session_trial_shuffle_s2 done {"part": "t1_session_trial_shuffle_s2", "units": 5, "wall_s": 412.4, "gpu_reserved_mb": 1056, "cpu_maxrss_mb": 4445}
+2027-01-01 20:13:59 scoring start: 5 folds
+2027-01-01 20:14:13 scoring done: 5 folds in 14 s
