@@ -181,6 +181,81 @@ def test_label_free_code_has_no_label_access():
             assert bad not in _code_only(fn).replace('marker_file', ''), (fn.__name__, bad)
 
 
+# Functions that may use the length of a sound: they belong to the label side, or describe the data.
+LENGTH_ALLOWED = {('w10_dog', 'events'), ('w10_dog_folds', 'stimuli'), ('w10_dog_survey', 'steps_ms')}
+
+
+def sound_length_uses(source):
+    """{function: lines} where code subtracts sound onset from offset (-, np.diff, np.subtract, np.ptp) or slices from one
+    to the other. A name counts as onset or offset when it was assigned from sound_on, sound_off or the fields of
+    events(), directly or through other names."""
+    def kinds(node, names):
+        out = set()
+        for n in ast.walk(node):
+            if isinstance(n, ast.Name):
+                out |= names.get(n.id, set())
+            if isinstance(n, ast.Call):
+                f = getattr(n.func, 'attr', getattr(n.func, 'id', ''))
+                code3 = any(isinstance(a, ast.Constant) and a.value == 3 for a in [*n.args, *[k.value for k in n.keywords]])
+                out |= {'sound_on': {'on'}, 'sound_off': {'off'}, '_raw_sound_on': {'off' if code3 else 'on'}}.get(f, set())
+            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                out |= {k for k in ('on', 'off') if n.value == f'sound_{k}_sample'}
+        return out
+
+    def bind(target, value, names):
+        if isinstance(value, ast.Call) and getattr(value.func, 'id', '') == 'zip' and isinstance(target, ast.Tuple):
+            value = ast.Tuple(value.args)
+        if isinstance(target, ast.Tuple) and isinstance(value, ast.Tuple) and len(target.elts) == len(value.elts):
+            return any([bind(t, v, names) for t, v in zip(target.elts, value.elts)])
+        new, grew = kinds(value, names), False
+        for n in ast.walk(target):
+            if isinstance(n, ast.Name) and not new <= names.get(n.id, set()):
+                names[n.id], grew = names.get(n.id, set()) | new, True
+        return grew
+    found = {}
+    for fn in (f for f in ast.walk(ast.parse(source)) if isinstance(f, ast.FunctionDef)):
+        names, grew = {}, True
+        while grew:
+            grew = False
+            for n in ast.walk(fn):
+                if isinstance(n, ast.Assign):
+                    grew |= any([bind(t, n.value, names) for t in n.targets])
+                elif isinstance(n, (ast.For, ast.comprehension)):
+                    grew |= bind(n.target, n.iter, names)
+                elif isinstance(n, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)) and n.value is not None:
+                    grew |= bind(n.target, n.value, names)
+        for n in ast.walk(fn):
+            call = getattr(getattr(n, 'func', None), 'attr', '') in ('diff', 'subtract', 'ptp')
+            minus = isinstance(n, (ast.BinOp, ast.AugAssign)) and isinstance(n.op, ast.Sub)
+            cut = isinstance(n, ast.Slice) and n.lower is not None and n.upper is not None
+            if (call or minus or cut) and kinds(n, names) == {'on', 'off'}:
+                found.setdefault(fn.name, []).append(n.lineno)
+    return found
+
+
+def test_no_label_free_path_derives_the_sound_length():
+    files = sorted((G.ROOT / 'scripts').glob('w10_*.py'))
+    assert len(files) >= 5
+    for p in files:
+        bad = {f: v for f, v in sound_length_uses(p.read_text()).items() if (p.stem, f) not in LENGTH_ALLOWED}
+        assert not bad, (p.name, bad)
+    assert not {('w10_dog', f.__name__) for f in LABEL_FREE} & LENGTH_ALLOWED
+    assert 'stimuli' in sound_length_uses((G.ROOT / 'scripts' / 'w10_dog_folds.py').read_text())      # the scan does see one
+
+
+@pytest.mark.parametrize('body, leak', [
+    ('return G.sound_off(p) - G.sound_on(p)', True),
+    ('a, b = G.sound_on(p), G.sound_off(p)\n    c = b / 500\n    return c - a / 500', True),
+    ('return np.diff(np.stack([G.sound_on(p), G.sound_off(p)]), axis=0)', True),
+    ('return [x[:, i:j] for i, j in zip(G.sound_on(p), G.sound_off(p))]', True),
+    ('off = G.sound_off(p)\n    off -= G.sound_on(p)\n    return off', True),
+    ('return [x[:, j - 500:j] for j in G.sound_off(p)]', False),
+    ('return [(x[:, i - 800:i], x[:, j - 500:j]) for i, j in zip(G.sound_on(p), G.sound_off(p))]', False),
+])
+def test_the_sound_length_scan(body, leak):
+    assert bool(sound_length_uses(f'def f(p, x):\n    {body}\n')) == leak
+
+
 def test_load_eeg_never_opens_the_marker_file(session):
     G.marker_file(session[0]).unlink()
     assert G.load_eeg(session[0]).x.shape == (6, 40000)

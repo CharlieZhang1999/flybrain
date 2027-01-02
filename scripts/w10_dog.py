@@ -9,7 +9,8 @@ Two sides, kept apart:
 Label-free code may import only the first group. Three things would leak the word without looking like a label:
   - the seventh recorded channel, `Trigger`, holds the marker codes, so load_eeg never returns it (sound_on looks only for code 2 in it);
   - offset minus onset is the length of the recording that was played, and in some dogs that length names the word. The
-    offset may be used to cut a window of fixed length, never to compute a length that a model or clustering sees;
+    onset and the offset are used only to cut windows of fixed length, never as features, and label-free code never
+    computes offset minus onset or cuts from onset to offset (tests/test_w10_dog.py checks every scripts/w10_*.py);
   - the code of the object marker holds both word and object.
 So object times come only from events(), and sound_on() and sound_off() skip every line that is not code 2 or 3.
 

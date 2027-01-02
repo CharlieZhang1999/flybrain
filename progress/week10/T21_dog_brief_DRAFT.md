@@ -1,7 +1,8 @@
 # T21 brief, DRAFT: which word did the dog hear? (Weeks 10 and 11)
 
 **DRAFT, 2027-01-01. Not locked.** The Chief Of Staff locks it before Day 2, as the first commit of the Day 2 PR. No dog recording
-has been decoded. The Chief Of Staff answered the nine open questions of the first draft on 2027-01-01, and the answers are built in.
+has been decoded. The Chief Of Staff answered the nine open questions of the first draft, and four follow-up
+choices, on 2027-01-01. The answers are built in.
 What is still open is at the end.
 
 Basis: the plan approved on 2027-01-01, the Willett brief (T20), and the Day 1 card (`progress/week10/dog_card.md`).
@@ -31,8 +32,8 @@ Word identity here means telling sounds apart. It does not show that the dog und
 ### What label-free code may use
 - **Allowed:** `load_eeg`, its helpers, and the sound onset and offset markers. The label-free T2 run may cut its windows at the offset.
 - **Not allowed:** word, object, match, object time, `markers()`, and the `Trigger` channel.
-- **Also not allowed: the length of a sound** (offset minus onset) as an input to any model or clustering. In the dogs with repeated
-  recordings the length alone names the word.
+- **Never: the length of a sound** (offset minus onset). The onset and offset markers only cut windows of fixed length; they are never
+  features. In the dogs with repeated recordings the length alone names the word. A test scans every `scripts/w10_*.py` for it.
 
 ### Channels
 FCz is dropped for every dog. Any other channel is dropped for a dog when it reaches the amplifier limit (500,000 µV) in more than 5 %
@@ -81,6 +82,8 @@ recognised and not the word. Dog 8 is mixed: its first session has 3 lengths per
 - (c) Majority class.
 - (d) **F7 and F8 alone**, same classifier, reported next to the full-channel score for T1. If (d) is within 0.05 of the full score, T1
   is flagged as possibly movement-driven. Dogs 14, 16 and 18 have only one of the two channels. Dog 12 has neither, so it gets no (d).
+- (e) **Sound length alone** for T2: same classifier and folds, the only input is offset minus onset. Reported per dog next to the
+  supervised ceiling. It is a label-side baseline and never reaches label-free code.
 - Supervised ceiling: L2 logistic regression, same folds and seeds.
 - Shifted labels: the label track moved by at least one whole trial. For T2, word labels permuted within session.
 - Surrogate recording: each channel shifted in time by its own random amount, within recording part.
@@ -99,13 +102,17 @@ Fixed per dog, with the rule written out, in `results/w10/folds/dogs.json`. Thre
 |---|---|---|
 | HD1 | Supervised T1 works; shifted labels are at chance | median balanced accuracy over dogs >= 0.70; control within 0.03 of 0.50 |
 | HD2 | Label-free T1 beats the floor | >= baseline (a) + 0.05 |
-| HD3 | Supervised T2, main window, is above chance in some dogs | permutation p < 0.05 in at least a third of dogs with at least 100 real trials (**waits for the owner**) |
+| HD3 | Supervised T2, main window, is above chance in some dogs, and not only through sound length | in at least a third of dogs with at least 100 real trials (**units wait for the owner**): permutation p < 0.05 **and** balanced accuracy >= baseline (e) + 0.05 |
 | HD4 | Label-free clusters carry word information, main window | AMI above shuffled by more than one fold SD |
 | HD5 | Match and mismatch differ at Fz, 206-606 ms (weaker than planned) | cluster permutation p < 0.05; direction reported, not pre-specified |
 | HD6 | Dog T2 ceiling is reported against the human EEG-like rung | same features, same channel count per dog; a report, no pass mark |
 
 **HD3 is a correction of units, not a new threshold, and waits for the owner.** The plan said 200 trials but counted each marker
 twice, so 200 meant 100 real trials. In real trials, 14 development dogs qualify, so a third means at least 5.
+
+**HD3 also needs the ceiling to beat sound length.** A dog counts only if both conditions hold. In the 6 qualifying dogs with repeated
+recordings, baseline (e) may be close to perfect, and then those dogs cannot count. The 8 dogs with many recordings would have to
+supply the 5.
 
 **HD5 is weaker than planned because the deposit does not show the direction.**
 - `analysis_OBJ_NAME_EEG_preproc_classicthrs_merged.m`, lines 206-226, averages match and mismatch separately and never subtracts them.
@@ -129,9 +136,7 @@ comparison, fresh dogs, write-up, Verifier.
 ## Still open before the lock
 1. **HD3 units:** the owner's yes to 100 real trials.
 2. **N400 direction:** from the paper, if it can be obtained.
-3. **An extra T2 baseline, proposed by the Dev:** the length of the sound alone. It shows how much of a word score could come from length,
-   and it costs minutes.
-4. **Clipping may be heavy.** On the examples page, 72 % of dog 21's sound-onset trials go beyond 110 µV at Fz. The clipped fraction per
+3. **Clipping may be heavy.** On the examples page, 72 % of dog 21's sound-onset trials go beyond 110 µV at Fz. The clipped fraction per
    dog will show it. No threshold is set for when it becomes a problem.
-5. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
+4. **Word position is inferred** from a press release, not from the paper. A question to the authors is drafted in
    `author_questions_DRAFT.md`; the owner decides whether to send it.
