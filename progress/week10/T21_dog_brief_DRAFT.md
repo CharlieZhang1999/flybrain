@@ -17,7 +17,11 @@ Word identity here means telling sounds apart. It does not show that the dog und
 - **Filter:** 0.1-35 Hz, as the authors use, for all targets.
 - **Artefacts, T1 and T2:** clip the filtered signal at ±110 µV. No trial is dropped. The clipped fraction is reported per dog.
 - **Artefacts, T3:** the authors' drop rule exactly (see T3).
-- **Order of steps:** filter, clip, z-score within recording part, 60 ms bins.
+- **Blank samples** (the amplifier's test signal, all channels at 0 or all at 100 µV; `w10_dog.blank_samples`) are left out of the
+  z-scoring mean and SD and of every window and training segment. A window or segment that touches one is not used
+  (`w10_dog.clear`). Blanks are found on the raw signal of all six channels, before FCz is dropped. Tests cover this.
+- **Filter at blanks:** each stretch between blanks is filtered on its own, so that the jump to 0 does not leak into the EEG.
+- **Order of steps:** find blanks, filter, clip, z-score within recording part (`w10_dog.zscore`), 60 ms bins.
 - **Latents:** early-stopped CEBRA-Time with the T16/T17 settings, as adapted for recordings of unequal length in T20 Amendment 1 B.
 - **Hard decoder:** k-means with K = 16 on training bins, each cluster named by its majority training label (T18).
 - **Confidence:** as in T20.
@@ -25,8 +29,8 @@ Word identity here means telling sounds apart. It does not show that the dog und
 - **Transfer from Willett:** protocol, controls, scorer and ladder. No weights.
 
 ### What label-free code may use
-- **Allowed:** `load_eeg` and the sound onset and offset markers. The label-free T2 run may cut its windows at the offset.
-- **Not allowed:** word, object, match, object time, and the `Trigger` channel.
+- **Allowed:** `load_eeg`, its helpers, and the sound onset and offset markers. The label-free T2 run may cut its windows at the offset.
+- **Not allowed:** word, object, match, object time, `markers()`, and the `Trigger` channel.
 - **Also not allowed: the length of a sound** (offset minus onset) as an input to any model or clustering. In the dogs with repeated
   recordings the length alone names the word.
 

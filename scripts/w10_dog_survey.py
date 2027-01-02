@@ -40,15 +40,18 @@ def row(p, fresh):
              start_to_sound_ms=float(np.median(st['sound_on_sample'] - st['start_sample']) * 1000 / fs) if len(st) else np.nan,
              sound_ms=med['sound_off'], sound_to_object_ms=med['object_on'], sound_to_end_ms=med['end'],
              code_255=int((codes == 255).sum()), parts=np.nan, shift_s='', saturated='', trials_saturated_fz=np.nan,
-             longest_gap_s=np.nan)
+             longest_gap_s=np.nan, blank_share=np.nan, trials_blank=np.nan)
     if not is_fresh:                                    # gaps depend on corrected positions
         on, rec = G.sound_on(p), G.load_eeg(p)
         rail = np.abs(rec.x) > RAIL
         fz = rail[rec.channels.index('Fz')]
+        blank = G.blank_samples(rec.x)
         sh = np.unique(on - G._raw_sound_on(p))
         r.update(parts=len(sh), shift_s=' '.join(f'{s / fs:.1f}' for s in sh if s > 4),
                  saturated=' '.join(ch for ch, v in zip(rec.channels, rail.mean(1)) if v > 0.5),
-                 trials_saturated_fz=int(sum(fz[i:i + int(6 * fs)].any() for i in on)), longest_gap_s=float(np.diff(on).max() / fs))
+                 trials_saturated_fz=int(sum(fz[i:i + int(6 * fs)].any() for i in on)), longest_gap_s=float(np.diff(on).max() / fs),
+                 blank_share=round(float(blank.mean()), 4),
+                 trials_blank=int(sum(blank[max(0, i - int(1.6 * fs)):i + int(6 * fs)].any() for i in on)))
     return r
 
 
@@ -71,6 +74,8 @@ def summary(df, files, fresh):
     sat = df[~df.fresh & (df.saturated != '')]
     print('sessions with a saturated channel', len(sat), 'of', int((~df.fresh).sum()),
           pd.Series(' '.join(sat.saturated).split()).value_counts().to_dict())
+    b = df[df.blank_share > 0].sort_values('blank_share', ascending=False)
+    print(b[['session', 'blank_share', 'trials_blank']].to_string())
     gap = df[~df.fresh].nlargest(5, 'longest_gap_s')
     print(gap[['session', 'longest_gap_s']].to_string())
 
@@ -79,7 +84,7 @@ def main():
     files, fresh = G.session_files(), G.fresh_dogs()
     df = pd.DataFrame([row(p, fresh) for p in files])
     CSV.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(CSV, index=False, float_format='%.1f')
+    df.to_csv(CSV, index=False, float_format='%.5g')
     summary(df, files, fresh)
 
 

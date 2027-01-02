@@ -1,8 +1,10 @@
 """W10 dog EEG loader (Boros, Magyari et al. 2024, Figshare 24499297).
 
 Two sides, kept apart:
-  label-free     load_eeg(path), sound_on(path), sound_off(path), count_sound_on(path)
+  label-free     load_eeg(path), blank_samples(x), clear(blank, a, b), zscore(x, blank), sound_on(path), sound_off(path),
+                 count_sound_on(path); they use read_header, marker_file and _check_fresh
   labels         events(path): word, object, match, and the other trial times
+                 markers(path): every marker code, so the word codes too
 
 Label-free code may import only the first group. Three things would leak the word without looking like a label:
   - the seventh recorded channel, `Trigger`, holds the marker codes, so load_eeg never returns it (sound_on looks only for code 2 in it);
@@ -88,6 +90,29 @@ def load_eeg(path, allow_fresh=False):
     raw = np.memmap(h['eeg'], h['dtype'], 'r', shape=(h['n_samples'], len(h['channels'])))
     x = (raw[:, keep] * np.array(h['resolution'], np.float32)[keep]).T.astype(np.float32)
     return Eeg(np.ascontiguousarray(x), [h['channels'][i] for i in keep], h['fs'], session_key(path)[0], Path(path).stem)
+
+
+def blank_samples(x):
+    """(samples,) True where the amplifier wrote its test signal instead of EEG: every channel at 0 or every channel at
+    100 uV. The 100 is stored as 99.99988, hence the tolerance. `x` must hold all channels load_eeg returned."""
+    return (np.abs(x) < 0.01).all(0) | (np.abs(x - 100) < 0.01).all(0)
+
+
+def clear(blank, start, stop):
+    """True if the window [start, stop) lies inside the recording and holds no blank sample."""
+    return 0 <= start < stop <= len(blank) and not blank[start:stop].any()
+
+
+def zscore(x, blank):
+    """channels x samples, z-scored per channel with the mean and SD of the samples that are not blank; blank samples
+    become NaN. Call it on one recording part at a time."""
+    good = x[:, ~blank].astype(np.float64)
+    if not good.shape[1]:
+        return np.full(x.shape, np.nan, np.float32)
+    sd = good.std(1, keepdims=True)
+    z = ((x - good.mean(1, keepdims=True)) / np.where(sd > 0, sd, 1)).astype(np.float32)
+    z[:, blank] = np.nan
+    return z
 
 
 def marker_file(path):
@@ -178,7 +203,7 @@ TRIAL_DTYPE = [('trial', 'i8'), *[(f + '_sample', 'i8') for f in FIELDS],
 
 
 def markers(path):
-    """(codes, samples) of the `trigger` lines. Each marker is normally written twice, as `trigger` and as `stimtype`;
+    """LABEL SIDE: the codes hold word and object. (codes, samples) of the `trigger` lines. Each marker is normally written twice, as `trigger` and as `stimtype`;
     11_s2 has only the `trigger` lines, so those are the ones to read."""
     text = marker_file(path).read_text(encoding='utf-8', errors='replace')
     m = re.findall(r'^Mk\d+=trigger,(\d+),(\d+),', text, re.M)

@@ -8,7 +8,7 @@ Counts come from the files on disk (`dog_sessions.csv`, built by `scripts/w10_do
    plan counted lines. Dog 21 has 396 trials, not 792. Every count below is in real sound onsets.
 2. **Marker times are wrong in all 23 concatenated files we opened.** From the second part of such a file on, the marker file is
    too early by 2.4 to 109 s, compared with the Trigger channel stored in the same samples as the EEG. This moves 980 of the 3,334
-   development onsets. The loader corrects it, and every corrected onset then lands within 4 samples (8 ms) of a recorded pulse.
+   development onsets. The loader corrects it, and every onset then lands within 3 samples (6 ms) of a recorded pulse.
    The 8 concatenated files of the fresh dogs are not checked yet.
 3. **The word probably does not start at sound onset.** The press release gives the phrase "Zara, look, the ball". The files
    mark only the start and end of the sound (median 2.6 s). The planned T2 window, 0 to 1 s after onset, may therefore hold the
@@ -34,6 +34,11 @@ say what was changed.
 - **Channels:** F7, Fz, F8, FCz, A1, Cz, in that order in the file, plus `Trigger`. 500 Hz except the two sessions above. 32-bit float, µV.
 - **`Trigger` holds the word codes.** `load_eeg` never returns it.
 - **Signals are raw:** large offsets, strong 50 Hz mains, and eye and muscle artefacts of several hundred µV.
+- **Blank stretches.** In 12 of the 61 development sessions the file holds the amplifier's test signal for a while instead of EEG: all
+  six channels at 0, or all at 100 µV, in turns of about one second. Share of the file: 24_s4 81 %, 11_s1 68 %, 0_s2 28 %, 2_s9 21 %,
+  21_s3 17 %, 2_s10 11 %, 0_s1 10 %, 0_s4 8 %, 24_s3 5 %, 22_s3 1.4 %, 8_s1 0.6 %, 3_s1 0.2 %. No trial touches one (1.6 s
+  before to 6 s after sound onset), but they would distort any average over the whole file. `blank_samples` finds them. The 100 is stored
+  as 99.99988, so a test for exactly 100 misses about half.
 - **Saturated channels** (beyond 500,000 µV for more than half of the session): 26 of 61 development sessions. FCz in 25, F8 in 5,
   F7 in 1. Fz, Cz and A1 never.
 
@@ -107,6 +112,9 @@ Every dog has five words. Word numbers mean different words in different dogs. T
 | 2_s9 | 26 minutes recorded after the last trial | nothing to do |
 | several | code 255 (start or break of a recording), code 6 (2020 sessions); neither is in the code list | ignored |
 
+- **Small marker drift, not corrected.** In 21_s4 the marker file falls behind the recorded pulses step by step, to 3 samples (6 ms) at
+  the end. In 0_s4 and 2_s11 it reaches 2 samples, and in 15 other development sessions 1 sample. The loader corrects only the
+  large shifts of concatenated files.
 - **Long gaps between trials** in the development set: 0_s4 820 s, 21_s4 522 s, 21_s3 418 s, 16_s1 332 s, 0_s9 295 s.
 - **Session numbers are not days.** 24_s4 and 24_s5 share a date, as do 2_s9 and 2_s10, 21_s2 and 21_s3, and 9_s1 to 9_s3.
 - **15_s1** was recorded under dog number 4, according to its header.

@@ -14,7 +14,8 @@ from scripts import w10_dog_fetch as F
 from scripts import w10_dog_folds as FO
 
 CH = ['F7', 'Fz', 'F8', 'FCz', 'A1', 'Cz', 'Trigger']
-LABEL_FREE = [G.load_eeg, G.sound_on, G.sound_off, G.count_sound_on, G.onset_shifts, G._raw_sound_on, G._sound_pulses]
+LABEL_FREE = [G.load_eeg, G.sound_on, G.sound_off, G.count_sound_on, G.onset_shifts, G._raw_sound_on, G._sound_pulses,
+              G.blank_samples, G.clear, G.zscore, G.read_header, G.marker_file, G._check_fresh]
 
 
 def trial(t, code, sound=1300):
@@ -143,6 +144,28 @@ def test_fresh_dogs_are_refused(tmp_path):
     assert G.count_sound_on(p) == 6 and len(G.events(p, aligned=False)) == 6
 
 
+# ---------------------------------------------------------------- blank stretches
+def test_blank_needs_every_channel():
+    x = np.random.default_rng(0).normal(0, 20, (6, 50)).astype(np.float32)
+    x[:, 5:10], x[:, 10:15] = 0, 99.99988                                      # 100 as the files store it
+    x[:5, 20] = 0                                                              # one channel still records
+    x[:3, 30], x[3:, 30] = 0, 100
+    assert np.flatnonzero(G.blank_samples(x)).tolist() == list(range(5, 15))
+
+
+def test_blank_samples_change_no_zscore_and_enter_no_window():
+    rng = np.random.default_rng(0)
+    a, b = rng.normal(-40000, 20, (2, 6, 300)).astype(np.float32)
+    x = np.concatenate([a, np.zeros((6, 200), np.float32), np.full((6, 200), 99.99988, np.float32), b], 1)
+    blank = G.blank_samples(x)
+    z, want = G.zscore(x, blank), G.zscore(np.concatenate([a, b], 1), np.zeros(600, bool))
+    assert np.array_equal(z[:, ~blank], want) and np.isnan(z[:, 300:700]).all()
+    assert abs(want.mean()) < 1e-3 and abs(want.std() - 1) < 1e-3              # not so if the blank were counted
+    assert G.clear(blank, 0, 300) and G.clear(blank, 700, 1000)
+    assert not any(G.clear(blank, *w) for w in ((0, 301), (699, 800), (350, 360), (-1, 10), (900, 1001), (5, 5)))
+    assert np.isnan(G.zscore(x[:, 300:400], blank[300:400])).all()
+
+
 # ---------------------------------------------------------------- label isolation
 def _code_only(fn):
     tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
@@ -254,6 +277,12 @@ def test_real_small_session(real):
     e, rec = G.events(p), G.load_eeg(p)
     assert len(e) == 30 and e['complete'].all() and e['match'].sum() == 15 and np.bincount(e['word'])[1:].tolist() == [6] * 5
     assert rec.x.shape == (6, 417451) and e['end_sample'].max() < rec.x.shape[1]
+
+
+def test_real_blank_stretches(real):
+    share = {p.stem: G.blank_samples(G.load_eeg(p).x).mean() for p in real if p.stem in ('0_s2', '24_s4', '3_s1', '1_s1')}
+    assert share['0_s2'] == pytest.approx(0.281, abs=0.002) and share['24_s4'] == pytest.approx(0.813, abs=0.01)
+    assert 0 < share['3_s1'] < 0.01 and share['1_s1'] == 0
 
 
 def test_every_real_onset_lands_on_a_recorded_pulse(real):
