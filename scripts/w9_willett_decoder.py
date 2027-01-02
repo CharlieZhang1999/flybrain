@@ -39,13 +39,21 @@ def rng_seed(seed, fold):
     return bl.SEED + 1000 * seed + fold
 
 
-def prepare(train, others, seed):
-    """Lists of (bins, channels) arrays. z-score and PCA are fitted on the training bins; returns both lists projected."""
+def fit_front(train, seed):
+    """z-score and PCA fitted on the training bins. In place, because the session folds hold a million bins."""
     from sklearn.decomposition import PCA
-    a = np.concatenate(train).astype(np.float64)
-    mu, sd = a.mean(0), a.std(0)
+    a = np.concatenate(train, dtype=np.float64)
+    mu = a.mean(0)
+    sd = np.concatenate([a[:, j:j + 16].std(0) for j in range(0, a.shape[1], 16)])      # std copies its input
     sd[sd == 0] = 1.0
-    p = PCA(n_components=min(df.CEBRA_PC, a.shape[1]), svd_solver='randomized', random_state=seed).fit((a - mu) / sd)
+    a -= mu
+    a /= sd
+    return mu, sd, PCA(n_components=min(df.CEBRA_PC, a.shape[1]), svd_solver='randomized', random_state=seed, copy=False).fit(a)
+
+
+def prepare(train, others, seed, front=None):
+    """Lists of (bins, channels) arrays. z-score and PCA are fitted on the training bins; returns both lists projected."""
+    mu, sd, p = fit_front(train, seed) if front is None else front
     f = lambda xs: [p.transform((x - mu) / sd).astype(np.float32) for x in xs]  # noqa: E731
     return f(train), f(others)
 
@@ -131,10 +139,15 @@ def embed(model, xs, device='cuda'):
     return out
 
 
+def kmeans(train, seed):
+    """T18's k-means on all training bins."""
+    from sklearn.cluster import KMeans
+    return KMeans(K, n_init=10, random_state=seed).fit(np.concatenate(train).astype(np.float64))
+
+
 def cluster(train, others, seed):
     """T18's k-means on all training bins: ids of both lists and logits -d^2 of the others."""
-    from sklearn.cluster import KMeans
-    km = KMeans(K, n_init=10, random_state=seed).fit(np.concatenate(train).astype(np.float64))
+    km = kmeans(train, seed)
     each = lambda xs: [km.predict(x.astype(np.float64)) for x in xs]  # noqa: E731
     return each(train), each(others), [-km.transform(x.astype(np.float64)) ** 2 for x in others]
 

@@ -9,6 +9,7 @@ import pytest
 
 from scripts import w5_hidden_state_baseline as bl
 from scripts import w6_label_free_score as sc
+from scripts import w9_labelfree as LF
 from scripts import w9_willett as W
 from scripts import w9_willett_decoder as D
 from scripts import w9_willett_features as FE
@@ -202,7 +203,7 @@ def _label_access(src, label_free):
     return bad
 
 
-@pytest.mark.parametrize('mod', [FE, D, FO], ids=['features', 'decoder', 'folds'])
+@pytest.mark.parametrize('mod', [FE, D, FO, LF], ids=['features', 'decoder', 'folds', 'labelfree'])
 def test_label_free_modules_have_no_label_access(mod):
     assert not _label_access(inspect.getsource(mod), label_free=True)
 
@@ -213,6 +214,7 @@ def test_label_free_modules_have_no_label_access(mod):
     (D, 'from scripts import w6_label_free_score as sc', True),
     (D, 'from scripts.w9_willett_labels import LAB', True),
     (D, "importlib.import_module('scripts.w9_willett_labels')", True),
+    (LF, 'from scripts import w6_label_free_score as sc', True),
     (FO, 'def f(p):\n    return W.task_state(p)', True),
     (FE, 'def f(p):\n    return W.task_state(p)', True),
     (FE, "y = np.load(OUT / 'labels' / 'a.npz')", True),

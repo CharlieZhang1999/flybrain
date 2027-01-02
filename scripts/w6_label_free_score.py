@@ -573,3 +573,100 @@ def w9_labels(stem, target):
             return dict(y=d['t4'], go_window=d['go_window'], delay_window=d['delay_window'], block=d['trial_block'])
         out = dict(y=d[target], block=d['block'], trial=d['trial'])
         return dict(out, phase=d['phase']) if target == 't2' else out
+
+
+def lift_map(c_tr, y_tr, K):
+    """Amendment 1 A of the T20 brief, for target 2 (rest 0, word 1; words outnumber rest 7 to 1): a cluster is 'rest' when
+    its share of rest among its training bins exceeds the share of rest among all training bins, otherwise 'word'. A tie or
+    a cluster without a training bin is 'word'. Whole-number comparison, so a tie is exact."""
+    c_tr, y_tr = np.asarray(c_tr).ravel(), np.asarray(y_tr).ravel()
+    if not np.isin(y_tr, (0, 1)).all():
+        raise ValueError('lift_map takes rest / word bins only')
+    n = np.bincount(c_tr, minlength=K)
+    rest = np.bincount(c_tr[y_tr == 0], minlength=K)
+    return np.where(rest * len(y_tr) > rest.sum() * n, 0, 1)
+
+
+def score_rest_word(c_tr, c_te, lab_tr, lab_te, K):
+    """Target 2 score of one fold. c_*: cluster per bin. lab_*: dict(y, phase, group) per bin, group = one id per (day,
+    block). Clusters are named on the training go-period bins; only test go-period bins are scored, each block on its own,
+    and bacc is the mean over blocks (as in scripts/w9_baselines.py)."""
+    def go(c, lab):
+        i = (np.asarray(lab['phase']) == 1) & np.isin(lab['y'], (0, 1))
+        return np.asarray(c)[i], np.asarray(lab['y'])[i], np.asarray(lab['group'])[i]
+    c, y, _ = go(c_tr, lab_tr)
+    mp = lift_map(c, y, K)
+    ct, yt, g = go(c_te, lab_te)
+    pred = mp[ct]
+    return dict(bacc=float(np.mean([bacc(yt[g == b], pred[g == b], (0, 1)) for b in np.unique(g)])),
+                bacc_pooled=bacc(yt, pred, (0, 1)), bacc_train=bacc(y, mp[c], (0, 1)), base_rate=float((y == 0).mean()), map=mp.tolist())
+
+
+# ---------------------------------------------------------------- Day 4: label-free units (scripts/w9_labelfree.py)
+def w9_bin_labels(names, ses, block, index, target):
+    """Labels of bins given by (number of the session in names, block, position on the session's 60 ms grid)."""
+    out = {}
+    for s in np.unique(ses):
+        i = ses == s
+        lab = w9_labels(f'{names[s]}_{"diagnosticBlocks" if target == "t2" else "sentences"}', target)
+        if not np.array_equal(lab['block'][index[i]], block[i]):
+            raise ValueError(f'{names[s]}: clusters and labels are on different grids')
+        for k in ('y', 'phase') if target == 't2' else ('y',):
+            out.setdefault(k, np.zeros(len(ses), np.int64))[i] = lab[k][index[i]]
+    return out
+
+
+def mutual_information(a, b):
+    """In nats, from the joint counts of two integer arrays."""
+    M = contingency(a, b) / len(a)
+    e = M.sum(1, keepdims=True) @ M.sum(0, keepdims=True)
+    return float((M[M > 0] * np.log(M[M > 0] / e[M > 0])).sum())
+
+
+def w9_score_t1(u, conf, K, seed, alpha=CONF_ALPHA):
+    """Target 1 scores of one unit. u: names and, for role fit / val / test, ses_, block_, index_ and c_ (hard clusters, k-means
+    on fit + val); L_test its logits; cv_fit, Lv_val the k-means on fit alone (km_val). conf: {name: label-free confidence
+    per test bin}. Only preparing / speaking bins enter. Names, mixes, temperature and conformal threshold come from the
+    training blocks; test labels enter the metrics only."""
+    y, on = {}, {}
+    for r in ('fit', 'val', 'test'):
+        y[r] = w9_bin_labels(u['names'], *(u[f'{k}_{r}'] for k in ('ses', 'block', 'index')), 't1')['y']
+        on[r] = np.isin(y[r], (0, 1))
+        y[r] = y[r][on[r]]
+    c = {r: u[f'c_{r}'][on[r]].astype(np.int64) for r in on}
+    ctr, ytr, yte = np.r_[c['fit'], c['val']], np.r_[y['fit'], y['val']], y['test']
+    ses_tr, ses_te = np.r_[u['ses_fit'][on['fit']], u['ses_val'][on['val']]], u['ses_test'][on['test']]
+    two = (0, 1)
+    mp = majority_map(ctr, ytr, K, 2)
+    pred = mp[c['test']]
+    hard = dict(bacc=bacc(yte, pred, two), recall=[float((pred[yte == s] == s).mean()) for s in two], acc=float((pred == yte).mean()),
+                bacc_train=bacc(ytr, mp[ctr], two), map=mp.tolist(), n_test=int(len(yte)), n_train=int(len(ytr)),
+                by_session={u['names'][s]: bacc(yte[ses_te == s], pred[ses_te == s], two) for s in np.unique(ses_te)})
+    mi = {f'{a}_{w}': mutual_information(x, v) for w, x, q, v in (('train', ctr, ses_tr, ytr), ('test', c['test'], ses_te, yte))
+          for a, v in (('state', v), ('session', q))}
+    adj = {f'{a}_{w}': ami(x, v) for w, x, q, v in (('train', ctr, ses_tr, ytr), ('test', c['test'], ses_te, yte))
+           for a, v in (('state', v), ('session', q))}
+    Lv, Lt = u['Lv_val'][on['val']].astype(np.float64), u['L_test'][on['test']].astype(np.float64)
+    mix_fit = cluster_state_mix(u['cv_fit'][on['fit']].astype(np.int64), y['fit'], K, n_states=2)
+    T, nll = fit_temperature([Lv], [mix_fit], [y['val']])
+    q = conformal_threshold(state_prob(Lv, T, mix_fit), y['val'], alpha)
+    p = state_prob(Lt, T, cluster_state_mix(ctr, ytr, K, n_states=2))
+    pp, cf = p.argmax(1), p.max(1)
+    e, rel = ece(cf, pp == yte)
+    sets = conformal_sets(p, q)
+    prob = dict(T=T, q=q, nll_cal=nll, n_cal=int(len(Lv)), ece=e, reliability=rel, mean_conf=float(cf.mean()), acc=float((pp == yte).mean()),
+                bacc=bacc(yte, pp, two), brier=brier(p, yte), auroc=auroc(cf, pp == yte), rc=risk_coverage(cf, yte, pp, seed=seed),
+                coverage=float(sets[np.arange(len(yte)), yte].mean()), set_size=float(sets.sum(1).mean()))
+    lf = {k: dict(auroc=auroc(v[on['test']], pred == yte), rc=risk_coverage(v[on['test']], yte, pred, seed=seed)) for k, v in conf.items()}
+    return dict(hard=hard, mi=mi, ami=adj, prob=prob, lf=lf)
+
+
+def w9_score_t2(u, K):
+    """Target 2 score of one unit (score_rest_word), same unit layout."""
+    tr = {k: np.r_[u[f'{k}_fit'], u[f'{k}_val']] for k in ('ses', 'block', 'index', 'c')}
+    te = {k: u[f'{k}_test'] for k in tr}
+    lab = []
+    for q in (tr, te):
+        b = w9_bin_labels(u['names'], q['ses'], q['block'], q['index'], 't2')
+        lab.append(dict(b, group=q['ses'].astype(np.int64) * 1000 + q['block']))
+    return score_rest_word(tr['c'].astype(np.int64), te['c'].astype(np.int64), *lab, K)
