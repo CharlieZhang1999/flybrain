@@ -19,6 +19,10 @@ data/**/*.npy
 results/**
 !results/figures/
 !results/figures/**
+# W10: fold manifests are committed
+!results/w10/
+!results/w10/folds/
+!results/w10/folds/*.json
 
 .DS_Store
 
@@ -27,3 +31,8 @@ data/flywire_annot/
 
 # Willett speech-BCI recordings (W9, about 20 GB, re-fetch with scripts/w9_willett_fetch.py)
 data/willett/
+
+# Dog EEG recordings (W10, Boros 2024, about 1 GB, re-fetch with scripts/w10_dog_fetch.py)
+data/dog_boros2024/
+# Its examples page shows raw traces: keep it out of this public repository until the licence is confirmed
+progress/week10/dog_examples.html
